@@ -5,6 +5,7 @@ Her işlem `owner_id` ile yapılır: Bir kullanıcı başkasının sayfasını g
 
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
@@ -43,7 +44,15 @@ class PageRepository(Protocol):
 
         Sürüm değişmişse (ör. başka bir sekmede kaydedildiyse) `ConflictError` fırlatır.
         Kontrol `UPDATE … WHERE version = :beklenen` ile tek adımda yapılır; böylece aynı anda
-        gelen iki kayıttan yalnızca biri geçer.
+        gelen iki kayıttan yalnızca biri geçer. Silinmiş sayfa da kaydedilemez (`ConflictError`).
+        """
+        ...
+
+    def delete_tree(self, *, owner_id: UUID, page_id: UUID, now: datetime) -> int:
+        """Sayfayı ve silinmemiş bütün alt sayfalarını silinmiş işaretler (R-08).
+
+        Her birinin sürümü 1 artar; indeksleme döngüsü böylece vektörlerini siler (R-10).
+        Silinen sayfa sayısını döndürür.
         """
         ...
 
