@@ -131,3 +131,13 @@
 - **Yapay zekanın hataları / eksikleri:** Yenileme mekanizması önce 1. parçadaydı ama orada kullanılmıyordu ("kullanılmayan kod commit'lenmez" kuralı); bu parçaya taşındı. 409 testi, "409'da dur" satırı bozulunca düştüğü görülerek doğrulandı.
 - **Bizim müdahalemiz:** Uyarı metnini okuyup kullanıcının ne kaybedeceğini açıkça yazdığını kontrol ettim; testleri kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** Çakışmada içeriği sessizce ezmek yerine kararı kullanıcıya bırakmak gerekiyor.
+
+### 2026-11-30 — Umut: sayfa silme API'si (#52, 1/2)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** `DELETE /pages/{id}`: sayfa ve bütün alt sayfaları silinmiş işaretlenir, sürümleri 1 artar (R-08, R-10); başkasının ya da olmayan sayfa 404 (R-04). Arayüz (onay penceresi, menüden kalkma) 2. parçada.
+- **Prompt (özet):** "#52'nin backend kısmını hazırla; #36'daki `deleted_at` notunu da kontrol et."
+- **Sonuç:** `delete_tree` (özyinelemeli sorgu ile alt sayfalar; indeks deneme sayacı da sıfırlanır ki eski bir başarısızlık vektör silmeyi engellemesin), `PageService.delete`, `DELETE` uç noktası. #36'daki review notu düzeltildi: `update` sorgusuna `deleted_at IS NULL` eklendi; yoksa silinmiş bir sayfaya gelen kayıt `deleted_at`'i NULL yazıp sayfayı geri getirebilirdi. Semih'in AC-06.2 testi elle yazılmış SQL yerine artık gerçek `PageService.delete` ile, alt sayfayla birlikte çalışıyor. 3 entegrasyon + 2 kabul testi.
+- **Yapay zekanın hataları / eksikleri:** Testleri doğrulamak için kodu bilerek bozarken ilk denemede yanlış satırı (başka bir sorgunun filtresini) sildi; doğru satır silinince "silinmiş sayfa kaydedilemez" testinin düştüğü görüldü. Sürüm artışı kaldırılınca da vektör silme testi düştü.
+- **Bizim müdahalemiz:** Silmenin ağaçtaki kardeş ve üst sayfalara dokunmadığını testte kontrol ettim; testleri Docker ile kendi bilgisayarımda çalıştırdım.
+- **Ders çıkarımı:** "Geri alma yok" durumlarında (silinmiş sayfanın kaydedilmesi) korumayı veritabanı sorgusunun kendisine koymak en güvenlisi.
