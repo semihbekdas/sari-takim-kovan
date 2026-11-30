@@ -21,6 +21,7 @@ describe("PageView", () => {
       id: "n",
       parent_id: "v",
       title: "Normalizasyon",
+      content: [],
       version: 3,
       index_status: "INDEXED",
       breadcrumbs: [

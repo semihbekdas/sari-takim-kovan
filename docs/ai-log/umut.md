@@ -111,3 +111,13 @@
 - **Yapay zekanın hataları / eksikleri:** Bu parçada yeni bir hata çıkmadı; 1. parçadaki dosya adı hatasından sonra yeni dosya adlarının Windows'ta çakışmadığı kontrol edildi.
 - **Bizim müdahalemiz:** Testleri, lint ve tip kontrolünü kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** Bir özelliği ikiye bölerken ilk parçanın tek başına da tutarlı çalışması gerekiyor (1. parçada yeni sayfa "bulunamadı" ekranına gidiyordu; bu parça onu tamamlıyor).
+
+### 2026-11-30 — Umut: BlockNote editörü ve otomatik kaydetme (#51, 1/2)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Sayfa görünümüne BlockNote editörünü eklemek; yazma durunca 1 sn sonra `PUT /pages/{id}` ile kaydetmek ve "Kaydedildi" göstermek (AC-04.1). 409 uyarısı, indeks durumu ve AC-04.2 etiketi 2. parçada.
+- **Prompt (özet):** "#51'i hazırla; 400 satırı geçerse anlamlı yerden böl."
+- **Sonuç:** `@blocknote/*` 0.57.0 (MPL-2.0; sürüm ADR-007'deki gibi sabitlendi), yalnızca backend'in kabul ettiği 7 blok türü ve H1–H3 ile kısıtlı şema (`schema.ts`), `PageEditor`, `useAutosave` (1 sn bekleme; aynı anda tek kayıt, kayıt sürerken gelen değişiklik yeni sürümle gönderilir; 409'da kaydetme durur), `updatePage`. 5 yeni Vitest testi; jsdom'da eksik olan `matchMedia` test kurulumuna eklendi. `package-lock.json` değişikliği kütüphane kurulumundan geliyor, elle yazılmadı.
+- **Yapay zekanın hataları / eksikleri:** İlk taslakta kaydetme fonksiyonu kendini çağırıyordu; React'ın lint kuralı (`react-hooks/immutability`) hata verdi ve döngüyle yeniden yazıldı. İlk sürüm 420 satıra çıktı; 409 uyarısı ve indeks durumu 2. parçaya ayrıldı. Testlerin gerçekten hata yakaladığını görmek için kod bilerek bozuldu: "aynı anda tek kayıt" ve "409'da dur" satırları silinince ilgili testler düştü.
+- **Bizim müdahalemiz:** İzin verilen blok listesini backend'deki `ALLOWED_BLOCK_TYPES` ile karşılaştırdım; testleri ve build'i kendi bilgisayarımda çalıştırdım. Giriş ekranı henüz olmadığı için (Özlem, Sprint 3) editörü tarayıcıda gerçek backend'le deneyemedim.
+- **Ders çıkarımı:** Otomatik kaydetmede asıl zorluk zamanlama: üst üste gelen kayıtlar kendi eski sürümümüzle 409'a düşebilirdi.

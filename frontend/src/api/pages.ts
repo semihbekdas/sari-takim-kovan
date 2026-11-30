@@ -14,11 +14,13 @@ export interface Breadcrumb {
   title: string;
 }
 
-/** `POST /pages` ve `GET /pages/{id}` yanıtı. İçerik (`content`) editörle birlikte Sprint 3'te kullanılacak. */
+/** `POST /pages`, `GET /pages/{id}` ve `PUT /pages/{id}` yanıtı. */
 export interface Page {
   id: string;
   parent_id: string | null;
   title: string;
+  /** Editörün blok dizisi; biçimi backend'de doğrulanır (R-06). */
+  content: unknown[];
   version: number;
   index_status: "INDEXED" | "PENDING" | "FAILED";
   breadcrumbs: Breadcrumb[];
@@ -36,4 +38,16 @@ export function getPage(pageId: string, signal?: AbortSignal): Promise<Page> {
 /** Yeni sayfa; `parentId` verilirse alt sayfa olur. Başlık boşsa backend "Adsız" yapar (R-03). */
 export function createPage(parentId: string | null): Promise<Page> {
   return apiRequest<Page>("/pages", { method: "POST", body: { parent_id: parentId } });
+}
+
+/** Kaydetme gövdesi; `version` istemcinin elindeki sürümdür (R-07). */
+export interface PageUpdate {
+  title: string;
+  content: unknown[];
+  version: number;
+}
+
+/** Sayfayı kaydeder. Sürüm eskiyse backend 409 `VERSION_CONFLICT` döner (AC-04.3). */
+export function updatePage(pageId: string, update: PageUpdate): Promise<Page> {
+  return apiRequest<Page>(`/pages/${pageId}`, { method: "PUT", body: update });
 }

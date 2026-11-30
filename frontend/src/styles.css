@@ -107,6 +107,14 @@ body {
   color: inherit;
 }
 
+.editor-status {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: #91918e;
+}
+
 .backend-status {
   margin: 0;
   font-size: 12px;

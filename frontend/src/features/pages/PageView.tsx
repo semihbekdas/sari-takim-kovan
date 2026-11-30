@@ -3,8 +3,9 @@ import { Link, useParams } from "react-router";
 
 import { ApiError } from "../../api/client";
 import { getPage, type Page } from "../../api/pages";
+import { EditorPanel } from "../editor/EditorPanel";
 
-/** Açık sayfa: üstte breadcrumb, altında başlık (US-03, AC-05.2). Editör Sprint 3'te gelecek. */
+/** Açık sayfa: üstte breadcrumb, altında başlık ve editör (US-03, US-04, AC-05.2). */
 export function PageView() {
   const { pageId = "" } = useParams();
   const page = useQuery({
@@ -24,6 +25,7 @@ export function PageView() {
     <article>
       <Breadcrumbs page={page.data} />
       <h1>{page.data.title}</h1>
+      <EditorPanel key={page.data.id} page={page.data} />
     </article>
   );
 }
