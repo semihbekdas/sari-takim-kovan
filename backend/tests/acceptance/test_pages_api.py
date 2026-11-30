@@ -114,6 +114,7 @@ def test_create_page_under_other_users_parent_returns_404(
     assert response.status_code == 404
 
 
+@pytest.mark.ac("AC-04.2")
 @pytest.mark.ac("AC-04.5")
 def test_update_increments_version_and_keeps_new_content(ayse: TestClient) -> None:
     page = create(ayse, title="Taslak")
