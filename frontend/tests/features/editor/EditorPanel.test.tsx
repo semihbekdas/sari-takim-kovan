@@ -2,7 +2,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { updatePage, type Page } from "../../../src/api/pages";
+import { ApiError } from "../../../src/api/client";
+import { getPage, updatePage, type Page } from "../../../src/api/pages";
 import { EditorPanel } from "../../../src/features/editor/EditorPanel";
 import { AUTOSAVE_DELAY_MS } from "../../../src/features/editor/useAutosave";
 
@@ -102,5 +103,31 @@ describe("EditorPanel", () => {
       "p",
       expect.objectContaining({ version: 2 }),
     );
+  });
+
+  it("warns on 409, stops saving and reloads the page on request (AC-04.3)", async () => {
+    vi.mocked(updatePage).mockRejectedValue(
+      new ApiError(409, "VERSION_CONFLICT", "Sayfa başka bir yerde değiştirildi."),
+    );
+    vi.mocked(getPage).mockResolvedValue(saved(5));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(screen.getByRole("alert")).toHaveTextContent("başka bir yerde değiştirildi");
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Sayfayı yenile" })));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("shows the index status of the page (AC-12.1)", async () => {
+    vi.mocked(updatePage).mockResolvedValue(saved(2));
+    renderPanel();
+
+    expect(screen.getByText("İndeks: Güncel")).toBeInTheDocument();
   });
 });
