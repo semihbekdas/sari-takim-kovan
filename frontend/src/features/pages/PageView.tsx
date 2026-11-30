@@ -4,8 +4,9 @@ import { Link, useParams } from "react-router";
 import { ApiError } from "../../api/client";
 import { getPage, type Page } from "../../api/pages";
 import { EditorPanel } from "../editor/EditorPanel";
+import { DeletePageButton } from "./DeletePageButton";
 
-/** Açık sayfa: üstte breadcrumb, altında başlık ve editör (US-03, US-04, AC-05.2). */
+/** Açık sayfa: üstte breadcrumb, altında başlık, silme düğmesi ve editör (US-03, US-04, US-06). */
 export function PageView() {
   const { pageId = "" } = useParams();
   const page = useQuery({
@@ -24,7 +25,10 @@ export function PageView() {
   return (
     <article>
       <Breadcrumbs page={page.data} />
-      <h1>{page.data.title}</h1>
+      <header className="page-header">
+        <h1>{page.data.title}</h1>
+        <DeletePageButton key={page.data.id} page={page.data} />
+      </header>
       <EditorPanel key={page.data.id} page={page.data} />
     </article>
   );

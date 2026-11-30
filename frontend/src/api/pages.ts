@@ -51,3 +51,8 @@ export interface PageUpdate {
 export function updatePage(pageId: string, update: PageUpdate): Promise<Page> {
   return apiRequest<Page>(`/pages/${pageId}`, { method: "PUT", body: update });
 }
+
+/** Sayfayı ve bütün alt sayfalarını siler (R-08). Başkasının ya da olmayan sayfa 404 döner. */
+export function deletePage(pageId: string): Promise<void> {
+  return apiRequest<undefined>(`/pages/${pageId}`, { method: "DELETE" });
+}

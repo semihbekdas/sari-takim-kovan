@@ -141,3 +141,13 @@
 - **Yapay zekanın hataları / eksikleri:** Testleri doğrulamak için kodu bilerek bozarken ilk denemede yanlış satırı (başka bir sorgunun filtresini) sildi; doğru satır silinince "silinmiş sayfa kaydedilemez" testinin düştüğü görüldü. Sürüm artışı kaldırılınca da vektör silme testi düştü.
 - **Bizim müdahalemiz:** Silmenin ağaçtaki kardeş ve üst sayfalara dokunmadığını testte kontrol ettim; testleri Docker ile kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** "Geri alma yok" durumlarında (silinmiş sayfanın kaydedilmesi) korumayı veritabanı sorgusunun kendisine koymak en güvenlisi.
+
+### 2026-11-30 — Umut: arayüzde sayfa silme (#52, 2/2)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Sayfada "Sayfayı sil" düğmesi; onay kutusunda onaylanınca sayfa ve alt sayfaları silinir, sol menüden hemen kalkar (AC-06.1, arayüz kısmı).
+- **Prompt (özet):** "#52'nin arayüz kısmını hazırla."
+- **Sonuç:** `deletePage` (API istemcisi), `DeletePageButton`: onay kutusu alt sayfaların da silineceğini açıkça söyler; silince kullanıcı üst sayfaya (üst sayfa yoksa ana sayfaya) götürülür, sol menü yenilenir. Hata olursa sayfada kalınır ve "Sayfa silinemedi." yazar. 4 yeni Vitest testi.
+- **Yapay zekanın hataları / eksikleri:** İlk taslakta `apiRequest<void>` yazdı; ESLint (`no-invalid-void-type`) hata verdi, `undefined` ile düzeltildi. Testlerin gerçekten hata yakaladığını görmek için kod bilerek bozuldu: menü yenileme satırı silinince ve hep ana sayfaya gidilince AC-06.1 testi düştü.
+- **Bizim müdahalemiz:** Sıralamayı kontrol ettim: önce sayfadan çıkılıyor, sonra önbellek temizleniyor; tersi olsaydı açık sayfa kendini yeniden çekip bir anlığına "Bu sayfa bulunamadı." gösterirdi. Testleri kendi bilgisayarımda çalıştırdım.
+- **Ders çıkarımı:** Silme gibi geri alınamayan işlemlerde onay metni neyin kaybolacağını (alt sayfalar dahil) açıkça söylemeli.
