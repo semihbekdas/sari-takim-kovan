@@ -59,8 +59,9 @@ class Settings(BaseSettings):
     index_settle_seconds: PositiveInt = 10  # düzenleme bittikten sonra bekleme (AC-12.4)
 
     # Parça getirme (architecture.md § 5.3): Kosinüs benzerliği bunun altındaki parçalar alakasız
-    # sayılır. Değer değerlendirme setiyle ayarlanır (#17).
-    search_min_score: float = Field(default=0.35, ge=0.0, le=1.0)
+    # sayılır. Değer değerlendirme setiyle seçildi (ADR-006): doğru sayfaların en düşük skoru 0,267
+    # ("araba" sorusu → "Otomobil Servis Notları", AC-10.1); eşik bunun altında kalmalı.
+    search_min_score: float = Field(default=0.25, ge=0.0, le=1.0)
 
     @field_validator(
         "chat_base_url",
