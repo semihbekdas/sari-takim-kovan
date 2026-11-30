@@ -107,6 +107,39 @@ body {
   color: inherit;
 }
 
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-delete {
+  margin-top: 8px;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: #91918e;
+  cursor: pointer;
+}
+
+.page-delete__confirm {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e0b4a5;
+  border-radius: 4px;
+  background: #fbf0ec;
+  font-size: 14px;
+}
+
+.page-delete__confirm p {
+  margin: 0 0 8px;
+}
+
+.page-delete__confirm button + button {
+  margin-left: 8px;
+}
+
 .editor-status {
   display: flex;
   gap: 16px;
