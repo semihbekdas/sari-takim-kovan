@@ -121,3 +121,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk taslakta kaydetme fonksiyonu kendini çağırıyordu; React'ın lint kuralı (`react-hooks/immutability`) hata verdi ve döngüyle yeniden yazıldı. İlk sürüm 420 satıra çıktı; 409 uyarısı ve indeks durumu 2. parçaya ayrıldı. Testlerin gerçekten hata yakaladığını görmek için kod bilerek bozuldu: "aynı anda tek kayıt" ve "409'da dur" satırları silinince ilgili testler düştü.
 - **Bizim müdahalemiz:** İzin verilen blok listesini backend'deki `ALLOWED_BLOCK_TYPES` ile karşılaştırdım; testleri ve build'i kendi bilgisayarımda çalıştırdım. Giriş ekranı henüz olmadığı için (Özlem, Sprint 3) editörü tarayıcıda gerçek backend'le deneyemedim.
 - **Ders çıkarımı:** Otomatik kaydetmede asıl zorluk zamanlama: üst üste gelen kayıtlar kendi eski sürümümüzle 409'a düşebilirdi.
+
+### 2026-11-30 — Umut: çakışma uyarısı ve indeks durumu (#51, 2/2)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** 409'da kullanıcıya sayfanın başka yerde değiştiğini söyleyip yenileme seçeneği sunmak (AC-04.3, arayüz kısmı); sayfada indeks durumunu göstermek (AC-12.1); API'deki geri okuma testini AC-04.2 ile etiketlemek.
+- **Prompt (özet):** "#51'in 2. parçasını hazırla."
+- **Sonuç:** `EditorPanel`: "İndeks: Güncel / İndeksleniyor / Hata" etiketi; 409'da uyarı kutusu ve "Sayfayı yenile" düğmesi (sayfa yeniden çekilir, editör güncel içerik ve sürümle yeniden kurulur; uyarı metni kaydedilmemiş değişikliklerin kaybolacağını açıkça söyler). 2 yeni Vitest testi; backend kabul testine `AC-04.2` etiketi.
+- **Yapay zekanın hataları / eksikleri:** Yenileme mekanizması önce 1. parçadaydı ama orada kullanılmıyordu ("kullanılmayan kod commit'lenmez" kuralı); bu parçaya taşındı. 409 testi, "409'da dur" satırı bozulunca düştüğü görülerek doğrulandı.
+- **Bizim müdahalemiz:** Uyarı metnini okuyup kullanıcının ne kaybedeceğini açıkça yazdığını kontrol ettim; testleri kendi bilgisayarımda çalıştırdım.
+- **Ders çıkarımı:** Çakışmada içeriği sessizce ezmek yerine kararı kullanıcıya bırakmak gerekiyor.
