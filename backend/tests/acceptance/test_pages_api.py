@@ -1,4 +1,4 @@
-"""Sayfa oluşturma, görüntüleme, kaydetme ve ağaç kabul testleri (US-03, US-04, US-05; #9).
+"""Sayfa oluşturma, görüntüleme, kaydetme, ağaç ve silme kabul testleri (US-03…US-06; #9, #52).
 
 Gerçek PostgreSQL ve gerçek oturum. `clean_users` kullanıcıları (ve CASCADE ile sayfaları) siler.
 """
@@ -189,9 +189,33 @@ def test_tree_shows_child_under_parent_and_hides_other_users_pages(
     ]
 
 
+@pytest.mark.ac("AC-06.1")
+def test_delete_hides_page_and_subpages_everywhere(ayse: TestClient) -> None:
+    parent = create(ayse, title="Dersler")
+    child = create(ayse, title="Veritabanı", parent_id=parent["id"])
+    kept = create(ayse, title="Kalan")
+
+    response = ayse.delete(f"{PAGES_URL}/{parent['id']}")
+
+    assert response.status_code == 204
+    assert ayse.get(f"{PAGES_URL}/{parent['id']}").status_code == 404
+    assert ayse.get(f"{PAGES_URL}/{child['id']}").status_code == 404
+    assert [node["id"] for node in ayse.get(f"{PAGES_URL}/tree").json()] == [kept["id"]]
+    assert ayse.delete(f"{PAGES_URL}/{parent['id']}").status_code == 404  # ikinci kez silinmez
+
+
+def test_other_user_cannot_delete_the_page(ayse: TestClient, mehmet: TestClient) -> None:
+    page = create(ayse, title="Ayşe'nin")
+
+    assert mehmet.delete(f"{PAGES_URL}/{page['id']}").status_code == 404
+    assert mehmet.delete(f"{PAGES_URL}/{MISSING_ID}").status_code == 404
+    assert ayse.get(f"{PAGES_URL}/{page['id']}").status_code == 200
+
+
 @pytest.mark.ac("AC-02.4")
 def test_pages_without_session_return_401(app: FastAPI) -> None:
     with TestClient(app, raise_server_exceptions=False) as anonymous:
         assert anonymous.post(PAGES_URL, json={}).status_code == 401
         assert anonymous.get(f"{PAGES_URL}/{MISSING_ID}").status_code == 401
         assert anonymous.get(f"{PAGES_URL}/tree").status_code == 401
+        assert anonymous.delete(f"{PAGES_URL}/{MISSING_ID}").status_code == 401

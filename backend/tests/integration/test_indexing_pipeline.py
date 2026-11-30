@@ -13,7 +13,7 @@ from uuid import UUID, uuid4
 
 import pytest
 from qdrant_client import QdrantClient
-from sqlalchemy import Engine, insert, select, update
+from sqlalchemy import Engine, insert, select
 
 from kovan.application.chunking import chunk_page
 from kovan.application.errors import ExternalServiceError
@@ -201,28 +201,26 @@ def test_deleted_page_vectors_removed_by_index_loop(
     clock: Clock,
 ) -> None:
     page = new_page(page_service, owner, "Eski", "silinecek not")
+    child = page_service.create(
+        owner_id=owner, title="Alt", parent_id=page.id, content=[paragraph("alt sayfa notu")]
+    ).page
     service = indexer(db_engine, vector_index, CountingEmbeddings(), clock)
     service.run_once(T0 + SETTLE)
-    assert stored_page_ids(vector_index, owner) == [page.id]
+    assert sorted(stored_page_ids(vector_index, owner)) == sorted([page.id, child.id])
 
-    # Silme uç noktası henüz yok (US-06). Silme, R-08 ve R-10'a göre veritabanında böyle görünür.
-    deleted_at = T0 + timedelta(minutes=1)
-    with db_engine.begin() as connection:
-        connection.execute(
-            update(pages)
-            .where(pages.c.id == page.id)
-            .values(deleted_at=deleted_at, updated_at=deleted_at, version=pages.c.version + 1)
-        )
+    # Gerçek silme (#52): sayfa ve alt sayfası silinmiş işaretlenir, sürümleri artar (R-08, R-10).
+    clock.now = T0 + timedelta(minutes=1)
+    page_service.delete(owner_id=owner, page_id=page.id)
 
-    report = service.run_once(deleted_at + SETTLE)
+    report = service.run_once(clock.now + SETTLE)
 
-    assert report.removed == 1
+    assert report.removed == 2
     assert stored_page_ids(vector_index, owner) == []
     with db_engine.connect() as connection:
-        indexed_version = connection.scalar(
-            select(pages.c.indexed_version).where(pages.c.id == page.id)
-        )
-    assert indexed_version == 2
+        indexed_versions = connection.scalars(
+            select(pages.c.indexed_version).where(pages.c.id.in_([page.id, child.id]))
+        ).all()
+    assert indexed_versions == [2, 2]
 
 
 def test_failure_of_an_old_version_does_not_touch_the_new_version(
