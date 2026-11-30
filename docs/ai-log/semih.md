@@ -147,3 +147,12 @@
 - **Kararlar:** Benzerlik eşiği arama ve sohbette ayrı ayrı değil, serviste tek yerde uygulanıyor. Qdrant sonuçları PostgreSQL'den doğrulanıyor: Silinen sayfa, indeksleme vektörlerini temizlemeden önce bile aramadan hemen düşüyor (AC-06.1, AC-10.4) ve başlık güncel hâliyle geliyor. Embedding sağlayıcısı artık her durumda kuruluyor: #42'de döngü kapalıyken kurulmuyordu, ama arama da embedding kullandığı için bu ayrım kalktı; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılırken anlaşılır hatayla duruyor. `RAG_TOP_K` onu kullanan #49'a bırakıldı.
 - **Yapay zekanın hataları / eksikleri:** Bu adımda review öncesi belirgin bir hata görülmedi. Testlerde skorların kesin bilinmesi için sahte bir indeks yerine bellek içi Qdrant ve elle seçilmiş iki boyutlu vektörler kullanıldı.
 - **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-11-30 — "Sayfalarına Sor" backend (İP-C, #49)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** `POST /chat`: Soruya, kullanıcının yalnızca kendi notlarından kaynak gösteren cevap (US-11).
+- **Sonuç:** `application/prompting.py` (sistem talimatı, `<context>` içinde veri olarak verilen notlar, `[n]` atıflarının ayıklanması), `application/chat_service.py`, `api/routers/chat.py` ve şemaları, `RAG_TOP_K` ayarı. Kabul testleri: kaynaklı cevap (AC-11.1), ilgili not yoksa model çağrılmadan "bulamadım" (AC-11.2), model kapalıyken 503 (AC-11.5); birim testleri: prompt injection (AC-11.4), uydurma atıfın atılması (AC-11.6).
+- **Kararlar:** Notlardaki `<`, `>` ve `&` kaçışlanıyor; bir not `</context>` yazsa bile ayraçların dışına çıkıp talimat gibi görünemiyor. Hiç geçerli kaynak göstermeyen cevap kullanıcıya verilmiyor (R-13). Benzerlik eşiği #48'de parça getirme servisine taşındığı için sohbet servisinden çıkarıldı.
+- **Yapay zekanın hataları / eksikleri:** Prompt ve atıf kodunun ilk taslağı 16–22 Kasım'da yazıldı. 22 Kasım'daki incelemede (Claude ve Codex CLI) iki hata bulundu: Atıf ayıklayıcı kod bloklarındaki `liste[0]` gibi ifadeleri de atıf sanıp siliyordu, yan yana atıfları (`[1][2]`) bozuyordu. İkisi düzeltildi, testleri var.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK
