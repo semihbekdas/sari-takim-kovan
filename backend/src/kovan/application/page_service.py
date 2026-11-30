@@ -1,4 +1,4 @@
-"""Sayfa oluşturma, görüntüleme ve kaydetme (US-03, US-04, US-05).
+"""Sayfa oluşturma, görüntüleme, kaydetme ve silme (US-03, US-04, US-05, US-06).
 
 R-04: Başkasının, silinmiş ya da olmayan sayfa için hep aynı 404; varlığı belli olmaz (AC-03.4).
 """
@@ -77,6 +77,12 @@ class PageService:
             )
             repository.update(edited, expected_version=version)
             return _details(repository, edited)
+
+    def delete(self, *, owner_id: UUID, page_id: UUID) -> None:
+        """Sayfayı alt sayfalarıyla siler (R-08, AC-06.1); başkasının ya da olmayan sayfa 404."""
+        with self._pages.begin() as repository:
+            _get_owned(repository, owner_id, page_id, PAGE_NOT_FOUND_MESSAGE)
+            repository.delete_tree(owner_id=owner_id, page_id=page_id, now=self._clock())
 
 
 def _get_owned(repository: PageRepository, owner_id: UUID, page_id: UUID, message: str) -> Page:

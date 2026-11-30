@@ -7,6 +7,7 @@ alınan tek bir işlem içinde çalıştırabilir.
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
@@ -61,11 +62,46 @@ class SqlPageRepository:
                 pages.c.id == page.id,
                 pages.c.owner_id == page.owner_id,
                 pages.c.version == expected_version,
+                # Silinmiş sayfa kaydedilemez; yoksa `deleted_at` NULL yazılıp sayfa geri gelirdi.
+                pages.c.deleted_at.is_(None),
             )
             .values(values)
         )
         if result.rowcount == 0:
             raise version_conflict()
+
+    def delete_tree(self, *, owner_id: UUID, page_id: UUID, now: datetime) -> int:
+        # Özyinelemeli sorgu: sayfa ve silinmemiş bütün alt sayfaları (R-08).
+        start = (
+            select(pages.c.id)
+            .where(
+                pages.c.id == page_id, pages.c.owner_id == owner_id, pages.c.deleted_at.is_(None)
+            )
+            .cte("subtree", recursive=True)
+        )
+        child = pages.alias("child")
+        subtree = start.union_all(
+            select(child.c.id).where(
+                child.c.parent_id == start.c.id,
+                child.c.owner_id == owner_id,
+                child.c.deleted_at.is_(None),
+            )
+        )
+        result = self._connection.execute(
+            update(pages)
+            .where(pages.c.id.in_(select(subtree.c.id)))
+            .values(
+                deleted_at=now,
+                updated_at=now,
+                # Sürüm artınca indeksleme döngüsü sayfanın vektörlerini siler (R-10, AC-06.2);
+                # önceki başarısız denemeler bu silmeyi engellemesin diye sayaç sıfırlanır (R-11).
+                version=pages.c.version + 1,
+                index_attempts=0,
+                index_error=None,
+                index_retry_at=None,
+            )
+        )
+        return result.rowcount
 
     def tree(self, *, owner_id: UUID, limit: int) -> list[TreeNode]:
         child = pages.alias("child")

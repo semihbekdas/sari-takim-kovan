@@ -1,4 +1,4 @@
-"""`SqlPageRepository` gerçek PostgreSQL'e karşı (#9; R-04, R-07, R-08, breadcrumb, ağaç).
+"""`SqlPageRepository` gerçek PostgreSQL'e karşı (#9, #52; R-04, R-07, R-08, ağaç, silme).
 
 Her test geri alınan bir işlem içinde çalışır (`db_connection`, conftest.py).
 """
@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import Connection, insert
+from sqlalchemy import Connection, insert, select
 from sqlalchemy.exc import IntegrityError
 
 from kovan.application.ports.pages import PageRef, TreeNode
@@ -16,7 +16,7 @@ from kovan.domain.content import PageContent
 from kovan.domain.errors import ConflictError
 from kovan.domain.pages import Page
 from kovan.infrastructure.db.page_repository import SqlPageRepository
-from kovan.infrastructure.db.tables import users
+from kovan.infrastructure.db.tables import pages, users
 
 pytestmark = pytest.mark.integration
 
@@ -199,3 +199,54 @@ def test_tree_has_only_own_live_pages_and_has_children_ignores_deleted(
         TreeNode(leaf.id, None, "Yalnız", has_children=False),
     ]
     assert len(repo.tree(owner_id=owner, limit=2)) == 2
+
+
+@pytest.mark.ac("AC-06.1")
+def test_delete_tree_marks_page_and_all_subpages_and_bumps_their_versions(
+    repo: SqlPageRepository, owner: UUID, db_connection: Connection
+) -> None:
+    root = new_page(owner)
+    child = new_page(owner, parent_id=root.id)
+    grandchild = new_page(owner, parent_id=child.id)
+    sibling = new_page(owner, parent_id=root.id)
+    for page in (root, child, grandchild, sibling):
+        repo.add(page)
+    later = NOW + timedelta(hours=1)
+
+    assert repo.delete_tree(owner_id=owner, page_id=child.id, now=later) == 2
+
+    rows = {
+        row.id: row
+        for row in db_connection.execute(
+            select(pages.c.id, pages.c.deleted_at, pages.c.version, pages.c.updated_at)
+        )
+    }
+    for deleted in (child.id, grandchild.id):
+        assert (rows[deleted].deleted_at, rows[deleted].version) == (later, 2)
+        assert rows[deleted].updated_at == later  # indeksleme 10 sn bekleme süresini buradan sayar
+    for kept in (root.id, sibling.id):
+        assert (rows[kept].deleted_at, rows[kept].version) == (None, 1)
+
+
+def test_delete_tree_does_not_touch_other_users_page(
+    repo: SqlPageRepository, owner: UUID, db_connection: Connection
+) -> None:
+    page = new_page(owner)
+    repo.add(page)
+
+    deleted = repo.delete_tree(owner_id=add_user(db_connection), page_id=page.id, now=NOW)
+
+    assert deleted == 0
+    assert repo.get(owner_id=owner, page_id=page.id) is not None
+
+
+def test_deleted_page_cannot_be_saved_even_with_the_current_version(
+    repo: SqlPageRepository, owner: UUID
+) -> None:
+    page = new_page(owner)
+    repo.add(page)
+    repo.delete_tree(owner_id=owner, page_id=page.id, now=NOW)
+
+    # Silmeden sonra sürüm 2'dir; o sürümle bile kayıt sayfayı geri getirmemeli.
+    with pytest.raises(ConflictError):
+        repo.update(replace(page, version=3), expected_version=2)

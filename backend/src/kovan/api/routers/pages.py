@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Response, status
 
 from kovan.api.deps import CurrentUser, get_page_service
 from kovan.api.schemas.pages import (
@@ -59,3 +59,10 @@ def update_page(
         version=body.version,
     )
     return PageResponse.from_details(details)
+
+
+@router.delete("/{page_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_page(page_id: UUID, user: CurrentUser, service: Service) -> Response:
+    """Sayfayı alt sayfalarıyla siler (US-06, R-08); başkasınınsa veya yoksa 404 (R-04)."""
+    service.delete(owner_id=user.id, page_id=page_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
