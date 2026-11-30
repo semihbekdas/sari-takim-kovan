@@ -15,7 +15,15 @@ const VERITABANI = { id: "v", parent_id: "d", title: "Veritabanı", has_children
 const ZIL = { id: "z", parent_id: null, title: "Zil", has_children: false };
 
 function page(id: string, title: string): Page {
-  return { id, parent_id: null, title, version: 1, index_status: "PENDING", breadcrumbs: [] };
+  return {
+    id,
+    parent_id: null,
+    title,
+    content: [],
+    version: 1,
+    index_status: "PENDING",
+    breadcrumbs: [],
+  };
 }
 
 afterEach(() => {

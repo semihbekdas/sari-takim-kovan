@@ -1,0 +1,106 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { updatePage, type Page } from "../../../src/api/pages";
+import { EditorPanel } from "../../../src/features/editor/EditorPanel";
+import { AUTOSAVE_DELAY_MS } from "../../../src/features/editor/useAutosave";
+
+vi.mock("../../../src/api/pages");
+// Gerçek BlockNote yerine her tıklamada farklı içerik bildiren basit bir düğme.
+vi.mock("../../../src/features/editor/PageEditor", () => ({
+  PageEditor: ({ onChange }: { onChange: (content: unknown[]) => void }) => (
+    <button type="button" onClick={() => onChange([{ type: "paragraph", id: Math.random() }])}>
+      yaz
+    </button>
+  ),
+}));
+
+const PAGE: Page = {
+  id: "p",
+  parent_id: null,
+  title: "Notlar",
+  content: [],
+  version: 1,
+  index_status: "INDEXED",
+  breadcrumbs: [],
+};
+
+function saved(version: number): Page {
+  return { ...PAGE, version, index_status: "PENDING" };
+}
+
+function renderPanel() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient.setQueryData(["pages", "p"], PAGE);
+  render(
+    <QueryClientProvider client={queryClient}>
+      <EditorPanel page={PAGE} />
+    </QueryClientProvider>,
+  );
+}
+
+function type() {
+  fireEvent.click(screen.getByRole("button", { name: "yaz" }));
+}
+
+async function wait(ms: number) {
+  await act(() => vi.advanceTimersByTimeAsync(ms));
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
+
+describe("EditorPanel", () => {
+  it("saves one second after typing stops and shows 'Kaydedildi' (AC-04.1)", async () => {
+    vi.mocked(updatePage).mockResolvedValue(saved(2));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS - 1);
+    expect(updatePage).not.toHaveBeenCalled();
+    expect(screen.getByRole("status")).toHaveTextContent("Kaydediliyor…");
+
+    await wait(1);
+    expect(updatePage).toHaveBeenCalledWith("p", expect.objectContaining({ version: 1 }));
+    expect(screen.getByRole("status")).toHaveTextContent("Kaydedildi");
+  });
+
+  it("sends a single save for quick consecutive edits", async () => {
+    vi.mocked(updatePage).mockResolvedValue(saved(2));
+    renderPanel();
+
+    type();
+    await wait(500);
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+
+    expect(updatePage).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends an edit made during a save with the new version, not the old one", async () => {
+    let finishFirst: (page: Page) => void = () => undefined;
+    vi.mocked(updatePage)
+      .mockImplementationOnce(() => new Promise((resolve) => (finishFirst = resolve)))
+      .mockResolvedValueOnce(saved(3));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS); // 1. kayıt başladı, henüz bitmedi
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+    await act(async () => finishFirst(saved(2)));
+
+    expect(updatePage).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(updatePage)).toHaveBeenLastCalledWith(
+      "p",
+      expect.objectContaining({ version: 2 }),
+    );
+  });
+});
