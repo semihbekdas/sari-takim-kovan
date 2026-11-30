@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     # Parça getirme (architecture.md § 5.3): Kosinüs benzerliği bunun altındaki parçalar alakasız
     # sayılır. Değer değerlendirme setiyle ayarlanır (#17).
     search_min_score: float = Field(default=0.35, ge=0.0, le=1.0)
+    rag_top_k: PositiveInt = 6  # "Sayfalarına Sor"da modele gönderilen en fazla parça
 
     @field_validator(
         "chat_base_url",
