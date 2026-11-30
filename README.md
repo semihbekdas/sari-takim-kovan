@@ -121,12 +121,12 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 | --- | --- |
 | Embedding API (OpenAI `text-embedding-3-small`; seçim gerekçesi [ADR-006](docs/adr/ADR-006-llm-saglayici.md)) | Sayfa parçalarını ve kullanıcı sorusunu vektöre çevirir |
 | Qdrant | Kosinüs benzerliği ile anlamsal arama (ders Bölüm 9–10) |
-| Dil modeli API (Claude / GPT / Gemini; ekip seçecek) | Getirilen parçalardan **kaynaklı** cevap üretir (RAG) |
+| Dil modeli API (OpenAI `gpt-6-luna`; Claude ve Gemini `.env` ile seçilebilir) | Getirilen parçalardan **kaynaklı** cevap üretir (RAG) |
 | *(Could)* MCP Server | Yapay zeka asistanlarının Kovan'da salt-okunur arama yapması (ders Bölüm 12–13) |
 
 - **Fake mod:** API anahtarı olmadan uygulama ve testler sahte (deterministik) yapay zeka ile çalışır. Güçlü bilgisayar veya yerel model gerekmez.
 - **Gizlilik:** Gerçek modda soru ve ilgili not parçaları seçilen bulut sağlayıcıya gönderilir. Demo ve değerlendirme verileri kurgusaldır.
-- Sağlayıcı seçenekleri, fiyatlar ve maliyet tahmini: [ADR-006](docs/adr/ADR-006-llm-saglayici.md). *(Seçilen sağlayıcı ve ölçülen token kullanımı buraya eklenecek.)*
+- Seçim gerekçeleri, fiyatlar ve ölçüm: [ADR-006](docs/adr/ADR-006-llm-saglayici.md). Tahmini maliyet: "Sayfalarına Sor"da soru başına ~$0.0006; değerlendirme setinin tamamını embedding'e çevirmek $0.001'in altında.
 
 ### 7.2 Geliştirme sürecinde (araç olarak)
 
@@ -190,7 +190,16 @@ npm run lint                           # eslint + prettier
 npm run typecheck                      # tsc --noEmit (strict)
 ```
 
-*Sonuçlar (test sayısı, kapsam, RAG metrikleri) sprintler ilerledikçe buraya eklenecek.*
+**RAG değerlendirmesi** (30 Kasım 2026, gerçek modelle; 15 kurgusal sayfa, 21 soru; ayrıntı [ADR-006](docs/adr/ADR-006-llm-saglayici.md)):
+
+| Ölçüt | Sonuç |
+| --- | --- |
+| Hit@1 / Hit@5 / MRR (`text-embedding-3-small`) | **1,00 / 1,00 / 1,00** (hedef Hit@5 ≥ 0,8) |
+| "Sayfalarına Sor": doğru kaynaklı cevap | 18 / 18 |
+| "Sayfalarına Sor": notlarda olmayan soruda "bulamadım" | 3 / 3 |
+| Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 |
+
+*Test sayısı ve kapsam sprint sonlarında buraya eklenecek.*
 
 ## 10. Kod Kalitesi ve Güvenlik
 
