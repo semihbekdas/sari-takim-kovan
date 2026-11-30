@@ -138,3 +138,12 @@
 - **Yapay zekanın hataları / eksikleri:** İlk planda sorgu, satırları doğrudan `PageContent`'e çevirecekti; tek bir geçersiz sayfa her turda hata verip bütün indekslemeyi durdururdu. Kod yazılmadan önce fark edildi; bu durumun testi eklendi.
 - **Review'da bulunanlar (Codex, PR #42):** (1) "İndekslendi" ve "başarısız" işaretleri sayfayı yalnızca kimliğiyle buluyordu; "her veri erişimi `owner_id` ile" kuralına uymuyordu. (2) Döngü kapalıyken de embedding sağlayıcısı kuruluyordu; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılmıyordu. İkisi düzeltildi, testleri eklendi.
 - **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-11-30 — Parça getirme servisi (İP-C, #48)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Anlamsal arama (#54) ve "Sayfalarına Sor"un (#49) ortak kullanacağı parça getirme adımını tek yerde yazmak; Özlem'in araması buna bağlı olduğu için sprintin ilk işi.
+- **Sonuç:** `application/retrieval_service.py` (`RetrievalService`), `application/ports/retrieval.py` (`ChunkRetriever`, `LivePages`), `infrastructure/db/live_pages.py` (`SqlLivePages`), `SEARCH_MIN_SCORE` ayarı; servis container'a bağlandı (`container.retrieval`).
+- **Kararlar:** Benzerlik eşiği arama ve sohbette ayrı ayrı değil, serviste tek yerde uygulanıyor. Qdrant sonuçları PostgreSQL'den doğrulanıyor: Silinen sayfa, indeksleme vektörlerini temizlemeden önce bile aramadan hemen düşüyor (AC-06.1, AC-10.4) ve başlık güncel hâliyle geliyor. Embedding sağlayıcısı artık her durumda kuruluyor: #42'de döngü kapalıyken kurulmuyordu, ama arama da embedding kullandığı için bu ayrım kalktı; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılırken anlaşılır hatayla duruyor. `RAG_TOP_K` onu kullanan #49'a bırakıldı.
+- **Yapay zekanın hataları / eksikleri:** Bu adımda review öncesi belirgin bir hata görülmedi. Testlerde skorların kesin bilinmesi için sahte bir indeks yerine bellek içi Qdrant ve elle seçilmiş iki boyutlu vektörler kullanıldı.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK

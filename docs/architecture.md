@@ -94,7 +94,7 @@ kovan/
 │   ├── src/kovan/
 │   │   ├── domain/          users.py, pages.py, content.py, links.py, errors.py
 │   │   ├── application/
-│   │   │   ├── ports/         system.py (ReadinessProbe), ai.py (EmbeddingProvider, ChatModel), vector.py (VectorIndex), indexing.py (PendingPages, Chunker), ileride users.py, pages.py …
+│   │   │   ├── ports/         system.py (ReadinessProbe), ai.py (EmbeddingProvider, ChatModel), vector.py (VectorIndex), indexing.py (PendingPages, Chunker), retrieval.py (ChunkRetriever, LivePages), users.py, pages.py
 │   │   │   ├── health.py      ReadinessService
 │   │   │   ├── errors.py      uygulama hataları (ör. ExternalServiceError → 503)
 │   │   │   ├── auth_service.py, page_service.py, indexing_service.py,
@@ -196,12 +196,13 @@ sequenceDiagram
 
 1. `EmbeddingProvider.embed([query])`
 2. `VectorIndex.search(vector, owner_id=…, limit)` → Qdrant, **`owner_id` filtresi zorunlu** (R-12)
-3. Sayfa kimlikleri PostgreSQL'den doğrulanır: Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile).
+3. Skor eşiğinin (`SEARCH_MIN_SCORE`) altındakiler atılır. Eşik tek yerde, burada uygulanır; arama ve sohbet aynı eşiği kullanır.
+4. Kalan sayfaların kimlikleri PostgreSQL'den doğrulanır (`LivePages`): Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile); başlık veritabanındaki güncel hâliyle döner.
 
 `SearchService.semantic(owner_id, q)` bu adımı çağırır, sonra:
 
-4. Skor eşiğinin (`SEARCH_MIN_SCORE`) altındakiler atılır; sonuçlar **sayfa bazında** gruplanır (her sayfanın en iyi parçası).
-5. Sonuç: `{page_id, title, heading_path, snippet, score}`, en fazla 20 sonuç (`total` ≤ 20).
+5. Sonuçlar **sayfa bazında** gruplanır (her sayfanın en iyi parçası).
+6. Sonuç: `{page_id, title, heading_path, snippet, score}`, en fazla 20 sonuç (`total` ≤ 20).
 
 ### 5.4 "Sayfalarına Sor" (RAG)
 
@@ -212,8 +213,7 @@ sequenceDiagram
     participant S as RetrievalService
     participant L as ChatModel
     FE->>C: POST /chat {question}
-    C->>S: parçaları getir: retrieve(owner_id, soru, limit = RAG_TOP_K)<br/>(sayfaya göre gruplamadan; silinmişler hariç)
-    C->>C: SEARCH_MIN_SCORE altındaki parçaları at
+    C->>S: parçaları getir: retrieve(owner_id, soru, limit = RAG_TOP_K)<br/>(sayfaya göre gruplamadan; eşik altı ve silinmişler hariç)
     alt eşik üstü parça yok
         C-->>FE: found=false, "Sayfalarında bu konuda bilgi bulamadım." (LLM çağrılmaz)
     else parçalar var
@@ -283,7 +283,7 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | `SESSION_COOKIE_SECURE` | `false` | Oturum çerezine `Secure` ekler; prod'da (HTTPS) `true` (ADR-008) |
 | `LOG_LEVEL` | `INFO` | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR` |
 
-Tablodaki bazı değişkenler (`RAG_TOP_K`, `SEARCH_MIN_SCORE`) onları kullanan özellikle birlikte `config.py`'ye eklenir; o zamana kadar `.env`'de değiştirilmeleri etkisizdir.
+`RAG_TOP_K`, onu kullanan "Sayfalarına Sor" (#49) ile birlikte `config.py`'ye eklenir; o zamana kadar `.env`'de değiştirilmesi etkisizdir.
 
 ## 9. Güvenlik
 
