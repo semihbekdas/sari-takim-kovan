@@ -209,6 +209,20 @@ npm run typecheck                      # tsc --noEmit (strict)
 - **import-linter:** Mimari katman kuralları CI'da zorunlu.
 - **Güvenlik önlemleri:** Argon2id şifre hash, httpOnly çerez, her sorguda `owner_id` filtresi, parametreli SQL, kullanıcı içeriğinin HTML olarak basılmaması, prompt injection'a karşı içeriğin modele "veri" olarak verilmesi, API anahtarlarının yalnızca `.env`'de tutulması ve GitHub push protection. Tehdit modeli: [architecture.md § 9](docs/architecture.md#9-güvenlik).
 
+**Güvenlik gözden geçirmesi (2 Aralık 2026, #55):** [architecture.md § 9](docs/architecture.md#9-güvenlik)'daki tehdit modeli kodla tek tek karşılaştırıldı.
+
+| Madde | Kontrol | Sonuç |
+| --- | --- | --- |
+| Başka kullanıcının verisi (IDOR) | `pages` tablosuna giden bütün sorgular (`page_repository`, `live_pages`, `pending_pages`) `owner_id` ile; alt sayfa açılırken üst sayfanın sahibi kontrol ediliyor; Qdrant araması `owner_id` filtreli | ✅ |
+| Oturum çerezi | `HttpOnly`, `SameSite=Strict`; `Secure` üretimde `SESSION_COOKIE_SECURE` ile | ✅ |
+| XSS | Frontend'de `dangerouslySetInnerHTML` / `innerHTML` yok; bağlantılar backend'de yalnızca http/https (R-06) | ✅ "Sayfalarına Sor" ekranı (#65) merge olunca tekrar bakılacak |
+| SQL injection | Bütün sorgular SQLAlchemy Core ile parametreli; elle yazılmış tek SQL sabit `SELECT 1` | ✅ |
+| Girilen değerin (ör. şifre) sızması | 422 yanıtları girilen değeri geri yazmıyor; hata loglarında yalnızca kod ve mesaj var | ✅ |
+| Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |
+| SonarQube Cloud (`main`, 2 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %99,1 | ✅ |
+| GitHub güvenlik uyarıları (2 Aralık) | Dependabot: 0 açık, 0 kapalı; kod taraması (`main`): 0 açık | ✅ |
+| Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Açık: *Should* işi (F-04, AC-02.5) |
+
 ## 11. Karşılaşılan Zorluklar ve Çözümler
 
 > Proje boyunca doldurulacak. Kaynak: [docs/ai-log/](docs/ai-log/README.md) ve sprint değerlendirmeleri.
