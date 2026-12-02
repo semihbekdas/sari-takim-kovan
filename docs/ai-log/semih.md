@@ -156,3 +156,12 @@
 - **Kararlar:** Notlardaki `<`, `>` ve `&` kaçışlanıyor; bir not `</context>` yazsa bile ayraçların dışına çıkıp talimat gibi görünemiyor. Hiç geçerli kaynak göstermeyen cevap kullanıcıya verilmiyor (R-13). Benzerlik eşiği #48'de parça getirme servisine taşındığı için sohbet servisinden çıkarıldı.
 - **Yapay zekanın hataları / eksikleri:** Prompt ve atıf kodunun ilk taslağı 16–22 Kasım'da yazıldı. 22 Kasım'daki incelemede (Claude ve Codex CLI) iki hata bulundu: Atıf ayıklayıcı kod bloklarındaki `liste[0]` gibi ifadeleri de atıf sanıp siliyordu, yan yana atıfları (`[1][2]`) bozuyordu. İkisi düzeltildi, testleri var. 2 Aralık'ta SonarCloud bir sorun daha buldu: Atıfı önündeki boşlukla birlikte yakalayan düzenli ifade, uzun boşluk dizilerinde geri izlemeye (backtracking) düşüyordu; 50.000 boşluklu bir cevabı temizlemek 6 saniye sürüyordu. Boşluk ifadeden çıkarılıp kodda siliniyor, aynı girdi artık milisaniyenin altında; bunu ölçen bir test eklendi.
 - **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-12-02 — "Sayfalarına Sor" ekranı (İP-C, #50)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** #49'daki `POST /chat` için arayüz: soru kutusu, cevap ve tıklanabilir kaynaklar (US-11).
+- **Sonuç:** `api/chat.ts`, `features/chat/ChatPage.tsx` (`/chat` adresi, sol menüde "Sayfalarına Sor" bağlantısı), `features/chat/splitAnswer.ts` (cevabı düz metin ve `[n]` kaynak parçalarına bölen saf fonksiyon). Vitest: kaynak tıklanınca sayfanın açılması (AC-11.1), "bulamadım" mesajı (AC-11.2), yapay zeka kapalıyken anlaşılır mesaj (AC-11.5), oturum yokken giriş uyarısı, boş sorunun gönderilmemesi.
+- **Kararlar:** Cevap HTML olarak değil düz metin olarak basılıyor; yalnızca kaynak listesinde karşılığı olan `[n]` bağlantıya dönüşüyor. Enter soruyu gönderiyor, Shift+Enter yeni satır açıyor. Tek soru-cevap gösteriliyor; sohbet geçmişi (US-13) Should olduğu için bu işe girmedi.
+- **Yapay zekanın hataları / eksikleri:** İlk taslakta `useMutation({ mutationFn: askQuestion })` yazılmıştı. TanStack Query bu fonksiyona sorunun yanında ikinci bir bağlam argümanı da veriyor; testler `askQuestion`'ın beklenmeyen argümanla çağrıldığını yakaladı, çağrı açık yazıldı.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK

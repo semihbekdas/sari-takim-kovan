@@ -1,6 +1,7 @@
 import type { RouteObject } from "react-router";
 
 import { Layout } from "./components/Layout";
+import { ChatPage } from "./features/chat/ChatPage";
 import { HomePage } from "./features/pages/HomePage";
 import { NotFoundPage } from "./features/pages/NotFoundPage";
 import { PageView } from "./features/pages/PageView";
@@ -12,6 +13,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: "pages/:pageId", element: <PageView /> },
+      { path: "chat", element: <ChatPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },
