@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "../../../src/api/client";
 import { getPage, updatePage, type Page } from "../../../src/api/pages";
 import { EditorPanel } from "../../../src/features/editor/EditorPanel";
+import { PAGE_TREE_KEY } from "../../../src/features/pages/groupPages";
 import { AUTOSAVE_DELAY_MS } from "../../../src/features/editor/useAutosave";
 
 vi.mock("../../../src/api/pages");
@@ -34,11 +35,18 @@ function saved(version: number): Page {
 function renderPanel() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   queryClient.setQueryData(["pages", "p"], PAGE);
-  render(
+  const { unmount } = render(
     <QueryClientProvider client={queryClient}>
       <EditorPanel page={PAGE} />
     </QueryClientProvider>,
   );
+  return { queryClient, unmount };
+}
+
+function rename(title: string) {
+  fireEvent.change(screen.getByRole("textbox", { name: "Sayfa başlığı" }), {
+    target: { value: title },
+  });
 }
 
 function type() {
@@ -129,5 +137,57 @@ describe("EditorPanel", () => {
     renderPanel();
 
     expect(screen.getByText("İndeks: Güncel")).toBeInTheDocument();
+  });
+
+  it("saves a new title with the content in one request and refreshes the menu (#61)", async () => {
+    vi.mocked(updatePage).mockResolvedValue({ ...saved(2), title: "Veritabanı" });
+    const { queryClient } = renderPanel();
+    const refresh = vi.spyOn(queryClient, "invalidateQueries");
+
+    type();
+    rename("Veritabanı");
+    await wait(AUTOSAVE_DELAY_MS);
+
+    expect(updatePage).toHaveBeenCalledTimes(1);
+    expect(updatePage).toHaveBeenCalledWith(
+      "p",
+      expect.objectContaining({ title: "Veritabanı", content: [expect.anything()] }),
+    );
+    expect(refresh).toHaveBeenCalledWith({ queryKey: PAGE_TREE_KEY });
+    // Breadcrumb bu önbellekten çizilir.
+    expect(queryClient.getQueryData<Page>(["pages", "p"])?.title).toBe("Veritabanı");
+  });
+
+  it("does not refresh the menu when only the content changes", async () => {
+    vi.mocked(updatePage).mockResolvedValue(saved(2));
+    const { queryClient } = renderPanel();
+    const refresh = vi.spyOn(queryClient, "invalidateQueries");
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+
+    expect(updatePage).toHaveBeenCalledWith("p", expect.objectContaining({ title: "Notlar" }));
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("sends a pending change right away when leaving the page (#61)", async () => {
+    vi.mocked(updatePage).mockResolvedValue(saved(2));
+    const { unmount } = renderPanel();
+
+    type();
+    await wait(300);
+    unmount();
+
+    expect(updatePage).toHaveBeenCalledTimes(1);
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends nothing when leaving the page without changes", () => {
+    const { unmount } = renderPanel();
+
+    unmount();
+
+    expect(updatePage).not.toHaveBeenCalled();
   });
 });
