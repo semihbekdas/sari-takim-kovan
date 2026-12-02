@@ -201,7 +201,7 @@ sequenceDiagram
 
 `SearchService.semantic(owner_id, q)` bu adımı çağırır, sonra:
 
-5. Sonuçlar **sayfa bazında** gruplanır (her sayfanın en iyi parçası).
+5. `retrieve(limit=60)` ile parçalar alınır ve **sayfa bazında** gruplanır: Her sayfanın en yüksek skorlu parçası kalır (bir sayfa üst sıraları tek başına doldurmasın diye 20'den fazla parça istenir). `snippet` bu parçanın en fazla 300 karakterlik başıdır.
 6. Sonuç: `{page_id, title, heading_path, snippet, score}`, en fazla 20 sonuç (`total` ≤ 20).
 
 ### 5.4 "Sayfalarına Sor" (RAG)
