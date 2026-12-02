@@ -151,3 +151,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk taslakta `apiRequest<void>` yazdı; ESLint (`no-invalid-void-type`) hata verdi, `undefined` ile düzeltildi. Testlerin gerçekten hata yakaladığını görmek için kod bilerek bozuldu: menü yenileme satırı silinince ve hep ana sayfaya gidilince AC-06.1 testi düştü.
 - **Bizim müdahalemiz:** Sıralamayı kontrol ettim: önce sayfadan çıkılıyor, sonra önbellek temizleniyor; tersi olsaydı açık sayfa kendini yeniden çekip bir anlığına "Bu sayfa bulunamadı." gösterirdi. Testleri kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** Silme gibi geri alınamayan işlemlerde onay metni neyin kaybolacağını (alt sayfalar dahil) açıkça söylemeli.
+
+### 2026-12-02 — Umut: başlık düzenleme ve sayfadan çıkarken kaydetme (#61)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Semih'in #57 incelemesinde bulduğu iki eksik: Sayfa başlığı değiştirilemiyordu (her sayfa "Adsız" kalıyordu); yazdıktan sonra 1 sn dolmadan başka sayfaya geçilirse son değişiklik kayboluyordu.
+- **Prompt (özet):** "#61'i hazırla."
+- **Sonuç:** Editörün üstünde düzenlenebilir başlık (en çok 200 karakter; boşsa backend "Adsız" yapar, R-03). `useAutosave` artık başlığı ve içeriği aynı `PUT` ile gönderiyor; başlık değişince sol menü yenileniyor, breadcrumb kaydedilen sayfadan güncelleniyor. Bileşen kaldırılırken bekleyen değişiklik beklemeden gönderiliyor; 409 alınmışsa ya da değişiklik yoksa hiçbir şey gönderilmiyor. 5 yeni Vitest testi.
+- **Yapay zekanın hataları / eksikleri:** #51'de otomatik kaydetmeyi yazarken çıkışta değişikliğin kaybolacağını gözden kaçırmıştı; başlığı da hep eski değeriyle gönderiyordu. Bunları Semih incelemede yakaladı. Bu sefer kod bilerek bozularak denendi: çıkışta kaydetme, menü yenileme ve başlık gönderme satırları bozulunca ilgili testler düştü. Bir koşulun bozulması hiçbir testi düşürmedi; bakınca o koşulun gereksiz olduğu (kaydetme fonksiyonu zaten aynı kontrolü yapıyor) anlaşıldı ve kaldırıldı.
+- **Bizim müdahalemiz:** Silme ve "Sayfayı yenile" durumlarında çıkışta gereksiz kayıt gitmediğini kontrol ettim (409 sonrası kaydetme durmuş oluyor). Testleri kendi bilgisayarımda çalıştırdım.
+- **Ders çıkarımı:** İnceleme işe yarıyor: Kendi yazdığımız kodda "kullanıcı sayfadan çıkarsa ne olur?" sorusunu sormamıştık.
