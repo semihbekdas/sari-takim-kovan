@@ -13,13 +13,14 @@ from qdrant_client import QdrantClient
 
 from kovan.api.errors import register_error_handlers
 from kovan.api.middleware import register_middleware
-from kovan.api.routers import auth, health, pages
+from kovan.api.routers import auth, health, pages, search
 from kovan.application.auth_service import SESSION_LIFETIME, AuthService
 from kovan.application.chunking import chunk_page
 from kovan.application.health import ReadinessService
 from kovan.application.indexing_service import IndexingService
 from kovan.application.page_service import PageService
 from kovan.application.retrieval_service import RetrievalService
+from kovan.application.search_service import SearchService
 from kovan.config import Settings, load_settings
 from kovan.container import Container
 from kovan.infrastructure.ai.factory import build_embedding_provider
@@ -52,6 +53,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # seçili ve anahtar boşsa uygulama açılırken anlaşılır bir hatayla durur.
     embeddings = build_embedding_provider(settings)
     vector_index = QdrantVectorIndex(qdrant, dimension=settings.embedding_dim)
+    retrieval = RetrievalService(
+        embeddings, vector_index, SqlLivePages(engine), min_score=settings.search_min_score
+    )
     container = Container(
         readiness=ReadinessService([DatabaseProbe(engine), QdrantProbe(qdrant)]),
         auth=AuthService(
@@ -60,9 +64,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             JwtTokenService(settings.jwt_secret.get_secret_value(), SESSION_LIFETIME),
         ),
         pages=PageService(SqlPageTransactions(engine)),
-        retrieval=RetrievalService(
-            embeddings, vector_index, SqlLivePages(engine), min_score=settings.search_min_score
-        ),
+        retrieval=retrieval,
+        search=SearchService(retrieval),
         session_cookie_secure=settings.session_cookie_secure,
     )
     indexing = IndexingService(
@@ -98,4 +101,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(pages.router, prefix=API_PREFIX)
+    app.include_router(search.router, prefix=API_PREFIX)
     return app
