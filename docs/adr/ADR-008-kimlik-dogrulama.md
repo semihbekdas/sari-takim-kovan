@@ -14,7 +14,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13
 ## Karar
 
 - Şifreler **Argon2id** ile hash'lenir (`argon2-cffi`); düz şifre hiçbir yerde saklanmaz/loglanmaz.
-- Başarılı girişte imzalı **JWT** (HS256, `sub = user_id`, 8 saat geçerli) üretilir ve **`HttpOnly; SameSite=Strict; Path=/api`** çerezinde gönderilir (prod'da `Secure`). JS token'a erişemez.
+- Başarılı girişte imzalı **JWT** (HS256, `sub = user_id`, 8 saat geçerli) üretilir ve **`HttpOnly; SameSite=Strict; Path=/api`** çerezinde gönderilir (prod'da `Secure`). JS token'a erişemez. Girişte "Beni hatırla" seçilmezse (`remember_me: false`) çereze süre yazılmaz; tarayıcı kapanınca silinir. Seçilirse çerez 8 saat kalır.
 - API yalnızca JSON kabul eder; `SameSite=Strict` + JSON-only istekler CSRF riskini pratikte ortadan kaldırır.
 - Her korumalı uç nokta `current_user` bağımlılığı ile kullanıcıyı çözer; **yetkilendirme repository seviyesinde** (`owner_id` filtresi) yapılır, başka kullanıcının kaynağı 404 döner.
 - Hatalı giriş mesajı geneldir ("E-posta veya şifre hatalı"). *(Should)* Giriş denemelerine rate limit.

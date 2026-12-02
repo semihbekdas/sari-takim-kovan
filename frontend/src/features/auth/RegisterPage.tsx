@@ -1,22 +1,24 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 
 import { login, register, type Registration } from "../../api/auth";
 import { AuthCard, AuthInput, FormError } from "./AuthCard";
 import { toFormErrors } from "./formErrors";
+import { PasswordStrengthMeter } from "./PasswordStrengthMeter";
 import { LOGIN_PATH } from "./session";
 
 /** Kayıt olur ve hemen giriş yapar; kullanıcı ikinci kez şifre yazmak zorunda kalmaz. */
 async function registerAndLogin(registration: Registration): Promise<void> {
   await register(registration);
-  await login({ email: registration.email, password: registration.password });
+  await login({ email: registration.email, password: registration.password, remember_me: true });
 }
 
 /** Kayıt ekranı (US-01). Hatalar ilgili alanın altında gösterilir (AC-01.3). */
 export function RegisterPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [password, setPassword] = useState("");
   const mutation = useMutation({
     mutationFn: registerAndLogin,
     onSuccess: async () => {
@@ -64,7 +66,9 @@ export function RegisterPage() {
           type="password"
           autoComplete="new-password"
           error={errors?.fields.password}
+          onValueChange={setPassword}
         />
+        <PasswordStrengthMeter password={password} />
         <FormError message={errors?.form ?? null} />
         <button type="submit" className="auth__submit" disabled={mutation.isPending}>
           Kayıt ol / Sign up

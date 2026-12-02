@@ -11,9 +11,13 @@ export interface User {
 export interface Credentials {
   email: string;
   password: string;
+  /** "Beni hatırla": `false` ise oturum çerezi tarayıcı kapanınca silinir (ADR-008). */
+  remember_me: boolean;
 }
 
-export interface Registration extends Credentials {
+export interface Registration {
+  email: string;
+  password: string;
   display_name: string;
 }
 

@@ -24,7 +24,11 @@ export function LoginPage() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
-    mutation.mutate({ email: String(data.get("email")), password: String(data.get("password")) });
+    mutation.mutate({
+      email: String(data.get("email")),
+      password: String(data.get("password")),
+      remember_me: data.get("remember_me") === "on",
+    });
   }
 
   return (
@@ -49,6 +53,10 @@ export function LoginPage() {
           autoComplete="current-password"
           error={errors?.fields.password}
         />
+        <label className="auth__remember">
+          <input type="checkbox" name="remember_me" />
+          Beni hatırla / Remember me
+        </label>
         <FormError message={errors?.form ?? null} />
         <button type="submit" className="auth__submit" disabled={mutation.isPending}>
           Giriş yap / Sign in

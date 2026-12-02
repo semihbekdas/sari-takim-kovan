@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
+import { KovanLogo } from "../../components/KovanLogo";
+
 interface AuthCardProps {
   title: string;
   subtitle: string;
@@ -20,7 +22,9 @@ export function AuthCard({
   return (
     <main className="auth">
       <section className="auth__card">
-        <p className="auth__brand">Kovan</p>
+        <p className="auth__brand">
+          <KovanLogo size={36} />
+        </p>
         <h1 className="auth__title">{title}</h1>
         <p className="auth__subtitle">{subtitle}</p>
         {children}
@@ -38,13 +42,22 @@ interface AuthInputProps {
   type: "email" | "password" | "text";
   autoComplete: string;
   error: string | undefined;
+  /** Değer her değiştiğinde çağrılır (ör. şifre gücü göstergesi için). */
+  onValueChange?: (value: string) => void;
 }
 
 /**
  * Etiketli bir form alanı; hata varsa alanın hemen altında gösterilir (AC-01.3).
  * Şifre alanında yazılanı göstermeye yarayan bir düğme vardır.
  */
-export function AuthInput({ name, label, type, autoComplete, error }: Readonly<AuthInputProps>) {
+export function AuthInput({
+  name,
+  label,
+  type,
+  autoComplete,
+  error,
+  onValueChange,
+}: Readonly<AuthInputProps>) {
   const [visible, setVisible] = useState(false);
   const errorId = `${name}-hata`;
   const isPassword = type === "password";
@@ -59,6 +72,7 @@ export function AuthInput({ name, label, type, autoComplete, error }: Readonly<A
           autoComplete={autoComplete}
           aria-invalid={error !== undefined}
           aria-describedby={error === undefined ? undefined : errorId}
+          onChange={(event) => onValueChange?.(event.target.value)}
         />
         {isPassword && (
           <button

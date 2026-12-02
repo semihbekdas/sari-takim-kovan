@@ -42,6 +42,7 @@ describe("login screen", () => {
     expect(vi.mocked(login).mock.calls[0]?.[0]).toEqual({
       email: "ozlem@ornek.com",
       password: "gizli-sifre",
+      remember_me: false,
     });
     expect(await screen.findByText("Özlem")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/pages/abc");
@@ -69,13 +70,35 @@ describe("login screen", () => {
     );
   });
 
-  it("can show the typed password", async () => {
+  it("sends remember me when the box is ticked", async () => {
+    vi.mocked(login).mockReturnValue(new Promise(() => undefined));
+    renderApp("/giris", null);
+
+    await userEvent.type(screen.getByLabelText("E-posta / Email"), "ozlem@ornek.com");
+    await userEvent.type(screen.getByLabelText("Şifre / Password"), "gizli-sifre");
+    await userEvent.click(screen.getByLabelText("Beni hatırla / Remember me"));
+    await userEvent.click(screen.getByRole("button", { name: "Giriş yap / Sign in" }));
+
+    expect(vi.mocked(login).mock.calls[0]?.[0]).toMatchObject({ remember_me: true });
+  });
+
+  it("shows the Kovan logo", () => {
+    renderApp("/giris", null);
+
+    expect(screen.getByText("Kovan")).toBeInTheDocument();
+  });
+
+  it("can show and hide the typed password", async () => {
     renderApp("/giris", null);
     const password = screen.getByLabelText("Şifre / Password");
 
     await userEvent.click(screen.getByRole("button", { name: "Göster / Show" }));
 
     expect(password).toHaveAttribute("type", "text");
+
+    await userEvent.click(screen.getByRole("button", { name: "Gizle / Hide" }));
+
+    expect(password).toHaveAttribute("type", "password");
   });
 });
 
@@ -99,6 +122,17 @@ describe("register screen", () => {
     expect(password).toHaveAttribute("aria-invalid", "true");
     expect(password).toHaveAccessibleDescription("Şifre en az 8 karakter olmalı.");
     expect(login).not.toHaveBeenCalled();
+  });
+
+  it("shows how strong the typed password is", async () => {
+    renderApp("/kayit", null);
+    const password = screen.getByLabelText(/^Şifre/);
+
+    await userEvent.type(password, "kisa");
+    expect(screen.getByText("Şifre gücü / Strength: Çok kısa / Too short")).toBeInTheDocument();
+
+    await userEvent.type(password, "-Sifre-2026");
+    expect(screen.getByText("Şifre gücü / Strength: Güçlü / Strong")).toBeInTheDocument();
   });
 
   it("shows an already registered email under the email field (AC-01.2)", async () => {
@@ -128,6 +162,7 @@ describe("register screen", () => {
     expect(vi.mocked(login).mock.calls[0]?.[0]).toEqual({
       email: "ozlem@ornek.com",
       password: "uzun-bir-sifre",
+      remember_me: true,
     });
   });
 });
