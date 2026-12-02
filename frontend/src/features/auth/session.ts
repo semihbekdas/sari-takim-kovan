@@ -1,0 +1,60 @@
+import { useQuery, type QueryClient, type QueryKey } from "@tanstack/react-query";
+
+import { getMe } from "../../api/auth";
+import { ApiError } from "../../api/client";
+
+export const ME_KEY = ["auth", "me"] as const;
+
+/** Giriş ekranının adresi; `donus` parametresi girişten sonra dönülecek yeri taşır. */
+export const LOGIN_PATH = "/giris";
+export const REGISTER_PATH = "/kayit";
+
+/**
+ * Oturumdaki kullanıcı. Uygulama açılınca bir kez sorulur; oturumun düştüğü
+ * `invalidateSessionOn401` ile anlaşılır ve o zaman yeniden sorulur.
+ */
+export function useCurrentUser() {
+  return useQuery({
+    queryKey: ME_KEY,
+    queryFn: ({ signal }) => getMe(signal),
+    staleTime: Infinity,
+  });
+}
+
+export function isUnauthorized(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
+/**
+ * Herhangi bir istek 401 alırsa (ör. oturum süresi doldu) kullanıcı bilgisi yeniden sorulur;
+ * o da 401 alınca `RequireAuth` giriş ekranına yönlendirir (AC-02.4).
+ */
+export function invalidateSessionOn401(
+  client: QueryClient,
+  error: unknown,
+  queryKey?: QueryKey,
+): void {
+  if (!isUnauthorized(error) || queryKey?.[0] === ME_KEY[0]) {
+    return;
+  }
+  void client.invalidateQueries({ queryKey: ME_KEY });
+}
+
+/** Giriş ekranının adresi; kullanıcı girişten sonra `from` adresine döner. */
+export function loginPathFor(from: string): string {
+  return from === "/" ? LOGIN_PATH : `${LOGIN_PATH}?donus=${encodeURIComponent(from)}`;
+}
+
+/**
+ * `donus` parametresini güvenli bir uygulama içi adrese çevirir. Başka siteye giden
+ * (`//kotu.com`, `https://…`) veya boş değerler ana sayfaya düşer (açık yönlendirme olmasın).
+ */
+export function safeReturnPath(value: string | null): string {
+  if (value === null || !value.startsWith("/") || value.startsWith("//")) {
+    return "/";
+  }
+  if (value.startsWith(LOGIN_PATH) || value.startsWith(REGISTER_PATH)) {
+    return "/";
+  }
+  return value;
+}

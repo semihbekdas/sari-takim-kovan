@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from "react-router";
 
+import { LogoutButton } from "../features/auth/LogoutButton";
 import { PageTree } from "../features/pages/PageTree";
 import { BackendStatus } from "./BackendStatus";
 
@@ -15,6 +16,7 @@ export function Layout() {
         </NavLink>
         <PageTree />
         <BackendStatus />
+        <LogoutButton />
       </aside>
       <main className="content">
         <Outlet />
