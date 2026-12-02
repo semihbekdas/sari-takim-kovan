@@ -6,7 +6,7 @@ Tüm değişkenler ve açıklamaları: `.env.example`, docs/architecture.md § 8
 from pathlib import Path
 from typing import Literal
 
-from pydantic import PositiveFloat, PositiveInt, SecretStr, field_validator
+from pydantic import Field, PositiveFloat, PositiveInt, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # src/kovan/config.py -> repo kökü
@@ -57,6 +57,11 @@ class Settings(BaseSettings):
     # Arka plan indeksleme döngüsü (ADR-005). Testlerde kapatılır; testler turu kendisi çalıştırır.
     indexing_enabled: bool = True
     index_settle_seconds: PositiveInt = 10  # düzenleme bittikten sonra bekleme (AC-12.4)
+
+    # Parça getirme (architecture.md § 5.3): Kosinüs benzerliği bunun altındaki parçalar alakasız
+    # sayılır. Değer değerlendirme setiyle seçildi (ADR-006): doğru sayfaların en düşük skoru 0,267
+    # ("araba" sorusu → "Otomobil Servis Notları", AC-10.1); eşik bunun altında kalmalı.
+    search_min_score: float = Field(default=0.25, ge=0.0, le=1.0)
 
     @field_validator(
         "chat_base_url",
