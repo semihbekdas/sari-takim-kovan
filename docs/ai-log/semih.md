@@ -147,3 +147,11 @@
 - **Kararlar:** Benzerlik eşiği arama ve sohbette ayrı ayrı değil, serviste tek yerde uygulanıyor. Qdrant sonuçları PostgreSQL'den doğrulanıyor: Silinen sayfa, indeksleme vektörlerini temizlemeden önce bile aramadan hemen düşüyor (AC-06.1, AC-10.4) ve başlık güncel hâliyle geliyor. Embedding sağlayıcısı artık her durumda kuruluyor: #42'de döngü kapalıyken kurulmuyordu, ama arama da embedding kullandığı için bu ayrım kalktı; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılırken anlaşılır hatayla duruyor. `RAG_TOP_K` onu kullanan #49'a bırakıldı.
 - **Yapay zekanın hataları / eksikleri:** Bu adımda review öncesi belirgin bir hata görülmedi. Testlerde skorların kesin bilinmesi için sahte bir indeks yerine bellek içi Qdrant ve elle seçilmiş iki boyutlu vektörler kullanıldı.
 - **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-12-01 — Gerçek modelle ölçüm, eşik ve sohbet modeli seçimi (Ortak, #17)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Üç üyenin değerlendirme setiyle seçilen embedding modelini gerçek API'de ölçmek, arama eşiğini ve "Sayfalarına Sor"un sohbet modelini seçmek.
+- **Sonuç:** `text-embedding-3-small` ile Hit@1 = Hit@5 = MRR = 1,00 (21 soru). Eşik 0,25 (#62). Sohbet modeli `gpt-6-luna`; aynı 21 soruda "Sayfalarına Sor" 21/21 doğru (kaynaklı cevap, "bulamadım", prompt injection). Sonuçlar ADR-006'da ve README'de.
+- **Yapay zekanın hataları / eksikleri:** (1) Eşiğin ilk değeri (0,35) ölçümden önce tahminle konmuştu; ölçüm AC-10.1'in örneğini ("araba" sorusu → "Otomobil Servis Notları", skor 0,267) elediğini gösterdi. (2) Claude sohbet modeli olarak önce `gpt-5-mini`'yi önerdi ve denedi; OpenAI'ın resmî sayfası kontrol edilince bu modelin 11 Aralık 2026'da, yani sunumdan önce kapatılacağı görüldü ve `gpt-6-luna`'ya geçildi.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK
