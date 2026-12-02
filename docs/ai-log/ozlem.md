@@ -81,3 +81,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk taslak "ben" diliyle kişisel not gibi yazılmıştı ve sayfalar çok kısaydı; nesnel dile çevrildi ve uzatıldı. "Biraz kısalar" isteği önce yanlış anlaşılıp sayfalar daha da kısaltılmıştı. Ekonomi sayfasında güncel gerçek rakam yanıltıcı olabileceği için rakamlar ders örneği olarak işaretlendi.
 - **Bizim müdahalemiz:** Konuları ben seçtim. İlk taslak 'ben' diliyle ve kısa yazılmıştı; nesnel dile çevrilmesini ve sayfaların uzatılmasını istedim. Son metni okuyup onayladım.
 - **Ders çıkarımı:** Soruların cevabı yalnızca notlarda olan, sayfaya özgü ayrıntılara (kişisel rakamlar, gün ve saatler) dayanmalı; yoksa model genel bilgisiyle cevap verip aramayı ölçmemizi bozar.
+
+### 2026-12-02 — Özlem: giriş ve kayıt ekranları (#53)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** #11 ve #12'deki kimlik uç noktalarının arayüzü: giriş/kayıt formları, 401'de giriş ekranına yönlendirme, çıkış düğmesi.
+- **Prompt (özet):** "Giriş ekranına geçelim; örnek ekran görüntüsüne benzesin, Türkçe/İngilizce etiketler, şifre göster/gizle, şifre gücü, beni hatırla ve Kovan logosu olsun."
+- **Sonuç:** /giris ve /kayit ekranları, backend hataları ilgili alanın altında, oturum düşünce yönlendirme ve geri dönüş, sol menüde çıkış, şifre gücü göstergesi, "Beni hatırla" (backend'de `remember_me`), SVG logo. 36 yeni Vitest testi ve 1 backend testi.
+- **Yapay zekanın hataları / eksikleri:** İlk ekran görüntüsünde kutu telefon ekranından taşıyordu; düzeltildi. Google, telefon ve şifremi unuttum için önce basılamaz "Yakında" düğmeleri konmuştu; ekip kararıyla kaldırıldı. Şifre gücü testinde ilk beklenen değerler yanlış yazılmıştı, test yakaladı.
+- **Bizim müdahalemiz:** Ekran düzenini örnek görüntüyle ben belirledim. Google/telefon/şifremi unuttum kararını ekibe sordum, yalnızca e-posta kalmasına karar verdik. Beni hatırla ve şifre gücünün gerçekten çalışmasını istedim.
+- **Ders çıkarımı:** Backend'de olmayan bir özelliği arayüze koymadan önce ekipçe karar vermek, hem kapsamı hem kod donması planını korudu.
