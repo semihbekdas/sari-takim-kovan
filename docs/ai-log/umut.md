@@ -171,3 +171,13 @@
 - **Yapay zekanın hataları / eksikleri:** Her satırı `git log`'daki merge kayıtlarına ve ai-log'lara bakarak yazdı; henüz merge edilmemiş işleri (#63 sohbet, #66 giriş ekranları) "`main`'de" listesine koymamaya dikkat edildi.
 - **Bizim müdahalemiz:** Değişen satırları tek tek okudum; README ve PLAN'daki durumun benim bildiğim durumla uyuştuğunu kontrol ettim.
 - **Ders çıkarımı:** README hocanın ilk baktığı yer; durumu "planlanan" ile "yapılan"ı karıştırmadan yazmak gerekiyor.
+
+### 2026-12-02 — Umut: güvenlik gözden geçirmesi (#55, Ortak)
+- **Kim:** Umut (inceleme); bulguyu Semih issue'ya yazmıştı
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** `docs/architecture.md` § 9'daki tehdit modelini kodla tek tek karşılaştırmak, SonarQube ve GitHub güvenlik uyarılarına bakmak, bulunanları düzeltmek ve özeti README § 10'a yazmak.
+- **Prompt (özet):** "#55'i yürüt; Semih'in issue'daki bulgusunu da düzelt."
+- **Sonuç:** `owner_id` filtreleri, çerez ayarları (`HttpOnly`, `SameSite=Strict`), HTML basılmaması, parametreli SQL ve 422 yanıtlarında girilen değerin geri yazılmaması kodda kontrol edildi; hepsi yerinde. Semih'in bulgusu doğrulandı ve düzeltildi: `Settings`'te geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; `hide_input_in_errors=True` eklendi, birim testi yazıldı. SonarQube Cloud (`main`): 0 açık bulgu, üç derece de A, hotspot 0, kapsam %99,1. GitHub: Dependabot ve kod taraması 0 açık uyarı. Açık kalan: rate limit (Should). Özet README § 10'da.
+- **Yapay zekanın hataları / eksikleri:** Test önce yazıldı ve düzeltmeden önce düştüğü görüldü. Testteki bir yorum satırı 100 karakter sınırını aştığı için ruff hata verdi, kısaltıldı. SonarQube ve GitHub sayılarını kendisi göremediği için bana sordu; tabloya ekran görüntülerindeki sayılar yazıldı.
+- **Bizim müdahalemiz:** SonarQube Cloud ve GitHub güvenlik sayfalarını kendim açıp sayıları kontrol ettim; testleri kendi bilgisayarımda çalıştırdım.
+- **Ders çıkarımı:** Hata mesajları da bir sızıntı yolu olabiliyor; gizli değer taşıyabilecek her yerde girilen değerin mesaja yazılıp yazılmadığına bakmak gerekiyor.
