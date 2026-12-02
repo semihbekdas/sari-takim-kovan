@@ -89,5 +89,5 @@
 - **Prompt (özet):** "#54'ü yap: #62'deki RetrievalService'i kullan, Semih'in kararına göre 60 parça getir, her sayfanın en iyi parçasını al, ilk 20'yi döndür; sonra Umut'un menüsüne arama ekranı ekle."
 - **Sonuç:** `SearchService` + `/search` (PR #70) ve `/search` ekranı (sonuç başlığı, bölüm yolu, vurgulanmış metin parçası, sayfaya bağlantı). AC-10.3 ve AC-10.4 gerçek PostgreSQL ile test edildi.
 - **Yapay zekanın hataları / eksikleri:** İlk metin parçası kesme kodu, sınıra tam oturan son kelimeyi gereksiz yere atıyordu; testte görülüp düzeltildi.
-- **Bizim müdahalemiz:** İşi iki PR'a bölmeyi onayladım; kodu ve ekran görüntülerini inceleyip göndermeden önce onay verdim.
+- **Bizim müdahalemiz:** İşi arka taraf ve ekran olarak iki ayrı PR'a böldük; böylece her biri ayrı incelenebildi. Sonuçların sayfa bazında gruplanmasını Semih'in #62'deki kararına göre uyguladık (60 parça getir, her sayfadan en iyisini al, ilk 20'yi göster). Arama ekranının ekran görüntülerini inceledim, kodu ve testleri kontrol edip göndermeden önce onay verdim. Ekran PR'ının arka taraf PR'ına bağlı olduğunu ve önce onun merge edilmesi gerektiğini takip ettim.
 - **Ders çıkarımı:** Anlamsal aramada sonuç sorgunun kelimelerini içermeyebilir; bu yüzden vurgulama sadece yardımcı olur, sonucun neden geldiğini bölüm yolu daha iyi anlatıyor.
