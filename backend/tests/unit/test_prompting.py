@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from kovan.application.prompting import SYSTEM_PROMPT, ContextChunk, build_prompt, clean_citations
@@ -68,6 +70,16 @@ def test_turkish_apostrophes_are_kept_readable() -> None:
 )
 def test_brackets_that_are_not_citations_are_left_alone(answer: str) -> None:
     assert clean_citations(answer, {1, 2}) == (answer, [1])
+
+
+def test_long_whitespace_runs_are_cleaned_in_linear_time() -> None:
+    # Atıf arayan düzenli ifade, uzun boşluk dizilerinde geri izlemeye (backtracking) düşmemeli.
+    started = time.perf_counter()
+
+    text, used = clean_citations(" " * 50_000 + "son [9]", {1})
+
+    assert (text, used) == ("son", [])
+    assert time.perf_counter() - started < 0.5
 
 
 def test_citation_attached_to_a_word_is_recognized() -> None:

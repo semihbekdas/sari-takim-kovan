@@ -26,8 +26,7 @@ Kurallar:
 # Kod blokları (``` … ```) ve satır içi kod (` … `) atıf ayıklamasına girmez, olduğu gibi kalır.
 _CODE = re.compile(r"```.*?```|`[^`\n]*`", re.DOTALL)
 # "[1]" veya "[1, 2]" biçimindeki atıflar; numaralar en çok iki basamaklı ("[2024]" bir yıldır).
-# Önündeki boşluk da yakalanır ki atıf silinirse "metin [9]." → "metin." olsun.
-_CITATION = re.compile(r"([ \t]*)\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]")
+_CITATION = re.compile(r"\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]")
 
 
 @dataclass(frozen=True)
@@ -73,21 +72,27 @@ def clean_citations(answer: str, available: Collection[int]) -> tuple[str, list[
 
 
 def _clean_prose(text: str, available: Collection[int], used: list[int]) -> str:
-    def replace(match: re.Match[str]) -> str:
-        numbers = [int(part) for part in match.group(2).split(",")]
+    parts: list[str] = []
+    position = 0
+    for match in _CITATION.finditer(text):
+        before = text[position : match.start()]
+        position = match.end()
+        numbers = [int(part) for part in match.group(1).split(",")]
         valid = [number for number in numbers if number in available]
-        if not valid:
-            start = match.start()
-            attached = not match.group(1) and start > 0 and text[start - 1].isalnum()
-            # Kelimeye yapışık geçersiz numara (ör. "liste[0]") atıf değildir, olduğu gibi kalır;
-            # boşluktan sonra gelen geçersiz numara uydurma bir atıftır ve silinir.
-            return match.group(0) if attached else ""
-        for number in valid:
-            if number not in used:
-                used.append(number)
-        return match.group(1) + "".join(f"[{number}]" for number in valid)
-
-    return _CITATION.sub(replace, text)
+        if valid:
+            for number in valid:
+                if number not in used:
+                    used.append(number)
+            parts.append(before + "".join(f"[{number}]" for number in valid))
+        elif match.start() > 0 and text[match.start() - 1].isalnum():
+            # Kelimeye yapışık geçersiz numara (ör. "liste[0]") atıf değildir, olduğu gibi kalır.
+            parts.append(before + match.group(0))
+        else:
+            # Boşluktan sonra gelen geçersiz numara uydurma bir atıftır: Önündeki boşlukla birlikte
+            # silinir ki "metin [9]." → "metin." olsun.
+            parts.append(before.rstrip(" \t"))
+    parts.append(text[position:])
+    return "".join(parts)
 
 
 def _escape_text(text: str) -> str:
