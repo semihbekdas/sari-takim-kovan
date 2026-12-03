@@ -161,3 +161,13 @@
 - **Yapay zekanın hataları / eksikleri:** #51'de otomatik kaydetmeyi yazarken çıkışta değişikliğin kaybolacağını gözden kaçırmıştı; başlığı da hep eski değeriyle gönderiyordu. Bunları Semih incelemede yakaladı. Bu sefer kod bilerek bozularak denendi: çıkışta kaydetme, menü yenileme ve başlık gönderme satırları bozulunca ilgili testler düştü. Bir koşulun bozulması hiçbir testi düşürmedi; bakınca o koşulun gereksiz olduğu (kaydetme fonksiyonu zaten aynı kontrolü yapıyor) anlaşıldı ve kaldırıldı.
 - **Bizim müdahalemiz:** Silme ve "Sayfayı yenile" durumlarında çıkışta gereksiz kayıt gitmediğini kontrol ettim (409 sonrası kaydetme durmuş oluyor). Testleri kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** İnceleme işe yarıyor: Kendi yazdığımız kodda "kullanıcı sayfadan çıkarsa ne olur?" sorusunu sormamıştık.
+
+### 2026-12-02 — Umut: Sprint 2 kapanışı, README ve PLAN (#56)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Hocanın gördüğü yerlerdeki eskimiş satırları güncellemek: README'deki durum satırı ("Sprint 1" diyordu), § 8'deki "(planlanan)" frontend notu, § 11 "Karşılaşılan zorluklar" ve PLAN § 7 "İlerleme".
+- **Prompt (özet):** "#56'yı hazırla; `main`'deki merge'lere ve ai-log'lara dayan."
+- **Sonuç:** README durum satırı Sprint 3'e ve `main`'de gerçekten olanlara göre yazıldı; § 8'deki frontend notu kalktı; § 11'e 4 yeni satır (SonarQube'un yeni analiz düzeni, review'larda yakalanan yapay zeka hataları, `True == 1` tuzağı, üst üste kurulu dallar). PLAN § 7'de Sprint 2 "bitti" olarak, merge edilen PR'larla yazıldı; Sprint 3 satırı eklendi.
+- **Yapay zekanın hataları / eksikleri:** Her satırı `git log`'daki merge kayıtlarına ve ai-log'lara bakarak yazdı; henüz merge edilmemiş işleri (#63 sohbet, #66 giriş ekranları) "`main`'de" listesine koymamaya dikkat edildi.
+- **Bizim müdahalemiz:** Değişen satırları tek tek okudum; README ve PLAN'daki durumun benim bildiğim durumla uyuştuğunu kontrol ettim.
+- **Ders çıkarımı:** README hocanın ilk baktığı yer; durumu "planlanan" ile "yapılan"ı karıştırmadan yazmak gerekiyor.
