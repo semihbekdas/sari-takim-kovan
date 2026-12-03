@@ -65,8 +65,9 @@ class ChatService:
             return ChatAnswer(CANNOT_ANSWER, [], found=False)
 
         text, used = clean_citations(completion.text, numbered.keys())
-        if not used:
+        if not used or text.startswith(NOT_FOUND_ANSWER.rstrip(".")):
             # R-13: Kaynak göstermeyen bir cevabın notlara dayandığı kanıtlanamaz; verilmez.
+            # Model "bulamadım" deyip yine de kaynak eklediyse de cevap bulunamamış sayılır.
             return ChatAnswer(NOT_FOUND_ANSWER, [], found=False)
         return ChatAnswer(text, [_citation(i, numbered[i]) for i in used], found=True)
 

@@ -80,6 +80,22 @@ def test_answer_without_any_valid_citation_is_not_shown() -> None:
     assert (answer.answer, answer.citations, answer.found) == (NOT_FOUND_ANSWER, [], False)
 
 
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Sayfalarında bu konuda bilgi bulamadım. [1]",
+        "Sayfalarında bu konuda bilgi bulamadım [1].",
+    ],
+)
+def test_not_found_reply_with_a_citation_is_still_not_found(reply: str) -> None:
+    # Model "bulamadım" deyip yine de kaynak eklerse arayüzde mesajın altında kaynak görünmemeli.
+    model = FakeChatModel(reply=reply)
+
+    answer = _service(FakeRetriever([_chunk(0.9)]), model).answer(owner_id=AYSE, question="?")
+
+    assert (answer.answer, answer.citations, answer.found) == (NOT_FOUND_ANSWER, [], False)
+
+
 class _EndingModel:
     """Belirli bir bitiş nedeniyle dönen sahte model (ret, token sınırı, boş cevap)."""
 
