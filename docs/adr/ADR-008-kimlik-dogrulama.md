@@ -14,7 +14,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13
 ## Karar
 
 - Şifreler **Argon2id** ile hash'lenir (`argon2-cffi`); düz şifre hiçbir yerde saklanmaz/loglanmaz.
-- Başarılı girişte imzalı **JWT** (HS256, `sub = user_id`, 8 saat geçerli) üretilir ve **`HttpOnly; SameSite=Strict; Path=/api`** çerezinde gönderilir (prod'da `Secure`). JS token'a erişemez. Girişte "Beni hatırla" seçilmezse (`remember_me: false`) çereze süre yazılmaz; tarayıcı kapanınca silinir. Seçilirse çerez 8 saat kalır.
+- Başarılı girişte imzalı **JWT** (HS256, `sub = user_id`, 8 saat geçerli) üretilir ve **`HttpOnly; SameSite=Strict; Path=/api`** çerezinde gönderilir (prod'da `Secure`). JS token'a erişemez.
 - API yalnızca JSON kabul eder; `SameSite=Strict` + JSON-only istekler CSRF riskini pratikte ortadan kaldırır.
 - Her korumalı uç nokta `current_user` bağımlılığı ile kullanıcıyı çözer; **yetkilendirme repository seviyesinde** (`owner_id` filtresi) yapılır, başka kullanıcının kaynağı 404 döner.
 - Hatalı giriş mesajı geneldir ("E-posta veya şifre hatalı"). *(Should)* Giriş denemelerine rate limit.
@@ -39,3 +39,12 @@ Kabul Edildi *(Accepted)* — 2026-11-13
 **Değiş tokuşlar:**
 - JWT süresi dolmadan sunucu tarafında iptal edilemez (çıkış sadece çerezi siler). Kabul edilebilir: 8 saatlik süre.
 - Refresh token yok; süre dolunca kullanıcı yeniden giriş yapar.
+
+## Güncelleme — 2026-12-03 (#53, PR #66)
+
+Giriş ekranına "Beni hatırla" eklendi. `POST /auth/login` gövdesinde isteğe bağlı `remember_me` alanı var (varsayılan `true`, eski davranış):
+
+- `true`: Çerez şimdiye kadar olduğu gibi `Max-Age=28800` (8 saat) ile verilir; tarayıcı kapanıp açılsa da oturum sürer.
+- `false`: Çereze süre yazılmaz (tarayıcı oturumu çerezi); tarayıcı kapanınca silinir.
+
+JWT'nin süresi değişmedi (her durumda 8 saat), çerez özellikleri (`HttpOnly; SameSite=Strict; Path=/api`, prod'da `Secure`) aynı. Yukarıdaki karar ve değiş tokuşlar geçerliliğini korur.

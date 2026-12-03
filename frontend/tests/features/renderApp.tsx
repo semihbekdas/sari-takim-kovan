@@ -17,9 +17,13 @@ export const TEST_USER: User = {
 /**
  * Uygulamayı verilen adreste, testte tekrar denemesiz bir QueryClient ile çizer.
  * `user` verilirse oturum açık sayılır; `null` verilirse oturum `/auth/me` ile sorulur.
+ * Uygulamanın gerçek QueryClient'ı denenecekse `queryClient` verilir.
  */
-export function renderApp(path: string, user: User | null = TEST_USER) {
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+export function renderApp(
+  path: string,
+  user: User | null = TEST_USER,
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } }),
+) {
   if (user !== null) {
     queryClient.setQueryData(ME_KEY, user);
   }

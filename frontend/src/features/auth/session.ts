@@ -46,15 +46,21 @@ export function loginPathFor(from: string): string {
 }
 
 /**
- * `donus` parametresini güvenli bir uygulama içi adrese çevirir. Başka siteye giden
- * (`//kotu.com`, `https://…`) veya boş değerler ana sayfaya düşer (açık yönlendirme olmasın).
+ * `donus` parametresini güvenli bir uygulama içi adrese çevirir. Adres tarayıcının
+ * okuduğu gibi çözülür; başka siteye giden (`//kotu.com`, `/\kotu.com`, `https://…`),
+ * göreli veya boş değerler ana sayfaya düşer (açık yönlendirme olmasın).
  */
 export function safeReturnPath(value: string | null): string {
-  if (value === null || !value.startsWith("/") || value.startsWith("//")) {
+  if (value === null || !value.startsWith("/")) {
     return "/";
   }
-  if (value.startsWith(LOGIN_PATH) || value.startsWith(REGISTER_PATH)) {
+  const origin = window.location.origin;
+  const url = new URL(value, origin);
+  if (url.origin !== origin) {
     return "/";
   }
-  return value;
+  if (url.pathname === LOGIN_PATH || url.pathname === REGISTER_PATH) {
+    return "/";
+  }
+  return url.pathname + url.search + url.hash;
 }

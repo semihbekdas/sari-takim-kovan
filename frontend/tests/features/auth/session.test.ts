@@ -21,6 +21,12 @@ describe("safeReturnPath", () => {
     ["", "/"],
     ["https://kotu.com", "/"],
     ["//kotu.com", "/"],
+    ["/\\kotu.com", "/"],
+    ["/\t/kotu.com", "/"],
+    ["/\\/kotu.com", "/"],
+    ["kotu.com", "/"],
+    ["/pages/abc?x=1#bolum", "/pages/abc?x=1#bolum"],
+    ["/kayit", "/"],
     ["/giris", "/"],
   ])("turns %s into %s", (value, expected) => {
     expect(safeReturnPath(value)).toBe(expected);
