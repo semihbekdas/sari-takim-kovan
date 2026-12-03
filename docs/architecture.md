@@ -283,7 +283,6 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | `SESSION_COOKIE_SECURE` | `false` | Oturum çerezine `Secure` ekler; prod'da (HTTPS) `true` (ADR-008) |
 | `LOG_LEVEL` | `INFO` | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR` |
 
-`RAG_TOP_K`, onu kullanan "Sayfalarına Sor" (#49) ile birlikte `config.py`'ye eklenir; o zamana kadar `.env`'de değiştirilmesi etkisizdir.
 
 ## 9. Güvenlik
 
