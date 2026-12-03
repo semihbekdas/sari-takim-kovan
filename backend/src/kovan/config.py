@@ -21,6 +21,9 @@ class Settings(BaseSettings):
         env_file=_REPO_ROOT_ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
+        # Geçersiz bir değer (ör. yanlış satıra yazılmış API anahtarı) hata mesajına ve loglara
+        # yazılmaz; mesajda yalnızca alanın adı ve beklenen değerler kalır (#55).
+        hide_input_in_errors=True,
     )
 
     database_url: str

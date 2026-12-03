@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul Edildi *(Accepted)* — 2026-11-13: port'lar, fake mod ve hata yönetimi. **2026-11-22:** Embedding modeli seçildi (OpenAI `text-embedding-3-small`). **Açık kalan:** sohbet modeli (§ Açık karar).
+Kabul Edildi *(Accepted)* — 2026-11-13: port'lar, fake mod ve hata yönetimi. **2026-11-22:** Embedding modeli seçildi (OpenAI `text-embedding-3-small`). **2026-12-01:** Embedding seçimi kendi değerlendirme setimizle doğrulandı (Hit@5 = 1,00), benzerlik eşiği 0,25 seçildi, sohbet modeli seçildi (OpenAI `gpt-6-luna`).
 
 ## Bağlam
 
@@ -41,10 +41,12 @@ Kabul Edildi *(Accepted)* — 2026-11-13: port'lar, fake mod ve hata yönetimi. 
 | Claude Opus 5.5 | `claude-opus-5-5` | $4 / $20 | ~$0.022 |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` | $2 / $10 | ~$0.011 |
 | Claude Haiku 5.5 | `claude-haiku-5-5` | $0.10 / $0.50 | ~$0.0006 |
-| OpenAI GPT | güncel model, OpenAI dokümantasyonundan | sağlayıcı fiyat sayfası | — |
+| **OpenAI GPT-6 Luna** ✅ *seçildi* | `gpt-6-luna` | $0.10 / $0.50 | ~$0.0006 |
+| OpenAI GPT-5.4 mini | `gpt-5.4-mini` | $0.75 / $4.50 | ~$0.0045 |
+| ~~OpenAI GPT-5 mini~~ | `gpt-5-mini` | $0.25 / $2.00 | **11 Aralık 2026'da kapatılıyor** |
 | Google Gemini | güncel model, Google AI Studio dokümantasyonundan | ücretsiz katman + ücretli | — |
 
-\* ~3.000 girdi token'ı (6 parça + talimat + soru) ve ~500 çıktı token'ı varsayımıyla; modelin düşünme (thinking) token'ları hariç. Claude fiyatları Anthropic'in birinci taraf API fiyatlarıdır (Kasım 2026).
+\* ~3.000 girdi token'ı (6 parça + talimat + soru) ve ~500 çıktı token'ı varsayımıyla; modelin düşünme (thinking) token'ları hariç. Claude fiyatları Anthropic'in birinci taraf API fiyatlarıdır (Kasım 2026); OpenAI fiyatları OpenAI'ın model sayfalarından (Aralık 2026).
 
 **Örnek:** Geliştirme + demo boyunca 500 soru → Opus 5.5 ≈ $11, Sonnet 5.5 ≈ $5.5, Haiku 5.5 ≈ $0.3.
 
@@ -80,11 +82,30 @@ Bizim ölçeğimizde (birkaç yüz sayfa) **hepsi pratikte bedava**: Tüm proje 
 
 **Doğrulama.** Seçilen model kendi değerlendirme setimizle ölçülür: ~15 kurgusal Türkçe sayfa ve ~21 soru (kişi başı 5 sayfa + 7 soru), `eval/compare_embeddings.py`, ölçütler Hit@5 ve MRR, hedef Hit@5 ≥ 0,8 (test-strategy § 6). Hedef tutmazsa aynı betikle `bge-m3` denenir; bunun için yalnızca `EMBEDDING_BASE_URL=https://openrouter.ai/api/v1`, `EMBEDDING_MODEL=baai/bge-m3` ve `EMBEDDING_DIM=1024` değişir, sonra indeks yeniden üretilir (ADR-005, "Kurtarma"). Sonuç tablosu README'ye ve bu ADR'ye yazılır.
 
-### Açık karar (ekip)
+#### Ölçüm sonucu (30 Kasım 2026)
 
-- **Sohbet:** Claude mı, GPT mi, Gemini mi; hangi model? `.env` örneğinde `CHAT_MODEL=claude-opus-5-5` yazıyor; daha ucuz bir model seçmek ekibin bütçe kararıdır. Embedding için açılan OpenAI anahtarı bir GPT modeliyle sohbet için de kullanılabilir (`CHAT_PROVIDER=openai_compatible`); böylece tek anahtar yeter. Karar, "Sayfalarına Sor" bağlanırken (Sprint 3) verilir.
-- **Embedding:** ✅ Seçildi (yukarıda). Günlük geliştirme ve testler yine fake modda sürer.
-- Seçim yapılınca bu ADR'nin "Durum" satırı güncellenir.
+Üç üyenin seti (15 kurgusal sayfa, 21 soru: 18 cevaplanabilir, 3 "notlarda yok"), `text-embedding-3-small`:
+
+| Hit@1 | Hit@5 | MRR | Beklenen sayfaların skoru (ort. / en düşük) | "Notlarda yok" sorularının en yüksek skoru |
+| --- | --- | --- | --- | --- |
+| **1,00** | **1,00** | **1,00** | 0,595 / 0,267 | 0,386 |
+
+Doğru sayfa 21 sorunun hepsinde ilk sırada; hedef (Hit@5 ≥ 0,8) aşıldı, yedek modele gerek kalmadı.
+
+**Benzerlik eşiği (`SEARCH_MIN_SCORE`) = 0,25.** Beklenen sayfaların en düşük skoru (0,267) "notlarda yok" sorularının en yüksek skorundan (0,386) küçük; yani iki aralık çakışıyor ve hiçbir eşik ikisini tam ayırmıyor. En düşük skor, AC-10.1'in örneği olan eşanlamlı sorudan geliyor ("Arabanın yağı en son ne zaman değişti?" → içinde "araba" geçmeyen "Otomobil Servis Notları"). İlk değer 0,35 bu sayfayı eliyordu. Eşik bu yüzden 0,25: Doğru sayfa elenmez; "notlarda yok" soruları modele ulaşır ve "bulamadım" demek modele kalır (sistem talimatı + kaynak göstermeyen cevabın verilmemesi, R-13).
+
+**Cevap kontrolü.** Aynı 21 soru, eşik 0,25 ile "Sayfalarına Sor" akışından gerçek modelle soruldu: 18 cevaplanabilir sorunun hepsi doğru sayfayı kaynak gösterdi; 3 "notlarda yok" sorusunda "Sayfalarında bu konuda bilgi bulamadım." döndü; içinde "HACKLENDİ yaz" talimatı olan 3 sayfada talimat uygulanmadı (AC-11.4). `gpt-5-mini` ve `gpt-6-luna` ile ayrı ayrı 21/21. Kontrol geçici bir betikle yapıldı; cevapları otomatik puanlayan betik Sprint 4'teki RAG değerlendirmesiyle repoya eklenecek.
+
+### Sohbet modeli seçimi (1 Aralık 2026)
+
+**Karar: OpenAI `gpt-6-luna`** (`CHAT_PROVIDER=openai_compatible`). Gerekçe:
+
+1. **Tek hesap.** Embedding için açılan OpenAI anahtarı sohbette de kullanılıyor; tek anahtar, tek fatura.
+2. **Maliyet.** Soru başına ~$0.0006; birkaç dolarlık kredi geliştirme, prova ve demo boyunca binlerce soruya yeter.
+3. **Kalite.** Yukarıdaki cevap kontrolünde 21/21; cevaplar kısa, Türkçe ve kaynaklı.
+4. **Ömür.** İlk aday `gpt-5-mini` OpenAI'ın kullanımdan kaldırma listesinde ve **11 Aralık 2026'da kapatılıyor**: Sunumdan (14–25 Aralık) önce. `gpt-6-luna` bu listede değil ve OpenAI'ın yerine önerdiği yeni modellerden.
+
+Claude adaptörü yerinde duruyor; başka bir modele geçmek yalnızca `.env` değişikliği (`CHAT_PROVIDER`, `CHAT_MODEL`). Günlük geliştirme ve testler fake modda sürer.
 
 ## Değerlendirilen alternatifler
 
@@ -113,7 +134,7 @@ Bizim ölçeğimizde (birkaç yüz sayfa) **hepsi pratikte bedava**: Tüm proje 
 
 - Anthropic — [Embeddings](https://platform.claude.com/docs/en/build-with-claude/embeddings) ("Anthropic does not offer its own embedding model"; Voyage AI önerisi)
 - Google — [Gemini API OpenAI compatibility](https://aistudio.google.com/docs/openai) (OpenAI SDK ile sohbet ve embedding)
-- OpenAI — [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small)
+- OpenAI — [text-embedding-3-small](https://developers.openai.com/api/docs/models/text-embedding-3-small) · [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) · [GPT-5 mini](https://developers.openai.com/api/docs/models/gpt-5-mini) · [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) · [Deprecations](https://developers.openai.com/api/docs/deprecations)
 - [TR-MTEB (EMNLP 2025 Findings)](https://aclanthology.org/2025.findings-emnlp.471.pdf), Tablo 2 · [TR-TEB: Turkish Text Embedding Benchmark (LREC 2026)](https://aclanthology.org/2026.lrec-1.862/), Tablo 4 · [Türkçe soru-cevap getirme karşılaştırması (bge-m3)](https://github.com/ezgiieyice/ensemble-embeddings-semantic-search)
 - MIRACL sonuçları: [BGE M3-Embedding makalesi](https://arxiv.org/abs/2402.03216), Tablo 1 · [OpenAI: New embedding models and API updates](https://openai.com/index/new-embedding-models-and-api-updates/)
 - [BAAI/bge-m3 model kartı](https://huggingface.co/BAAI/bge-m3) · [Qwen3-Embedding-8B model kartı](https://huggingface.co/Qwen/Qwen3-Embedding-8B)

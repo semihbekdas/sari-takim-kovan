@@ -156,3 +156,11 @@
 - **Kararlar:** Notlardaki `<`, `>` ve `&` kaçışlanıyor; bir not `</context>` yazsa bile ayraçların dışına çıkıp talimat gibi görünemiyor. Hiç geçerli kaynak göstermeyen cevap kullanıcıya verilmiyor (R-13). Benzerlik eşiği #48'de parça getirme servisine taşındığı için sohbet servisinden çıkarıldı.
 - **Yapay zekanın hataları / eksikleri:** Prompt ve atıf kodunun ilk taslağı 16–22 Kasım'da yazıldı. 22 Kasım'daki incelemede (Claude ve Codex CLI) iki hata bulundu: Atıf ayıklayıcı kod bloklarındaki `liste[0]` gibi ifadeleri de atıf sanıp siliyordu, yan yana atıfları (`[1][2]`) bozuyordu. İkisi düzeltildi, testleri var. 2 Aralık'ta SonarCloud bir sorun daha buldu: Atıfı önündeki boşlukla birlikte yakalayan düzenli ifade, uzun boşluk dizilerinde geri izlemeye (backtracking) düşüyordu; 50.000 boşluklu bir cevabı temizlemek 6 saniye sürüyordu. Boşluk ifadeden çıkarılıp kodda siliniyor, aynı girdi artık milisaniyenin altında; bunu ölçen bir test eklendi.
 - **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-12-01 — Gerçek modelle ölçüm, eşik ve sohbet modeli seçimi (Ortak, #17)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Üç üyenin değerlendirme setiyle seçilen embedding modelini gerçek API'de ölçmek, arama eşiğini ve "Sayfalarına Sor"un sohbet modelini seçmek.
+- **Sonuç:** `text-embedding-3-small` ile Hit@1 = Hit@5 = MRR = 1,00 (21 soru). Eşik 0,25 (#62). Sohbet modeli `gpt-6-luna`; aynı 21 soruda "Sayfalarına Sor" 21/21 doğru (kaynaklı cevap, "bulamadım", prompt injection). Sonuçlar ADR-006'da ve README'de.
+- **Yapay zekanın hataları / eksikleri:** (1) Eşiğin ilk değeri (0,35) ölçümden önce tahminle konmuştu; ölçüm AC-10.1'in örneğini ("araba" sorusu → "Otomobil Servis Notları", skor 0,267) elediğini gösterdi. (2) Claude sohbet modeli olarak önce `gpt-5-mini`'yi önerdi ve denedi; OpenAI'ın resmî sayfası kontrol edilince bu modelin 11 Aralık 2026'da, yani sunumdan önce kapatılacağı görüldü ve `gpt-6-luna`'ya geçildi.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK
