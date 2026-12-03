@@ -115,7 +115,6 @@ body {
 }
 
 .page-delete {
-  margin-top: 8px;
   border: none;
   background: none;
   font-size: 13px;
@@ -138,6 +137,23 @@ body {
 
 .page-delete__confirm button + button {
   margin-left: 8px;
+}
+
+.page-title {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-size: 32px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.page-title::placeholder {
+  color: #c4c4c2;
 }
 
 .editor-status {
