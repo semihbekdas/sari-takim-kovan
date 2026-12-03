@@ -6,7 +6,7 @@ import { getPage, type Page } from "../../api/pages";
 import { EditorPanel } from "../editor/EditorPanel";
 import { DeletePageButton } from "./DeletePageButton";
 
-/** Açık sayfa: üstte breadcrumb, altında başlık, silme düğmesi ve editör (US-03, US-04, US-06). */
+/** Açık sayfa: üstte breadcrumb ve silme düğmesi, altında düzenlenebilir başlık ve editör (US-03, US-04, US-06). */
 export function PageView() {
   const { pageId = "" } = useParams();
   const page = useQuery({
@@ -24,9 +24,8 @@ export function PageView() {
   }
   return (
     <article>
-      <Breadcrumbs page={page.data} />
       <header className="page-header">
-        <h1>{page.data.title}</h1>
+        <Breadcrumbs page={page.data} />
         <DeletePageButton key={page.data.id} page={page.data} />
       </header>
       <EditorPanel key={page.data.id} page={page.data} />
