@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -78,6 +78,29 @@ describe("ChatPage", () => {
     await user.click(within(shown).getByRole("link", { name: "Kaynak 1: Veritabanı" }));
 
     expect(router.state.location.pathname).toBe("/pages/v");
+  });
+
+  it("keeps showing the question that was answered while the box is edited", async () => {
+    vi.mocked(askQuestion).mockResolvedValue(answer);
+    renderApp("/chat");
+
+    const user = await ask("3NF neyi kaldırır?");
+    await screen.findByRole("article", { name: "Cevap" });
+    await user.type(screen.getByRole("textbox", { name: "Soru" }), " Peki BCNF?");
+
+    expect(screen.getByText("3NF neyi kaldırır?", { selector: ".chat__question" })).toBeVisible();
+  });
+
+  it("does not send while an input method is still composing the text", async () => {
+    vi.mocked(askQuestion).mockResolvedValue(answer);
+    renderApp("/chat");
+    const box = screen.getByRole("textbox", { name: "Soru" });
+    fireEvent.change(box, { target: { value: "3NF" } });
+
+    fireEvent.keyDown(box, { key: "Enter", isComposing: true });
+    await new Promise((resolve) => setTimeout(resolve, 0)); // gönderim asenkron başlar
+
+    expect(askQuestion).not.toHaveBeenCalled();
   });
 
   it("says so when the notes have nothing on the question (AC-11.2)", async () => {

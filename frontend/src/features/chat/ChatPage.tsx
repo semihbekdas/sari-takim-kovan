@@ -27,8 +27,9 @@ export function ChatPage() {
   }
 
   function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
-    // Enter soruyu gönderir, Shift+Enter yeni satır açar.
-    if (event.key === "Enter" && !event.shiftKey) {
+    // Enter soruyu gönderir, Shift+Enter yeni satır açar. Klavye yöntemi (IME) metni henüz
+    // birleştiriyorsa Enter o birleştirmeyi onaylar; soru gönderilmez.
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submit();
     }
@@ -60,7 +61,13 @@ export function ChatPage() {
           {errorMessage(ask.error)}
         </p>
       )}
-      {ask.isSuccess && <Answer answer={ask.data} />}
+      {ask.isSuccess && (
+        <>
+          {/* Kutudaki metin değişse bile cevabın hangi soruya ait olduğu görünür kalır. */}
+          <p className="chat__question">{ask.variables}</p>
+          <Answer answer={ask.data} />
+        </>
+      )}
     </section>
   );
 }

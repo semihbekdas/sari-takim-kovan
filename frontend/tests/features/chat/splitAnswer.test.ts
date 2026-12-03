@@ -25,6 +25,16 @@ describe("splitAnswer", () => {
     ]);
   });
 
+  it("leaves numbers inside inline and fenced code as plain text", () => {
+    const answer = "`items[1]` diziden okur [1].\n```\nliste[2]\n```";
+
+    expect(splitAnswer(answer, [first, second])).toEqual([
+      { kind: "text", start: 0, text: "`items[1]` diziden okur " },
+      { kind: "citation", start: 24, citation: first },
+      { kind: "text", start: 27, text: ".\n```\nliste[2]\n```" },
+    ]);
+  });
+
   it("returns the whole text when there are no sources", () => {
     expect(splitAnswer("Sayfalarında bu konuda bilgi bulamadım.", [])).toEqual([
       { kind: "text", start: 0, text: "Sayfalarında bu konuda bilgi bulamadım." },

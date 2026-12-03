@@ -250,6 +250,11 @@ body {
   background: #f7f7f5;
 }
 
+.chat__question {
+  margin: 24px 0 8px;
+  font-weight: 600;
+}
+
 .chat__answer-text {
   white-space: pre-wrap;
   line-height: 1.6;
