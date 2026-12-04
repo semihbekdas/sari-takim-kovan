@@ -164,3 +164,12 @@
 - **Sonuç:** `text-embedding-3-small` ile Hit@1 = Hit@5 = MRR = 1,00 (21 soru). Eşik 0,25 (#62). Sohbet modeli `gpt-6-luna`; aynı 21 soruda "Sayfalarına Sor" 21/21 doğru (kaynaklı cevap, "bulamadım", prompt injection). Sonuçlar ADR-006'da ve README'de.
 - **Yapay zekanın hataları / eksikleri:** (1) Eşiğin ilk değeri (0,35) ölçümden önce tahminle konmuştu; ölçüm AC-10.1'in örneğini ("araba" sorusu → "Otomobil Servis Notları", skor 0,267) elediğini gösterdi. (2) Claude sohbet modeli olarak önce `gpt-5-mini`'yi önerdi ve denedi; OpenAI'ın resmî sayfası kontrol edilince bu modelin 11 Aralık 2026'da, yani sunumdan önce kapatılacağı görüldü ve `gpt-6-luna`'ya geçildi.
 - **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-12-04 — Kalite kontrolü: build, Sonar test kapsamı ve paket güvenliği (İP-C)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Kod dondurmadan önce build, kod kalitesi araçları, SonarQube yapılandırması ve paket güvenliğini baştan kontrol etmek.
+- **Sonuç:** CI'a frontend üretim build'i eklendi. Sonar'da frontend testleri artık test dosyası sayılıyor. npm denetiminin bulduğu kritik uyarı (eslint'in dolaylı bağımlılığı cross-spawn) kilit dosyası güncellenerek kapatıldı. Python paketlerinde pip-audit bilinen açık bulmadı.
+- **Kararlar:** Paket denetimi CI'a eklenmedi. Yeni bir uyarı kod dondurmaya yakın bir günde ilgisiz PR'ları kırmızıya çevirebilir. Bunun yerine Dependabot'un otomatik güvenlik PR'ları açıldı. Büyük frontend paketi için kod bölme yapılmadı, build yalnızca uyarı veriyor.
+- **Yapay zekanın hataları / eksikleri:** Önceki kontrollerde CI'ın frontend build'ini hiç çalıştırmadığı ve Sonar'ın frontend testlerini uygulama kodu saydığı gözden kaçmıştı. İkisi bu kontrolde metrikler tek tek doğrulanırken bulundu.
+- **Bizim müdahalemiz:** Kontrolün kapsamını biz belirledik ve önerilen ayar değişikliklerini onayladık. Dal korumasında frontend kontrolünü zorunlu yaptık ve Dependabot güvenlik güncellemelerini açtık.
