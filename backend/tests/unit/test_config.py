@@ -27,3 +27,11 @@ def test_chunk_max_chars_defaults_to_1000_and_must_be_positive() -> None:
     assert make_test_settings().chunk_max_chars == 1000
     with pytest.raises(ValidationError, match="chunk_max_chars"):
         make_test_settings(chunk_max_chars=0)
+
+
+def test_invalid_value_is_not_echoed_in_the_startup_error() -> None:
+    # Yanlış satıra yazılmış bir API anahtarı hata mesajıyla loglara düşmemeli (#55).
+    with pytest.raises(ValidationError) as error:
+        make_test_settings(embedding_provider="sahte-gizli-deger")
+    assert "sahte-gizli-deger" not in str(error.value)
+    assert "embedding_provider" in str(error.value)

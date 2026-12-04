@@ -13,8 +13,9 @@ from qdrant_client import QdrantClient
 
 from kovan.api.errors import register_error_handlers
 from kovan.api.middleware import register_middleware
-from kovan.api.routers import auth, health, pages, search
+from kovan.api.routers import auth, chat, health, pages, search
 from kovan.application.auth_service import SESSION_LIFETIME, AuthService
+from kovan.application.chat_service import ChatService
 from kovan.application.chunking import chunk_page
 from kovan.application.health import ReadinessService
 from kovan.application.indexing_service import IndexingService
@@ -23,7 +24,7 @@ from kovan.application.retrieval_service import RetrievalService
 from kovan.application.search_service import SearchService
 from kovan.config import Settings, load_settings
 from kovan.container import Container
-from kovan.infrastructure.ai.factory import build_embedding_provider
+from kovan.infrastructure.ai.factory import build_chat_model, build_embedding_provider
 from kovan.infrastructure.db.engine import create_db_engine
 from kovan.infrastructure.db.live_pages import SqlLivePages
 from kovan.infrastructure.db.page_repository import SqlPageTransactions
@@ -66,6 +67,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         pages=PageService(SqlPageTransactions(engine)),
         retrieval=retrieval,
         search=SearchService(retrieval),
+        chat=ChatService(
+            retrieval,
+            build_chat_model(settings),
+            top_k=settings.rag_top_k,
+            max_tokens=settings.chat_max_tokens,
+        ),
         session_cookie_secure=settings.session_cookie_secure,
     )
     indexing = IndexingService(
@@ -102,4 +109,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(pages.router, prefix=API_PREFIX)
     app.include_router(search.router, prefix=API_PREFIX)
+    app.include_router(chat.router, prefix=API_PREFIX)
     return app

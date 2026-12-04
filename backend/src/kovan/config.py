@@ -21,6 +21,9 @@ class Settings(BaseSettings):
         env_file=_REPO_ROOT_ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
+        # Geçersiz bir değer (ör. yanlış satıra yazılmış API anahtarı) hata mesajına ve loglara
+        # yazılmaz; mesajda yalnızca alanın adı ve beklenen değerler kalır (#55).
+        hide_input_in_errors=True,
     )
 
     database_url: str
@@ -62,6 +65,7 @@ class Settings(BaseSettings):
     # sayılır. Değer değerlendirme setiyle seçildi (ADR-006): doğru sayfaların en düşük skoru 0,267
     # ("araba" sorusu → "Otomobil Servis Notları", AC-10.1); eşik bunun altında kalmalı.
     search_min_score: float = Field(default=0.25, ge=0.0, le=1.0)
+    rag_top_k: PositiveInt = 6  # "Sayfalarına Sor"da modele gönderilen en fazla parça
 
     @field_validator(
         "chat_base_url",

@@ -6,6 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from kovan.application.errors import AuthenticationError
+from kovan.application.ports.retrieval import RetrievedChunk
 from kovan.config import Settings
 from kovan.domain.errors import ConflictError
 from kovan.domain.users import User
@@ -93,3 +94,15 @@ class InMemoryUserRepository:
 
     def get_by_id(self, user_id: UUID) -> User | None:
         return next((user for user in self.users if user.id == user_id), None)
+
+
+@dataclass
+class FakeRetriever:
+    """`ChunkRetriever`'ın test karşılığı: verilen parçaları döner, çağrıları kaydeder."""
+
+    chunks: list[RetrievedChunk] = field(default_factory=list)
+    calls: list[tuple[UUID, str, int]] = field(default_factory=list)
+
+    def retrieve(self, *, owner_id: UUID, query: str, limit: int) -> list[RetrievedChunk]:
+        self.calls.append((owner_id, query, limit))
+        return self.chunks[:limit]
