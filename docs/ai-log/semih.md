@@ -32,7 +32,7 @@
 - **Düzeltme:** `uv sync --locked --no-build --no-install-project`, `uv run --frozen --no-sync`, kod kaynaktan (`PYTHONPATH=src`) çalıştırıldı; `lifespan` `try/finally` ile sarıldı.
 - **Sonuç:** Kalite kapısı geçti: güvenilirlik, güvenlik ve bakım kolaylığı **A**, kapsam %97.2, 0 açık bulgu. CI'da gerçek PostgreSQL ile 21/21 test.
 - **Bizim müdahalemiz:** İlk analizin sonucunu Sonar panelinde inceledik ve düzeltmeden sonra kalite kapısının geçtiğini kontrol ettik.
-- **Ders çıkarımı:** Ölçüm aracı, yapay zekanın "çalışan ama güvensiz" yazdığı yapılandırmayı yakaladı (Bölüm 5 ve 18). README'deki "Zorluklar" tablosuna eklendi.
+- **Ders çıkarımı:** Ölçüm aracı, yapay zekanın "çalışan ama güvensiz" yazdığı yapılandırmayı yakaladı (ders Bölüm 5 ve 19). README'deki "Zorluklar" tablosuna eklendi.
 
 ### 2026-11-16 — Yapay zeka adaptörleri ve fake mod (İP-C)
 - **Kim:** Semih
