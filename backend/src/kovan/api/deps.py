@@ -11,6 +11,7 @@ from kovan.application.auth_service import AuthService
 from kovan.application.chat_service import ChatService
 from kovan.application.health import ReadinessService
 from kovan.application.page_service import PageService
+from kovan.application.search_service import SearchService
 from kovan.container import Container
 from kovan.domain.users import User
 
@@ -38,6 +39,12 @@ def get_page_service(
     container: Annotated[Container, Depends(get_container)],
 ) -> PageService:
     return container.pages
+
+
+def get_search_service(
+    container: Annotated[Container, Depends(get_container)],
+) -> SearchService:
+    return container.search
 
 
 def get_chat_service(

@@ -5,6 +5,7 @@ import { ChatPage } from "./features/chat/ChatPage";
 import { HomePage } from "./features/pages/HomePage";
 import { NotFoundPage } from "./features/pages/NotFoundPage";
 import { PageView } from "./features/pages/PageView";
+import { SearchPage } from "./features/search/SearchPage";
 
 /** Uygulamanın adresleri. Yeni ekranlar (giriş, sayfa, sohbet …) buraya eklenir. */
 export const routes: RouteObject[] = [
@@ -13,6 +14,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HomePage /> },
       { path: "pages/:pageId", element: <PageView /> },
+      { path: "search", element: <SearchPage /> },
       { path: "chat", element: <ChatPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
