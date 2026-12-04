@@ -96,3 +96,7 @@ jobs:
 
       - name: Testler (Vitest)
         run: npm test
+
+      # Üretim paketinin gerçekten oluştuğunu denetler (tip kontrolü bir önceki adımlarda yapıldı).
+      - name: Build (vite)
+        run: npx vite build
