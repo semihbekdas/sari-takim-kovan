@@ -91,3 +91,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk ekran görüntüsünde kutu telefon ekranından taşıyordu; düzeltildi. Google, telefon ve şifremi unuttum için önce basılamaz "Yakında" düğmeleri konmuştu; ekip kararıyla kaldırıldı. Şifre gücü testinde ilk beklenen değerler yanlış yazılmıştı, test yakaladı. Semih'in review'u, dönüş adresi kontrolünün `/\kotu.com` gibi adresleri geçirdiğini (açık yönlendirme) ve önbellek temizliğini koruyan test olmadığını buldu; ikisi de düzeltildi.
 - **Bizim müdahalemiz:** Ekran düzenini örnek görüntüyle ben belirledim. Google/telefon/şifremi unuttum kararını ekibe sordum, yalnızca e-posta kalmasına karar verdik. Beni hatırla ve şifre gücünün gerçekten çalışmasını istedim. Semih'in önerisiyle İngilizce etiketleri kaldırıp uygulamanın geri kalanı gibi yalnızca Türkçe bıraktım.
 - **Ders çıkarımı:** Backend'de olmayan bir özelliği arayüze koymadan önce ekipçe karar vermek, hem kapsamı hem kod donması planını korudu.
+
+### 2026-12-02 — Özlem: anlamsal arama ve arama ekranı (#54)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** `GET /search` uç noktası (sayfa bazında gruplama) ve arama ekranı (US-10).
+- **Prompt (özet):** "#54'ü yap: #62'deki RetrievalService'i kullan, Semih'in kararına göre 60 parça getir, her sayfanın en iyi parçasını al, ilk 20'yi döndür; sonra Umut'un menüsüne arama ekranı ekle."
+- **Sonuç:** `SearchService` + `/search` (PR #70) ve `/search` ekranı (sonuç başlığı, bölüm yolu, vurgulanmış metin parçası, sayfaya bağlantı). AC-10.3 ve AC-10.4 gerçek PostgreSQL ile test edildi.
+- **Yapay zekanın hataları / eksikleri:** İlk metin parçası kesme kodu, sınıra tam oturan son kelimeyi gereksiz yere atıyordu; testte görülüp düzeltildi.
+- **Bizim müdahalemiz:** İşi arka taraf ve ekran olarak iki ayrı PR'a böldük; böylece her biri ayrı incelenebildi. Sonuçların sayfa bazında gruplanmasını Semih'in #62'deki kararına göre uyguladık (60 parça getir, her sayfadan en iyisini al, ilk 20'yi göster). Arama ekranının ekran görüntülerini inceledim, kodu ve testleri kontrol edip göndermeden önce onay verdim. Ekran PR'ının arka taraf PR'ına bağlı olduğunu ve önce onun merge edilmesi gerektiğini takip ettim.
+- **Ders çıkarımı:** Anlamsal aramada sonuç sorgunun kelimelerini içermeyebilir; bu yüzden vurgulama sadece yardımcı olur, sonucun neden geldiğini bölüm yolu daha iyi anlatıyor.

@@ -138,3 +138,29 @@
 - **Yapay zekanın hataları / eksikleri:** İlk planda sorgu, satırları doğrudan `PageContent`'e çevirecekti; tek bir geçersiz sayfa her turda hata verip bütün indekslemeyi durdururdu. Kod yazılmadan önce fark edildi; bu durumun testi eklendi.
 - **Review'da bulunanlar (Codex, PR #42):** (1) "İndekslendi" ve "başarısız" işaretleri sayfayı yalnızca kimliğiyle buluyordu; "her veri erişimi `owner_id` ile" kuralına uymuyordu. (2) Döngü kapalıyken de embedding sağlayıcısı kuruluyordu; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılmıyordu. İkisi düzeltildi, testleri eklendi.
 - **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-11-30 — Parça getirme servisi (İP-C, #48)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Anlamsal arama (#54) ve "Sayfalarına Sor"un (#49) ortak kullanacağı parça getirme adımını tek yerde yazmak; Özlem'in araması buna bağlı olduğu için sprintin ilk işi.
+- **Sonuç:** `application/retrieval_service.py` (`RetrievalService`), `application/ports/retrieval.py` (`ChunkRetriever`, `LivePages`), `infrastructure/db/live_pages.py` (`SqlLivePages`), `SEARCH_MIN_SCORE` ayarı; servis container'a bağlandı (`container.retrieval`).
+- **Kararlar:** Benzerlik eşiği arama ve sohbette ayrı ayrı değil, serviste tek yerde uygulanıyor. Qdrant sonuçları PostgreSQL'den doğrulanıyor: Silinen sayfa, indeksleme vektörlerini temizlemeden önce bile aramadan hemen düşüyor (AC-06.1, AC-10.4) ve başlık güncel hâliyle geliyor. Embedding sağlayıcısı artık her durumda kuruluyor: #42'de döngü kapalıyken kurulmuyordu, ama arama da embedding kullandığı için bu ayrım kalktı; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılırken anlaşılır hatayla duruyor. `RAG_TOP_K` onu kullanan #49'a bırakıldı.
+- **Yapay zekanın hataları / eksikleri:** Bu adımda review öncesi belirgin bir hata görülmedi. Testlerde skorların kesin bilinmesi için sahte bir indeks yerine bellek içi Qdrant ve elle seçilmiş iki boyutlu vektörler kullanıldı.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-11-30 — "Sayfalarına Sor" backend (İP-C, #49)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** `POST /chat`: Soruya, kullanıcının yalnızca kendi notlarından kaynak gösteren cevap (US-11).
+- **Sonuç:** `application/prompting.py` (sistem talimatı, `<context>` içinde veri olarak verilen notlar, `[n]` atıflarının ayıklanması), `application/chat_service.py`, `api/routers/chat.py` ve şemaları, `RAG_TOP_K` ayarı. Kabul testleri: kaynaklı cevap (AC-11.1), ilgili not yoksa model çağrılmadan "bulamadım" (AC-11.2), model kapalıyken 503 (AC-11.5); birim testleri: prompt injection (AC-11.4), uydurma atıfın atılması (AC-11.6).
+- **Kararlar:** Notlardaki `<`, `>` ve `&` kaçışlanıyor; bir not `</context>` yazsa bile ayraçların dışına çıkıp talimat gibi görünemiyor. Hiç geçerli kaynak göstermeyen cevap kullanıcıya verilmiyor (R-13). Benzerlik eşiği #48'de parça getirme servisine taşındığı için sohbet servisinden çıkarıldı.
+- **Yapay zekanın hataları / eksikleri:** Prompt ve atıf kodunun ilk taslağı 16–22 Kasım'da yazıldı. 22 Kasım'daki incelemede (Claude ve Codex CLI) iki hata bulundu: Atıf ayıklayıcı kod bloklarındaki `liste[0]` gibi ifadeleri de atıf sanıp siliyordu, yan yana atıfları (`[1][2]`) bozuyordu. İkisi düzeltildi, testleri var. 2 Aralık'ta SonarCloud bir sorun daha buldu: Atıfı önündeki boşlukla birlikte yakalayan düzenli ifade, uzun boşluk dizilerinde geri izlemeye (backtracking) düşüyordu; 50.000 boşluklu bir cevabı temizlemek 6 saniye sürüyordu. Boşluk ifadeden çıkarılıp kodda siliniyor, aynı girdi artık milisaniyenin altında; bunu ölçen bir test eklendi. 3 Aralık'ta Umut'un review'u bir uç durum buldu: Model "bulamadım" cümlesinin sonuna kaynak eklerse cevap `found=True` dönüyor ve arayüzde mesajın altında kaynak görünüyordu. Temizlenmiş cevap bu cümleyle başlıyorsa artık bulunamadı sayılıyor; iki biçim için test eklendi.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK
+
+### 2026-12-01 — Gerçek modelle ölçüm, eşik ve sohbet modeli seçimi (Ortak, #17)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Üç üyenin değerlendirme setiyle seçilen embedding modelini gerçek API'de ölçmek, arama eşiğini ve "Sayfalarına Sor"un sohbet modelini seçmek.
+- **Sonuç:** `text-embedding-3-small` ile Hit@1 = Hit@5 = MRR = 1,00 (21 soru). Eşik 0,25 (#62). Sohbet modeli `gpt-6-luna`; aynı 21 soruda "Sayfalarına Sor" 21/21 doğru (kaynaklı cevap, "bulamadım", prompt injection). Sonuçlar ADR-006'da ve README'de.
+- **Yapay zekanın hataları / eksikleri:** (1) Eşiğin ilk değeri (0,35) ölçümden önce tahminle konmuştu; ölçüm AC-10.1'in örneğini ("araba" sorusu → "Otomobil Servis Notları", skor 0,267) elediğini gösterdi. (2) Claude sohbet modeli olarak önce `gpt-5-mini`'yi önerdi ve denedi; OpenAI'ın resmî sayfası kontrol edilince bu modelin 11 Aralık 2026'da, yani sunumdan önce kapatılacağı görüldü ve `gpt-6-luna`'ya geçildi.
+- **Bizim müdahalemiz:** ✍️ DOLDURULACAK

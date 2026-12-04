@@ -10,20 +10,23 @@ from functools import partial
 
 from fastapi import FastAPI
 from qdrant_client import QdrantClient
-from sqlalchemy import Engine
 
 from kovan.api.errors import register_error_handlers
 from kovan.api.middleware import register_middleware
-from kovan.api.routers import auth, health, pages
+from kovan.api.routers import auth, chat, health, pages, search
 from kovan.application.auth_service import SESSION_LIFETIME, AuthService
+from kovan.application.chat_service import ChatService
 from kovan.application.chunking import chunk_page
 from kovan.application.health import ReadinessService
 from kovan.application.indexing_service import IndexingService
 from kovan.application.page_service import PageService
+from kovan.application.retrieval_service import RetrievalService
+from kovan.application.search_service import SearchService
 from kovan.config import Settings, load_settings
 from kovan.container import Container
-from kovan.infrastructure.ai.factory import build_embedding_provider
+from kovan.infrastructure.ai.factory import build_chat_model, build_embedding_provider
 from kovan.infrastructure.db.engine import create_db_engine
+from kovan.infrastructure.db.live_pages import SqlLivePages
 from kovan.infrastructure.db.page_repository import SqlPageTransactions
 from kovan.infrastructure.db.pending_pages import SqlPendingPages
 from kovan.infrastructure.db.probe import DatabaseProbe
@@ -47,6 +50,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         timeout=settings.qdrant_timeout_seconds,
         check_compatibility=False,  # açılışta Qdrant'a bağlanmaya çalışmasın
     )
+    # Embedding ve vektör indeksi hem aramada hem indekslemede aynı nesnelerdir. Gerçek sağlayıcı
+    # seçili ve anahtar boşsa uygulama açılırken anlaşılır bir hatayla durur.
+    embeddings = build_embedding_provider(settings)
+    vector_index = QdrantVectorIndex(qdrant, dimension=settings.embedding_dim)
+    retrieval = RetrievalService(
+        embeddings, vector_index, SqlLivePages(engine), min_score=settings.search_min_score
+    )
     container = Container(
         readiness=ReadinessService([DatabaseProbe(engine), QdrantProbe(qdrant)]),
         auth=AuthService(
@@ -55,10 +65,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             JwtTokenService(settings.jwt_secret.get_secret_value(), SESSION_LIFETIME),
         ),
         pages=PageService(SqlPageTransactions(engine)),
+        retrieval=retrieval,
+        search=SearchService(retrieval),
+        chat=ChatService(
+            retrieval,
+            build_chat_model(settings),
+            top_k=settings.rag_top_k,
+            max_tokens=settings.chat_max_tokens,
+        ),
         session_cookie_secure=settings.session_cookie_secure,
     )
-    # Kapalıyken embedding sağlayıcısı da kurulmaz; böylece API anahtarı istenmez.
-    indexing = _build_indexing(settings, engine, qdrant) if settings.indexing_enabled else None
+    indexing = IndexingService(
+        SqlPendingPages(engine),
+        partial(chunk_page, max_chars=settings.chunk_max_chars),
+        embeddings,
+        vector_index,
+        settle_seconds=settings.index_settle_seconds,
+    )
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -67,7 +90,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async with AsyncExitStack() as on_shutdown:
             on_shutdown.callback(qdrant.close)
             on_shutdown.callback(engine.dispose)
-            if indexing is not None:
+            if settings.indexing_enabled:
                 await on_shutdown.enter_async_context(running_index_loop(indexing.run_once))
             yield
 
@@ -85,15 +108,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(auth.router, prefix=API_PREFIX)
     app.include_router(pages.router, prefix=API_PREFIX)
+    app.include_router(search.router, prefix=API_PREFIX)
+    app.include_router(chat.router, prefix=API_PREFIX)
     return app
-
-
-def _build_indexing(settings: Settings, engine: Engine, qdrant: QdrantClient) -> IndexingService:
-    """Arka plan indeksleme servisi (ADR-005): veritabanı → parçalama → embedding → Qdrant."""
-    return IndexingService(
-        SqlPendingPages(engine),
-        partial(chunk_page, max_chars=settings.chunk_max_chars),
-        build_embedding_provider(settings),
-        QdrantVectorIndex(qdrant, dimension=settings.embedding_dim),
-        settle_seconds=settings.index_settle_seconds,
-    )

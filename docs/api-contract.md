@@ -104,7 +104,7 @@
   "score": 0.82 }
 ```
 
-- Arama **anlamsaldır**: En fazla 20 sonuç döner (`total` ≤ 20); `score` kosinüs benzerliğidir.
+- Arama **anlamsaldır**: En fazla 20 sonuç döner (`total` ≤ 20); `score` kosinüs benzerliğidir. Her sayfa bir kez listelenir (en yüksek skorlu parçasıyla); `snippet` o parçanın en fazla 300 karakteridir.
 - *(Should)* `mode=keyword`: `heading_path` boştur (`null`) ve `score` PostgreSQL tam metin sıralama puanıdır.
 
 ## Sohbet — `/chat`

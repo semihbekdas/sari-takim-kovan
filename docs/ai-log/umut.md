@@ -151,3 +151,33 @@
 - **Yapay zekanın hataları / eksikleri:** İlk taslakta `apiRequest<void>` yazdı; ESLint (`no-invalid-void-type`) hata verdi, `undefined` ile düzeltildi. Testlerin gerçekten hata yakaladığını görmek için kod bilerek bozuldu: menü yenileme satırı silinince ve hep ana sayfaya gidilince AC-06.1 testi düştü.
 - **Bizim müdahalemiz:** Sıralamayı kontrol ettim: önce sayfadan çıkılıyor, sonra önbellek temizleniyor; tersi olsaydı açık sayfa kendini yeniden çekip bir anlığına "Bu sayfa bulunamadı." gösterirdi. Testleri kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** Silme gibi geri alınamayan işlemlerde onay metni neyin kaybolacağını (alt sayfalar dahil) açıkça söylemeli.
+
+### 2026-12-02 — Umut: başlık düzenleme ve sayfadan çıkarken kaydetme (#61)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Semih'in #57 incelemesinde bulduğu iki eksik: Sayfa başlığı değiştirilemiyordu (her sayfa "Adsız" kalıyordu); yazdıktan sonra 1 sn dolmadan başka sayfaya geçilirse son değişiklik kayboluyordu.
+- **Prompt (özet):** "#61'i hazırla."
+- **Sonuç:** Editörün üstünde düzenlenebilir başlık (en çok 200 karakter; boşsa backend "Adsız" yapar, R-03). `useAutosave` artık başlığı ve içeriği aynı `PUT` ile gönderiyor; başlık değişince sol menü yenileniyor, breadcrumb kaydedilen sayfadan güncelleniyor. Bileşen kaldırılırken bekleyen değişiklik beklemeden gönderiliyor; 409 alınmışsa ya da değişiklik yoksa hiçbir şey gönderilmiyor. 5 yeni Vitest testi.
+- **Yapay zekanın hataları / eksikleri:** #51'de otomatik kaydetmeyi yazarken çıkışta değişikliğin kaybolacağını gözden kaçırmıştı; başlığı da hep eski değeriyle gönderiyordu. Bunları Semih incelemede yakaladı. Bu sefer kod bilerek bozularak denendi: çıkışta kaydetme, menü yenileme ve başlık gönderme satırları bozulunca ilgili testler düştü. Bir koşulun bozulması hiçbir testi düşürmedi; bakınca o koşulun gereksiz olduğu (kaydetme fonksiyonu zaten aynı kontrolü yapıyor) anlaşıldı ve kaldırıldı.
+- **Bizim müdahalemiz:** Silme ve "Sayfayı yenile" durumlarında çıkışta gereksiz kayıt gitmediğini kontrol ettim (409 sonrası kaydetme durmuş oluyor). Testleri kendi bilgisayarımda çalıştırdım.
+- **Ders çıkarımı:** İnceleme işe yarıyor: Kendi yazdığımız kodda "kullanıcı sayfadan çıkarsa ne olur?" sorusunu sormamıştık.
+
+### 2026-12-02 — Umut: Sprint 2 kapanışı, README ve PLAN (#56)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Hocanın gördüğü yerlerdeki eskimiş satırları güncellemek: README'deki durum satırı ("Sprint 1" diyordu), § 8'deki "(planlanan)" frontend notu, § 11 "Karşılaşılan zorluklar" ve PLAN § 7 "İlerleme".
+- **Prompt (özet):** "#56'yı hazırla; `main`'deki merge'lere ve ai-log'lara dayan."
+- **Sonuç:** README durum satırı Sprint 3'e ve `main`'de gerçekten olanlara göre yazıldı; § 8'deki frontend notu kalktı; § 11'e 4 yeni satır (SonarQube'un yeni analiz düzeni, review'larda yakalanan yapay zeka hataları, `True == 1` tuzağı, üst üste kurulu dallar). PLAN § 7'de Sprint 2 "bitti" olarak, merge edilen PR'larla yazıldı; Sprint 3 satırı eklendi.
+- **Yapay zekanın hataları / eksikleri:** Her satırı `git log`'daki merge kayıtlarına ve ai-log'lara bakarak yazdı; henüz merge edilmemiş işleri (#63 sohbet, #66 giriş ekranları) "`main`'de" listesine koymamaya dikkat edildi.
+- **Bizim müdahalemiz:** Değişen satırları tek tek okudum; README ve PLAN'daki durumun benim bildiğim durumla uyuştuğunu kontrol ettim.
+- **Ders çıkarımı:** README hocanın ilk baktığı yer; durumu "planlanan" ile "yapılan"ı karıştırmadan yazmak gerekiyor.
+
+### 2026-12-02 — Umut: güvenlik gözden geçirmesi (#55, Ortak)
+- **Kim:** Umut (inceleme); bulguyu Semih issue'ya yazmıştı
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** `docs/architecture.md` § 9'daki tehdit modelini kodla tek tek karşılaştırmak, SonarQube ve GitHub güvenlik uyarılarına bakmak, bulunanları düzeltmek ve özeti README § 10'a yazmak.
+- **Prompt (özet):** "#55'i yürüt; Semih'in issue'daki bulgusunu da düzelt."
+- **Sonuç:** `owner_id` filtreleri, çerez ayarları (`HttpOnly`, `SameSite=Strict`), HTML basılmaması, parametreli SQL ve 422 yanıtlarında girilen değerin geri yazılmaması kodda kontrol edildi; hepsi yerinde. Semih'in bulgusu doğrulandı ve düzeltildi: `Settings`'te geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; `hide_input_in_errors=True` eklendi, birim testi yazıldı. SonarQube Cloud (`main`): 0 açık bulgu, üç derece de A, hotspot 0, kapsam %99,1. GitHub: Dependabot ve kod taraması 0 açık uyarı. Açık kalan: rate limit (Should). Özet README § 10'da.
+- **Yapay zekanın hataları / eksikleri:** Test önce yazıldı ve düzeltmeden önce düştüğü görüldü. Testteki bir yorum satırı 100 karakter sınırını aştığı için ruff hata verdi, kısaltıldı. SonarQube ve GitHub sayılarını kendisi göremediği için bana sordu; tabloya ekran görüntülerindeki sayılar yazıldı.
+- **Bizim müdahalemiz:** SonarQube Cloud ve GitHub güvenlik sayfalarını kendim açıp sayıları kontrol ettim; testleri kendi bilgisayarımda çalıştırdım.
+- **Ders çıkarımı:** Hata mesajları da bir sızıntı yolu olabiliyor; gizli değer taşıyabilecek her yerde girilen değerin mesaja yazılıp yazılmadığına bakmak gerekiyor.

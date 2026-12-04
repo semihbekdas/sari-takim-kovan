@@ -15,13 +15,16 @@ const SAVE_LABELS: Record<SaveStatus, string> = {
   error: "Kaydedilemedi",
 };
 
+/** Başlık en çok 200 karakter; boş bırakılırsa backend "Adsız" yapar (R-03). */
+const TITLE_MAX_LENGTH = 200;
+
 const INDEX_LABELS: Record<Page["index_status"], string> = {
   INDEXED: "Güncel",
   PENDING: "İndeksleniyor",
   FAILED: "Hata",
 };
 
-/** Sayfanın editörü, kaydetme göstergesi, indeks durumu ve sürüm çakışması uyarısı (US-04). */
+/** Sayfanın başlığı ve editörü, kaydetme göstergesi, indeks durumu ve sürüm çakışması uyarısı (US-04). */
 export function EditorPanel({ page }: Readonly<{ page: Page }>) {
   const queryClient = useQueryClient();
   // Yenilemede editör yeniden kurulur; böylece sunucudaki güncel içerik ve sürüm yüklenir.
@@ -41,9 +44,21 @@ interface AutosavedEditorProps {
 }
 
 function AutosavedEditor({ page, onReload }: Readonly<AutosavedEditorProps>) {
-  const { status, onChange } = useAutosave(page);
+  const { status, onChange, onTitleChange } = useAutosave(page);
+  const [title, setTitle] = useState(page.title);
   return (
     <>
+      <input
+        className="page-title"
+        aria-label="Sayfa başlığı"
+        placeholder="Adsız"
+        maxLength={TITLE_MAX_LENGTH}
+        value={title}
+        onChange={(event) => {
+          setTitle(event.target.value);
+          onTitleChange(event.target.value);
+        }}
+      />
       <div className="editor-status">
         <span>İndeks: {INDEX_LABELS[page.index_status]}</span>
         <span role="status">{SAVE_LABELS[status]}</span>

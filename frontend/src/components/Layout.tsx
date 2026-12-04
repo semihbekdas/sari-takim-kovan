@@ -6,7 +6,7 @@ import { BackendStatus } from "./BackendStatus";
 import { KovanLogo } from "./KovanLogo";
 
 /**
- * Ana yerleşim: solda menü (sayfa ağacı), sağda içerik. Her ekran `<Outlet />` içine çizilir.
+ * Ana yerleşim: solda menü (arama, sayfa ağacı), sağda içerik. Her ekran `<Outlet />` içine çizilir.
  */
 export function Layout() {
   return (
@@ -14,6 +14,9 @@ export function Layout() {
       <aside className="sidebar" aria-label="Sol menü">
         <NavLink to="/" className="sidebar__brand" aria-label="Kovan ana sayfa">
           <KovanLogo size={22} />
+        </NavLink>
+        <NavLink to="/search" className="sidebar__link">
+          Ara
         </NavLink>
         <PageTree />
         <BackendStatus />
