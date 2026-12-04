@@ -80,7 +80,7 @@ flowchart TB
 | `main.py` | Composition root: yapılandırmaya göre adaptörleri seçip servislere bağlar | Hepsi | — |
 
 **Port arayüzleri** (`application/ports/` paketi, alan başına bir modül, Python `Protocol`). Her port, onu ilk kullanan özellikle birlikte eklenir:
-`ReadinessProbe`, `UserRepository`, `PageRepository`, `VectorIndex`, `EmbeddingProvider`, `ChatModel`, `PasswordHasher`, `TokenService` · *(Should)* `LinkRepository`, `ChatHistoryRepository`. Zaman, ona ihtiyaç duyan servise parametre olarak verilir (testte sabit bir an); ayrı bir `Clock` port'u yoktur.
+`ReadinessProbe`, `UserRepository`, `PasswordHasher`, `SessionTokenService`, `PageRepository`, `PageTransactions`, `PendingPages`, `Chunker`, `VectorIndex`, `ChunkRetriever`, `LivePages`, `EmbeddingProvider`, `ChatModel` · *(Should)* `LinkRepository`, `ChatHistoryRepository`. Zaman, ona ihtiyaç duyan servise parametre olarak verilir (testte sabit bir an); ayrı bir `Clock` port'u yoktur.
 
 **Denetim:** import-linter sözleşmeleri ([mimari-secimi.md § 7](mimari-secimi.md#7-uyumu-nasıl-kanıtlayacağız)), CI'da zorunlu.
 
@@ -268,8 +268,9 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | --- | --- | --- |
 | `DATABASE_URL` | `postgresql+psycopg://kovan:***@localhost:5432/kovan` | PostgreSQL |
 | `QDRANT_URL` | `http://localhost:6333` | Qdrant |
+| `QDRANT_TIMEOUT_SECONDS` | `5` | Qdrant isteklerinin zaman aşımı |
 | `CHAT_PROVIDER` | `fake` \| `anthropic` \| `openai_compatible` | Sohbet modeli sağlayıcısı |
-| `CHAT_MODEL` | `claude-opus-5-5` | Model kimliği (seçenekler ve fiyatlar: ADR-006) |
+| `CHAT_MODEL` | `gpt-6-luna` | Model kimliği (seçenekler ve fiyatlar: ADR-006) |
 | `CHAT_BASE_URL` | *(OpenAI uyumlu ise)* | Örn. OpenAI veya Gemini uç noktası |
 | `EMBEDDING_PROVIDER` | `fake` \| `openai_compatible` | Embedding sağlayıcısı |
 | `EMBEDDING_BASE_URL` / `EMBEDDING_MODEL` / `EMBEDDING_DIM` | `https://api.openai.com/v1` / `text-embedding-3-small` / `1536` | Model değişirse indeks yeniden üretilir (ADR-005, "Kurtarma") |

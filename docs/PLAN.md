@@ -70,7 +70,7 @@ Sprintler Pazartesi başlar, hafta sonu toplantısıyla biter. Takvim **4 büyü
 | --- | --- | --- | --- |
 | Süre kısa (~4 hafta), dönem sonu sınavlarıyla çakışma | Yüksek | Yüksek | Kod dondurma 13 Ara + 12 gün tampon; MoSCoW; Should'lar kesilebilir |
 | Kapsam şişmesi (Notion çok büyük) | Yüksek | Yüksek | "Won't" listesi; yeni özellik = toplantıda ekip onayı; 22 Kasım'da kapsam daraltıldı (§ 7) |
-| **Anlama borcu** (yapay zekanın yazdığı kodu kimse okumuyor) | Yüksek | Yüksek | Zorunlu review, PR'da "ne/neden" açıklaması, sunum provası (ders Bölüm 15) |
+| **Anlama borcu** (yapay zekanın yazdığı kodu kimse okumuyor) | Yüksek | Yüksek | Zorunlu review, PR'da "ne/neden" açıklaması, sunum provası (ders Bölüm 16) |
 | **API anahtarının public repoya sızması** | Orta | Yüksek | `.env` + `.gitignore`, GitHub push protection, CI'da gerçek anahtar yok, harcama limiti |
 | API maliyeti / ücretsiz kota bitmesi (429) | Orta | Orta | Fake mod varsayılan, düzenleme bitince indeksleme, harcama limiti, 429 → yeniden deneme |
 | Bulut sağlayıcı kesintisi demo sırasında | Düşük | Yüksek | Demo öncesi sağlık kontrolü; gerekirse `.env` ile ikinci sağlayıcıya geçiş; ekran kaydı yedeği |
@@ -86,7 +86,7 @@ Sprintler Pazartesi başlar, hafta sonu toplantısıyla biter. Takvim **4 büyü
 | 0 | ✅ Tamamlandı | Doküman seti ve public repo (14 Kas) |
 | 1 | ✅ Bitti (22 Kas) | `main`'de: backend iskeleti + CI + SonarQube Cloud (PR #1, kalite kapısı A), doküman tutarlılık düzeltmeleri (PR #19), yapay zeka adaptörleri ve fake mod (PR #20), doküman okuma (PR #18). 22 Kasım itibarıyla onaylanmış ve merge bekleyen: doküman okuma (PR #22), docker-compose + Alembic (PR #23), frontend iskeleti (PR #24). `PageContent` (PR #21) incelemede; Sprint 2'nin ilk işi olarak tamamlanacak. Takvim 16 Kasım'da 4 büyük sprinte sıkıştırıldı |
 | 2 | ✅ Bitti (29 Kas) | `main`'de: `users` tablosu ve kayıt/giriş/çıkış API'si (PR #34, #37, #38), `PageContent` ve tür kontrolü (PR #21, #35), Page domain + `pages` tablosu + sayfa API'si ve ağaç uç noktası (PR #31, #36, #40, #41, #44), sol menü ve breadcrumb (PR #46, #47), chunking (PR #39), Qdrant adaptörü (PR #30), indeksleme servisi ve döngüsü (PR #33, #42), CI'a frontend kontrolleri (PR #32), Sonar analiz kapsamı düzeltmesi (PR #25), değerlendirme seti (PR #29, #43, #45; ölçüm sonuçları PR #64). Sprint 1'den kalan PR #22, #23, #24 25 Kasım'da merge edildi. **Kapsam daraltıldı (22 Kas).** Ölçüt: ders rehberindeki değerlendirme kriterleri ve P0007 tanımı (blok tabanlı sayfalar, sayfalar arası bağlantı, anlamsal arama, RAG). İkisinin de gerektirmediği işler ertelendi: Geri bağlantılar (F-16) ve kelime araması (F-18) Should'a, MCP server (F-26) ve Playwright testleri Could'a alındı; `/pages/titles` uç noktası ve `reindex` komutu plandan çıkarıldı. Embedding modeli seçildi: `text-embedding-3-small` (ADR-006). Kazanılan süre testlere ve Sprint 4 tamponuna ayrıldı |
-| 3 | ⏳ Devam ediyor (30 Kas – 6 Ara) | `main`'de: BlockNote editör + otomatik kaydetme + çakışma uyarısı (PR #57, #58), silme (PR #59, #60), parça getirme servisi (PR #62) |
+| 3 | ⏳ Devam ediyor (30 Kas – 6 Ara) | `main`'de: BlockNote editör + otomatik kaydetme + çakışma uyarısı (PR #57, #58), silme (PR #59, #60), başlık düzenleme (PR #67), parça getirme servisi (PR #62), "Sayfalarına Sor" API'si (PR #63), gerçek modelle ölçüm ve sohbet modeli kararı (PR #64), güvenlik gözden geçirmesi (PR #69), anlamsal arama API'si ve ekranı (PR #70, #71). Açık: giriş/kayıt ekranları (PR #66), "Sayfalarına Sor" ekranı (PR #65) |
 
 ## 8. Kriterlerin takibi
 
