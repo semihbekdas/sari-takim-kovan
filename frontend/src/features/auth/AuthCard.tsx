@@ -81,7 +81,7 @@ export function AuthInput({
             aria-pressed={visible}
             onClick={() => setVisible((current) => !current)}
           >
-            {visible ? "Gizle / Hide" : "Göster / Show"}
+            {visible ? "Gizle" : "Göster"}
           </button>
         )}
       </div>

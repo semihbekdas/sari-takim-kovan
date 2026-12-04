@@ -40,29 +40,29 @@ export function RegisterPage() {
 
   return (
     <AuthCard
-      title="Hesap oluştur / Create account"
-      subtitle="Notlarını tutmaya başlamak için kayıt ol. / Sign up to start taking notes."
-      footerText="Zaten hesabın var mı? / Already have an account?"
-      footerLink={{ to: LOGIN_PATH, label: "Giriş yap / Sign in" }}
+      title="Hesap oluştur"
+      subtitle="Notlarını tutmaya başlamak için kayıt ol."
+      footerText="Zaten hesabın var mı?"
+      footerLink={{ to: LOGIN_PATH, label: "Giriş yap" }}
     >
       <form className="auth__form" onSubmit={handleSubmit} noValidate>
         <AuthInput
           name="display_name"
-          label="Görünen ad / Display name"
+          label="Görünen ad"
           type="text"
           autoComplete="name"
           error={errors?.fields.display_name}
         />
         <AuthInput
           name="email"
-          label="E-posta / Email"
+          label="E-posta"
           type="email"
           autoComplete="email"
           error={errors?.fields.email}
         />
         <AuthInput
           name="password"
-          label="Şifre (en az 8 karakter) / Password (min. 8 characters)"
+          label="Şifre (en az 8 karakter)"
           type="password"
           autoComplete="new-password"
           error={errors?.fields.password}
@@ -71,7 +71,7 @@ export function RegisterPage() {
         <PasswordStrengthMeter password={password} />
         <FormError message={errors?.form ?? null} />
         <button type="submit" className="auth__submit" disabled={mutation.isPending}>
-          Kayıt ol / Sign up
+          Kayıt ol
         </button>
       </form>
     </AuthCard>

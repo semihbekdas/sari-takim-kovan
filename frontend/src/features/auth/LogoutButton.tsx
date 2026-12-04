@@ -26,7 +26,7 @@ export function LogoutButton() {
         disabled={mutation.isPending}
         onClick={() => mutation.mutate()}
       >
-        Çıkış yap / Sign out
+        Çıkış yap
       </button>
       {mutation.isError && <p className="user-box__error">Çıkış yapılamadı.</p>}
     </div>

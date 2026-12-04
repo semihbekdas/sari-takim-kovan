@@ -30,14 +30,12 @@ describe("login screen", () => {
     vi.mocked(login).mockResolvedValue(undefined);
     const router = renderApp("/pages/abc", null);
 
-    expect(
-      await screen.findByRole("heading", { name: "Tekrar hoş geldin / Welcome back" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tekrar hoş geldin" })).toBeInTheDocument();
     expect(router.state.location.search).toBe("?donus=%2Fpages%2Fabc");
 
-    await userEvent.type(screen.getByLabelText("E-posta / Email"), "ozlem@ornek.com");
-    await userEvent.type(screen.getByLabelText("Şifre / Password"), "gizli-sifre");
-    await userEvent.click(screen.getByRole("button", { name: "Giriş yap / Sign in" }));
+    await userEvent.type(screen.getByLabelText("E-posta"), "ozlem@ornek.com");
+    await userEvent.type(screen.getByLabelText("Şifre"), "gizli-sifre");
+    await userEvent.click(screen.getByRole("button", { name: "Giriş yap" }));
 
     expect(vi.mocked(login).mock.calls[0]?.[0]).toEqual({
       email: "ozlem@ornek.com",
@@ -54,9 +52,9 @@ describe("login screen", () => {
     );
     renderApp("/giris", null);
 
-    await userEvent.type(screen.getByLabelText("E-posta / Email"), "ozlem@ornek.com");
-    await userEvent.type(screen.getByLabelText("Şifre / Password"), "yanlis-sifre");
-    await userEvent.click(screen.getByRole("button", { name: "Giriş yap / Sign in" }));
+    await userEvent.type(screen.getByLabelText("E-posta"), "ozlem@ornek.com");
+    await userEvent.type(screen.getByLabelText("Şifre"), "yanlis-sifre");
+    await userEvent.click(screen.getByRole("button", { name: "Giriş yap" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("E-posta veya şifre hatalı.");
   });
@@ -64,20 +62,17 @@ describe("login screen", () => {
   it("links to the register screen", () => {
     renderApp("/giris", null);
 
-    expect(screen.getByRole("link", { name: "Kayıt ol / Sign up" })).toHaveAttribute(
-      "href",
-      "/kayit",
-    );
+    expect(screen.getByRole("link", { name: "Kayıt ol" })).toHaveAttribute("href", "/kayit");
   });
 
   it("sends remember me when the box is ticked", async () => {
     vi.mocked(login).mockReturnValue(new Promise(() => undefined));
     renderApp("/giris", null);
 
-    await userEvent.type(screen.getByLabelText("E-posta / Email"), "ozlem@ornek.com");
-    await userEvent.type(screen.getByLabelText("Şifre / Password"), "gizli-sifre");
-    await userEvent.click(screen.getByLabelText("Beni hatırla / Remember me"));
-    await userEvent.click(screen.getByRole("button", { name: "Giriş yap / Sign in" }));
+    await userEvent.type(screen.getByLabelText("E-posta"), "ozlem@ornek.com");
+    await userEvent.type(screen.getByLabelText("Şifre"), "gizli-sifre");
+    await userEvent.click(screen.getByLabelText("Beni hatırla"));
+    await userEvent.click(screen.getByRole("button", { name: "Giriş yap" }));
 
     expect(vi.mocked(login).mock.calls[0]?.[0]).toMatchObject({ remember_me: true });
   });
@@ -90,13 +85,13 @@ describe("login screen", () => {
 
   it("can show and hide the typed password", async () => {
     renderApp("/giris", null);
-    const password = screen.getByLabelText("Şifre / Password");
+    const password = screen.getByLabelText("Şifre");
 
-    await userEvent.click(screen.getByRole("button", { name: "Göster / Show" }));
+    await userEvent.click(screen.getByRole("button", { name: "Göster" }));
 
     expect(password).toHaveAttribute("type", "text");
 
-    await userEvent.click(screen.getByRole("button", { name: "Gizle / Hide" }));
+    await userEvent.click(screen.getByRole("button", { name: "Gizle" }));
 
     expect(password).toHaveAttribute("type", "password");
   });
@@ -104,10 +99,10 @@ describe("login screen", () => {
 
 describe("register screen", () => {
   async function fillRegisterForm(password: string) {
-    await userEvent.type(screen.getByLabelText("Görünen ad / Display name"), "Özlem");
-    await userEvent.type(screen.getByLabelText("E-posta / Email"), "ozlem@ornek.com");
+    await userEvent.type(screen.getByLabelText("Görünen ad"), "Özlem");
+    await userEvent.type(screen.getByLabelText("E-posta"), "ozlem@ornek.com");
     await userEvent.type(screen.getByLabelText(/^Şifre/), password);
-    await userEvent.click(screen.getByRole("button", { name: "Kayıt ol / Sign up" }));
+    await userEvent.click(screen.getByRole("button", { name: "Kayıt ol" }));
   }
 
   it("shows a short password error under the password field (AC-01.3)", async () => {
@@ -129,10 +124,10 @@ describe("register screen", () => {
     const password = screen.getByLabelText(/^Şifre/);
 
     await userEvent.type(password, "kisa");
-    expect(screen.getByText("Şifre gücü / Strength: Çok kısa / Too short")).toBeInTheDocument();
+    expect(screen.getByText("Şifre gücü: Çok kısa")).toBeInTheDocument();
 
     await userEvent.type(password, "-Sifre-2026");
-    expect(screen.getByText("Şifre gücü / Strength: Güçlü / Strong")).toBeInTheDocument();
+    expect(screen.getByText("Şifre gücü: Güçlü")).toBeInTheDocument();
   });
 
   it("shows an already registered email under the email field (AC-01.2)", async () => {
@@ -143,7 +138,7 @@ describe("register screen", () => {
 
     await fillRegisterForm("uzun-bir-sifre");
 
-    expect(screen.getByLabelText("E-posta / Email")).toHaveAccessibleDescription(
+    expect(screen.getByLabelText("E-posta")).toHaveAccessibleDescription(
       "Bu e-posta zaten kayıtlı.",
     );
   });
@@ -173,12 +168,10 @@ describe("logout", () => {
     vi.mocked(logout).mockResolvedValue(undefined);
     const router = renderApp("/");
 
-    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap / Sign out" }));
+    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
 
     expect(logout).toHaveBeenCalledOnce();
-    expect(
-      await screen.findByRole("heading", { name: "Tekrar hoş geldin / Welcome back" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tekrar hoş geldin" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/giris");
   });
 
@@ -187,7 +180,7 @@ describe("logout", () => {
     vi.mocked(logout).mockRejectedValue(new ApiError(500, "INTERNAL_ERROR", "Hata."));
     renderApp("/");
 
-    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap / Sign out" }));
+    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
 
     expect(await screen.findByText("Çıkış yapılamadı.")).toBeInTheDocument();
   });

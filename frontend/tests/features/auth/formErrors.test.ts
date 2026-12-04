@@ -46,6 +46,6 @@ describe("toFormErrors", () => {
   it("explains when the server cannot be reached", () => {
     const error = new ApiError(0, NETWORK_ERROR, "Sunucuya ulaşılamadı.");
 
-    expect(toFormErrors(error).form).toBe("Sunucuya ulaşılamadı. / Cannot reach the server.");
+    expect(toFormErrors(error).form).toBe("Sunucuya ulaşılamadı.");
   });
 });

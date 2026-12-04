@@ -39,9 +39,9 @@ describe("session", () => {
     queryClient.setQueryData(PAGE_TREE_KEY, [SECRET_PAGE]);
     renderApp("/giris", TEST_USER, queryClient);
 
-    await userEvent.type(screen.getByLabelText("E-posta / Email"), "umut@ornek.com");
-    await userEvent.type(screen.getByLabelText("Şifre / Password"), "umutun-sifresi");
-    await userEvent.click(screen.getByRole("button", { name: "Giriş yap / Sign in" }));
+    await userEvent.type(screen.getByLabelText("E-posta"), "umut@ornek.com");
+    await userEvent.type(screen.getByLabelText("Şifre"), "umutun-sifresi");
+    await userEvent.click(screen.getByRole("button", { name: "Giriş yap" }));
 
     expect(await screen.findByText("Umut")).toBeInTheDocument();
     expect(screen.queryByText("Özlem'in gizli notu")).not.toBeInTheDocument();
@@ -55,11 +55,11 @@ describe("session", () => {
     const router = renderApp("/");
     expect(await screen.findByText("Özlem'in gizli notu")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap / Sign out" }));
-    await screen.findByLabelText("E-posta / Email");
+    await userEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
+    await screen.findByLabelText("E-posta");
     await act(() => router.navigate("/"));
 
-    expect(await screen.findByLabelText("E-posta / Email")).toBeInTheDocument();
+    expect(await screen.findByLabelText("E-posta")).toBeInTheDocument();
     expect(screen.queryByText("Özlem'in gizli notu")).not.toBeInTheDocument();
   });
 
@@ -70,9 +70,7 @@ describe("session", () => {
     vi.mocked(getMe).mockRejectedValue(UNAUTHORIZED);
     const router = renderApp("/pages/abc", TEST_USER, createQueryClient());
 
-    expect(
-      await screen.findByRole("heading", { name: "Tekrar hoş geldin / Welcome back" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Tekrar hoş geldin" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/giris");
     expect(router.state.location.search).toBe("?donus=%2Fpages%2Fabc");
   });

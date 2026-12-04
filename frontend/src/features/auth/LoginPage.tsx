@@ -33,33 +33,33 @@ export function LoginPage() {
 
   return (
     <AuthCard
-      title="Tekrar hoş geldin / Welcome back"
-      subtitle="Devam etmek için giriş yap. / Sign in to continue."
-      footerText="Hesabın yok mu? / No account?"
-      footerLink={{ to: REGISTER_PATH, label: "Kayıt ol / Sign up" }}
+      title="Tekrar hoş geldin"
+      subtitle="Devam etmek için giriş yap."
+      footerText="Hesabın yok mu?"
+      footerLink={{ to: REGISTER_PATH, label: "Kayıt ol" }}
     >
       <form className="auth__form" onSubmit={handleSubmit} noValidate>
         <AuthInput
           name="email"
-          label="E-posta / Email"
+          label="E-posta"
           type="email"
           autoComplete="email"
           error={errors?.fields.email}
         />
         <AuthInput
           name="password"
-          label="Şifre / Password"
+          label="Şifre"
           type="password"
           autoComplete="current-password"
           error={errors?.fields.password}
         />
         <label className="auth__remember">
           <input type="checkbox" name="remember_me" />
-          Beni hatırla / Remember me
+          Beni hatırla
         </label>
         <FormError message={errors?.form ?? null} />
         <button type="submit" className="auth__submit" disabled={mutation.isPending}>
-          Giriş yap / Sign in
+          Giriş yap
         </button>
       </form>
     </AuthCard>

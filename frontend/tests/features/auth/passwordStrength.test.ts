@@ -16,7 +16,7 @@ describe("passwordStrength", () => {
   });
 
   it("starts from 8 characters like the backend rule R-02", () => {
-    expect(passwordStrength("1234567").label).toBe("Çok kısa / Too short");
-    expect(passwordStrength("12345678").label).toBe("Zayıf / Weak");
+    expect(passwordStrength("1234567").label).toBe("Çok kısa");
+    expect(passwordStrength("12345678").label).toBe("Zayıf");
   });
 });

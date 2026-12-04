@@ -14,7 +14,7 @@ export function PasswordStrengthMeter({ password }: Readonly<{ password: string 
         <span />
       </div>
       <p className="strength__label" aria-live="polite">
-        Şifre gücü / Strength: {label}
+        Şifre gücü: {label}
       </p>
     </div>
   );

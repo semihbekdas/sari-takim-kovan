@@ -7,7 +7,7 @@ export interface PasswordStrength {
   label: string;
 }
 
-const LABELS = ["Çok kısa / Too short", "Zayıf / Weak", "Orta / Medium", "Güçlü / Strong"] as const;
+const LABELS = ["Çok kısa", "Zayıf", "Orta", "Güçlü"] as const;
 
 /**
  * Şifre gücünü kabaca tahmin eder; yalnızca kullanıcıya ipucudur. Asıl kural backend'dedir

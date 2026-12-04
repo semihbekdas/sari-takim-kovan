@@ -18,10 +18,10 @@ const FIELDS: readonly AuthField[] = ["email", "password", "display_name"];
  */
 export function toFormErrors(error: unknown): FormErrors {
   if (!(error instanceof ApiError)) {
-    return { form: "Beklenmeyen bir hata oluştu. / Something went wrong.", fields: {} };
+    return { form: "Beklenmeyen bir hata oluştu.", fields: {} };
   }
   if (error.code === NETWORK_ERROR) {
-    return { form: "Sunucuya ulaşılamadı. / Cannot reach the server.", fields: {} };
+    return { form: "Sunucuya ulaşılamadı.", fields: {} };
   }
   if (error.status === 409) {
     return { form: null, fields: { email: error.message } };
