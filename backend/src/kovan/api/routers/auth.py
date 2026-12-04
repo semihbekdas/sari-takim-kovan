@@ -33,13 +33,17 @@ def login(
     service: Annotated[AuthService, Depends(get_auth_service)],
     container: Annotated[Container, Depends(get_container)],
 ) -> Response:
-    """Giriş yapar ve oturum çerezini verir (AC-02.1). Bilgiler yanlışsa genel 401 (AC-02.2)."""
+    """Giriş yapar ve oturum çerezini verir (AC-02.1). Bilgiler yanlışsa genel 401 (AC-02.2).
+
+    `remember_me` yanlışsa çereze süre yazılmaz: Tarayıcı kapanınca silinir. Token her
+    durumda en fazla `SESSION_LIFETIME` geçerlidir.
+    """
     token = service.login(email=body.email, password=body.password)
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
     response.set_cookie(
         SESSION_COOKIE_NAME,
         token,
-        max_age=int(SESSION_LIFETIME.total_seconds()),
+        max_age=int(SESSION_LIFETIME.total_seconds()) if body.remember_me else None,
         path=SESSION_COOKIE_PATH,
         secure=container.session_cookie_secure,
         httponly=True,
