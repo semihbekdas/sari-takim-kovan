@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** 🛠️ Geliştirme, Sprint 1 (backend iskeleti, CI ve SonarQube Cloud). Bu README her sprint sonunda güncellenir; henüz uygulanmamış bölümler *(planlanan)* olarak işaretlidir.
+> **Durum:** 🛠️ Geliştirme, Sprint 3 (30 Kas – 6 Ara). `main`'de: kayıt/giriş API'si, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi ve RAG değerlendirme seti. Sprint 3'te sırada: giriş/kayıt ekranları, anlamsal arama ve "Sayfalarına Sor". Bu README her sprint sonunda güncellenir; henüz uygulanmamış bölümler *(planlanan)* olarak işaretlidir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -140,9 +140,9 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 
 ## 8. Kurulum ve Çalıştırma
 
-> Backend iskeleti, `docker compose` (PostgreSQL + Qdrant) ve Alembic hazır. Frontend adımları ilgili iş bitince geçerli olacak *(planlanan)*.
+> Backend, `docker compose` (PostgreSQL + Qdrant), Alembic ve frontend (Vite + React) hazır; aşağıdaki adımların hepsi çalışır. Giriş/kayıt ekranları Sprint 3'te ekleniyor (#53).
 
-**Gereksinimler:** Python 3.12 + [uv](https://docs.astral.sh/uv/) (backend) · Docker (PostgreSQL ve Qdrant `docker compose` ile çalışır; entegrasyon testleri de Docker kullanır) · Node.js 22 LTS (frontend gelince). Yerel yapay zeka modeli **gerekmez**.
+**Gereksinimler:** Python 3.12 + [uv](https://docs.astral.sh/uv/) (backend) · Docker (PostgreSQL ve Qdrant `docker compose` ile çalışır; entegrasyon testleri de Docker kullanır) · Node.js 22 LTS (frontend). Yerel yapay zeka modeli **gerekmez**.
 
 ```bash
 git clone https://github.com/semihbekdas/sari-takim-kovan.git && cd sari-takim-kovan
@@ -209,6 +209,20 @@ npm run typecheck                      # tsc --noEmit (strict)
 - **import-linter:** Mimari katman kuralları CI'da zorunlu.
 - **Güvenlik önlemleri:** Argon2id şifre hash, httpOnly çerez, her sorguda `owner_id` filtresi, parametreli SQL, kullanıcı içeriğinin HTML olarak basılmaması, prompt injection'a karşı içeriğin modele "veri" olarak verilmesi, API anahtarlarının yalnızca `.env`'de tutulması ve GitHub push protection. Tehdit modeli: [architecture.md § 9](docs/architecture.md#9-güvenlik).
 
+**Güvenlik gözden geçirmesi (2 Aralık 2026, #55):** [architecture.md § 9](docs/architecture.md#9-güvenlik)'daki tehdit modeli kodla tek tek karşılaştırıldı.
+
+| Madde | Kontrol | Sonuç |
+| --- | --- | --- |
+| Başka kullanıcının verisi (IDOR) | `pages` tablosuna giden bütün sorgular (`page_repository`, `live_pages`, `pending_pages`) `owner_id` ile; alt sayfa açılırken üst sayfanın sahibi kontrol ediliyor; Qdrant araması `owner_id` filtreli | ✅ |
+| Oturum çerezi | `HttpOnly`, `SameSite=Strict`; `Secure` üretimde `SESSION_COOKIE_SECURE` ile | ✅ |
+| XSS | Frontend'de `dangerouslySetInnerHTML` / `innerHTML` yok; bağlantılar backend'de yalnızca http/https (R-06) | ✅ "Sayfalarına Sor" ekranı (#65) merge olunca tekrar bakılacak |
+| SQL injection | Bütün sorgular SQLAlchemy Core ile parametreli; elle yazılmış tek SQL sabit `SELECT 1` | ✅ |
+| Girilen değerin (ör. şifre) sızması | 422 yanıtları girilen değeri geri yazmıyor; hata loglarında yalnızca kod ve mesaj var | ✅ |
+| Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |
+| SonarQube Cloud (`main`, 2 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %99,1 | ✅ |
+| GitHub güvenlik uyarıları (2 Aralık) | Dependabot: 0 açık, 0 kapalı; kod taraması (`main`): 0 açık | ✅ |
+| Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Açık: *Should* işi (F-04, AC-02.5) |
+
 ## 11. Karşılaşılan Zorluklar ve Çözümler
 
 > Proje boyunca doldurulacak. Kaynak: [docs/ai-log/](docs/ai-log/README.md) ve sprint değerlendirmeleri.
@@ -219,6 +233,10 @@ npm run typecheck                      # tsc --noEmit (strict)
 | 2 | Claude'un embedding modeli yok | Sohbet ve embedding sağlayıcıları ayrı port'lar; embedding için ayrı sağlayıcı | ADR-006 |
 | 3 | İlk doküman taslağı aşırı mühendislik içeriyordu (ayrı iş tablosu, ORM eşlemesi vb.) | Gözden geçirmede sadeleştirildi; gerekçeler ADR'lerde | ai-log |
 | 4 | İlk SonarQube analizinde güvenlik derecesi **C** çıktı: CI'daki bağımlılık kurulumu paketlerin kurulum betiklerini çalıştırabiliyor ve kilitli sürümlerden sapabiliyordu | Kurulum `--locked --no-build`, komutlar `--frozen --no-sync` yapıldı; kalite kapısı **A** ile geçti | PR #1 |
+| 5 | SonarQube Cloud'un yeni analiz düzeni `sonar.sources` ayarını yok sayıp bütün repoyu taradı; kapsamı henüz ölçülmeyen frontend dosyaları ve Alembic betikleri "test edilmemiş yeni kod" sayıldı, #23 ve #24'te kalite kapısı düştü | Analiz kapsamı `sonar.exclusions` ile düzeltildi; kapsam koşulu yalnızca backend için geçerli | PR #25, ADR-010 |
+| 6 | Yapay zekanın yazdığı, çalışan ama hatalı kod: Sohbet adresi boşken SDK'lar ortamdaki `OPENAI_BASE_URL`'yi kullanıyordu (anahtar ve sorular başka bir adrese gidebilirdi); indeksleme işaretleri sayfayı `owner_id` olmadan buluyordu | Codex'in otomatik review'u ve ekip review'ları yakaladı; düzeltmeler testlerle sabitlendi | PR #20, #42, ai-log |
+| 7 | Python'da `True == 1` olduğu için içerik doğrulamada `level: true` geçerli başlık seviyesi sayılıyordu | Değerin tipi kontrol edildi (`bool` ayrı tutuldu), testlerle sabitlendi | PR #35, ai-log |
+| 8 | Aynı dosyaya yazan ve birbirinin üstüne kurulu dallar: Ortak ai-log dosyası her PR'da çakışıyordu; sıralı PR'larda üstteki PR, alttaki merge edilmeden `main`'e alınamıyordu | ai-log kişi başına ayrıldı; sıralı PR'larda alttaki merge edilince üsttekinin hedefi `main`'e çevrilip sırayla merge edildi | PR #26, #57–#60 |
 
 ## 12. Ders Kriterlerinin Karşılanması
 
