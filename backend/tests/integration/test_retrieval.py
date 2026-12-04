@@ -18,6 +18,7 @@ from sqlalchemy import Engine, insert
 from kovan.application.chunking import chunk_page
 from kovan.application.indexing_service import IndexingService
 from kovan.application.page_service import PageService
+from kovan.application.ports.retrieval import LivePage
 from kovan.application.retrieval_service import RetrievalService
 from kovan.domain.pages import Page
 from kovan.infrastructure.ai.fake import FakeEmbeddingProvider
@@ -126,7 +127,8 @@ def test_deleted_page_disappears_from_search_before_reindexing(
     assert [hit.page_id for hit in still_in_qdrant] == [page.id]
 
 
-def test_search_shows_the_current_title_before_reindexing(
+@pytest.mark.ac("AC-10.3")
+def test_edited_page_never_shows_its_old_text_and_is_found_again_after_reindexing(
     db_engine: Engine,
     vector_index: QdrantVectorIndex,
     page_service: PageService,
@@ -134,13 +136,21 @@ def test_search_shows_the_current_title_before_reindexing(
     owner: UUID,
 ) -> None:
     page = indexed_page(page_service, db_engine, vector_index, owner)
+    new_text = "BCNF her belirleyicinin aday anahtar olmasını ister"
 
     page_service.update(
-        owner_id=owner, page_id=page.id, title="Normalizasyon", content=[paragraph(TEXT)], version=1
+        owner_id=owner,
+        page_id=page.id,
+        title="Normalizasyon",
+        content=[paragraph(new_text)],
+        version=1,
     )
 
-    [chunk] = retriever.retrieve(owner_id=owner, query=TEXT, limit=5)
-    assert chunk.page_title == "Normalizasyon"
+    # Yeniden indekslenmeden önce: Qdrant'ta eski metin duruyor ama kullanılmıyor.
+    assert retriever.retrieve(owner_id=owner, query=TEXT, limit=5) == []
+    index_now(db_engine, vector_index)
+    [chunk] = retriever.retrieve(owner_id=owner, query=new_text, limit=5)
+    assert (chunk.page_title, chunk.text) == ("Normalizasyon", new_text)
 
 
 def test_live_pages_returns_only_the_owners_live_pages(
@@ -152,9 +162,9 @@ def test_live_pages_returns_only_the_owners_live_pages(
     stranger = add_user(db_engine, "mehmet@ornek.com")
     theirs = page_service.create(owner_id=stranger, title="Mehmet'in", parent_id=None, content=[])
 
-    titles = SqlLivePages(db_engine).titles(
+    found = SqlLivePages(db_engine).find(
         owner_id=owner, page_ids={live.id, deleted.id, theirs.page.id}
     )
 
-    assert titles == {live.id: "Duran"}
-    assert SqlLivePages(db_engine).titles(owner_id=owner, page_ids=set()) == {}
+    assert found == {live.id: LivePage(title="Duran", version=1)}
+    assert SqlLivePages(db_engine).find(owner_id=owner, page_ids=set()) == {}

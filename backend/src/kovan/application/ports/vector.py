@@ -29,6 +29,7 @@ class VectorHit:
     text: str
     heading_path: str
     page_title: str
+    page_version: int  # parçanın üretildiği sayfa sürümü (ADR-005)
 
 
 class VectorIndex(Protocol):
