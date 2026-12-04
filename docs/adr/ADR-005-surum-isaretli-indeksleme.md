@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul Edildi *(Accepted)* — 2026-11-13. *(İlk taslaktaki ayrı `index_jobs` tablolu outbox tasarımının sadeleştirilmiş halidir.)*
+Kabul Edildi *(Accepted)* — 2026-11-13. *(İlk taslaktaki ayrı `index_jobs` tablolu outbox tasarımının sadeleştirilmiş halidir.)* **2026-12-04:** Aramada parçanın sürümü de doğrulanıyor (madde 6); önceden yalnızca silinmiş sayfalar eleniyordu, indeksleme başarısız olursa eski metin aramada kalabiliyordu.
 
 ## Bağlam
 
@@ -25,7 +25,7 @@ Sayfa değişince vektör indeksinin (Qdrant) de güncellenmesi gerekir. Saf yak
    - Hata olursa `index_attempts + 1`, `index_error` (kısa özet) ve `index_retry_at = now + 5·2^n sn` (n: o ana kadarki başarısız deneme sayısı → 5, 10, 20, 40 sn). 5. başarısızlıkta durum `FAILED` (R-11). Sayfa tekrar düzenlenince sayaç ve bekleme sıfırlanır.
 4. **Dış API çağrısı sırasında satır kilitlenmez.** İndeksleme sırasında yeni bir kayıt gelirse `version` yine `indexed_version`'dan büyük kalır ve sayfa bir sonraki turda tekrar işlenir (nihai tutarlılık).
 5. **İdempotent:** Nokta kimlikleri `uuid5(page_id:chunk_no)`; aynı sürümün iki kez işlenmesi aynı sonucu verir.
-6. **Silme anında görünmezlik:** Arama ve sohbet, Qdrant sonuçlarını PostgreSQL'den doğrular; silinmiş sayfalar indeksleme beklenmeden hemen elenir.
+6. **Silme ve düzenleme anında görünmezlik:** Arama ve sohbet, Qdrant sonuçlarını PostgreSQL'den doğrular. Silinmiş sayfaların parçaları indeksleme beklenmeden hemen elenir. Parçanın `page_version`'ı sayfanın güncel `version`'ından farklıysa o parça da kullanılmaz: Sayfa düzenlenmiş ama henüz yeniden indekslenmemiştir ya da indeksleme başarısız olup durmuştur (R-11). Böylece eski metin ne aramada görünür ne de sohbette dil modeline gider.
 7. **Kurtarma:** Qdrant türetilmiş veri olduğu için indeks iki adımla baştan üretilir. (a) Qdrant koleksiyonu silinir: `curl -X DELETE http://localhost:6333/collections/page_chunks`. (b) Bütün sayfalar "indekslenmedi" işaretlenir: `UPDATE pages SET indexed_version = NULL, index_attempts = 0, index_error = NULL, index_retry_at = NULL;`. Uygulama yeniden başlatılınca koleksiyon yeniden oluşturulur ve döngü bütün sayfaları sırayla indeksler. Embedding modeli veya `EMBEDDING_DIM` değişince de aynı adımlar uygulanır. Ayrı bir `reindex` komutu yazılmaz: İki satırlık bir işlem için komut, testleri ve bakımıyla birlikte bu projede gereksiz kod olurdu (22 Kas 2026).
 8. **Kalıcı silme** *(çöp kutusu, Should)*: Satırı silmeden önce sayfanın ve alt sayfalarının Qdrant noktaları silinir; Qdrant'a ulaşılamazsa satır silinmez ve istek 503 döner. Döngü yalnızca `pages` satırlarını gördüğü için, aksi halde vektörler öksüz kalırdı.
 
@@ -49,5 +49,5 @@ Sayfa değişince vektör indeksinin (Qdrant) de güncellenmesi gerekir. Saf yak
 - Sunumda anlatılacak somut bir "zorluk ve çözüm" hikayesi.
 
 **Değiş tokuşlar:**
-- Anlamsal arama ve sohbet, düzenleme bittikten ~10–30 sn sonra güncel olur (AC-10.3).
+- Düzenlenen sayfa, yeniden indekslenene kadar (düzenleme bittikten ~10–30 sn sonra) aramada ve sohbette çıkmaz; eski hâli de hiç gösterilmez (AC-10.3). İndeksleme 5 denemede başarısız olursa sayfa, tekrar düzenlenene kadar aramada çıkmaz; sayfada "Hata" durumu görünür (AC-12.1, AC-12.2).
 - Tek döngü varsayımı: Backend birden çok kopya çalıştırılırsa satır kilitleme (`FOR UPDATE SKIP LOCKED`) eklenmelidir.
