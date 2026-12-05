@@ -169,7 +169,16 @@
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** Kod dondurmadan önce build, kod kalitesi araçları, SonarQube yapılandırması ve paket güvenliğini baştan kontrol etmek.
-- **Sonuç:** CI'a frontend üretim build'i eklendi. Sonar'da frontend testleri artık test dosyası sayılıyor. npm denetiminin bulduğu kritik uyarı (eslint'in dolaylı bağımlılığı cross-spawn) kilit dosyası güncellenerek kapatıldı. Python paketlerinde pip-audit bilinen açık bulmadı.
+- **Sonuç:** CI'a frontend üretim build'i eklendi. Sonar'ın frontend testlerini test dosyası sayması için bir ayar eklendi. Bu ayarın etkisiz olduğu ertesi gün anlaşıldı (5 Aralık kaydı). npm denetiminin bulduğu kritik uyarı (eslint'in dolaylı bağımlılığı cross-spawn) kilit dosyası güncellenerek kapatıldı. Python paketlerinde pip-audit bilinen açık bulmadı.
 - **Kararlar:** Paket denetimi CI'a eklenmedi. Yeni bir uyarı kod dondurmaya yakın bir günde ilgisiz PR'ları kırmızıya çevirebilir. Bunun yerine Dependabot'un otomatik güvenlik PR'ları açıldı. Büyük frontend paketi için kod bölme yapılmadı, build yalnızca uyarı veriyor.
 - **Yapay zekanın hataları / eksikleri:** Önceki kontrollerde CI'ın frontend build'ini hiç çalıştırmadığı ve Sonar'ın frontend testlerini uygulama kodu saydığı gözden kaçmıştı. İkisi bu kontrolde metrikler tek tek doğrulanırken bulundu. Build adımı ilk olarak `npx vite build` diye yazıldı. SonarCloud bunu PR'da güvenlik bulgusu olarak işaretledi, çünkü npx gerektiğinde paket indirip kurulum betiklerini çalıştırabiliyor. Adım projenin kendi betiğini çalıştıran `npm run build` ile değiştirildi.
 - **Bizim müdahalemiz:** Kontrolün kapsamını biz belirledik ve önerilen ayar değişikliklerini onayladık. Dal korumasında frontend kontrolünü zorunlu yaptık ve Dependabot güvenlik güncellemelerini açtık.
+
+### 2026-12-05 — Sonar ayarının main'de doğrulanması (İP-C)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** #73 merge edildikten sonra Sonar'ın frontend testlerini gerçekten test dosyası sayıp saymadığını main'deki analizde kontrol etmek. PR analizinde yalnızca değişen dosyalar göründüğü için bu kontrol PR'da yapılamamıştı.
+- **Sonuç:** Ayar işe yaramamıştı. Tarayıcı logunda `sonar.test.inclusions` için "etkisi yok" uyarısı vardı ve Sonar'ın dosya listesinde frontend testleri hâlâ kod olarak görünüyordu. Etkisiz ayar kaldırıldı, `sonar-project.properties`'teki açıklama gerçek duruma göre yazıldı ve önceki kayıttaki cümle düzeltildi.
+- **Kararlar:** Frontend testlerini test olarak saydırmak için başka bir yol aranmadı. Kapsam koşulu frontend için zaten kapalı ve üç kalite derecesi de A olduğu için bu sınıflandırma kalite kapısını etkilemiyor.
+- **Yapay zekanın hataları / eksikleri:** Ayar önerilirken SonarQube Cloud'un yeni analiz düzeninde çalışıp çalışmadığı kontrol edilmemişti. Aynı düzenin `sonar.sources` ayarını yok saydığı Sprint 1'de yaşanmıştı (README § 11, 5. satır). Sonuç doğrulanmadan kayda geçirilmişti.
+- **Bizim müdahalemiz:** Değişikliğin main'de doğrulanmasını iş listesine biz koymuştuk. Kontrol bu sayede yapıldı ve yanlış kayıt düzeltildi.
