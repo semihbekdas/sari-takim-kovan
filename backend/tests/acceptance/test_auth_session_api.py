@@ -59,6 +59,18 @@ def test_login_sets_httponly_samesite_strict_cookie(auth_client: TestClient) -> 
 
 
 @pytest.mark.ac("AC-02.1")
+def test_login_without_remember_me_sets_browser_session_cookie(auth_client: TestClient) -> None:
+    response = auth_client.post(LOGIN_URL, json={**LOGIN_BODY, "remember_me": False})
+
+    assert response.status_code == 204
+    cookie = response.headers["set-cookie"]
+    assert cookie.startswith(f"{COOKIE_NAME}=")
+    assert "HttpOnly" in cookie
+    assert "Max-Age" not in cookie
+    assert "expires" not in cookie.lower()
+
+
+@pytest.mark.ac("AC-02.1")
 def test_after_login_me_returns_current_user_without_password(auth_client: TestClient) -> None:
     auth_client.post(LOGIN_URL, json={**LOGIN_BODY, "email": "Ayse@Ornek.com"})
 

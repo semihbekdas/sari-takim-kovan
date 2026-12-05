@@ -6,7 +6,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError, NETWORK_ERROR } from "../../src/api/client";
 import { getHealth } from "../../src/api/health";
 import { getPageTree } from "../../src/api/pages";
+import { ME_KEY } from "../../src/features/auth/session";
 import { routes } from "../../src/routes";
+import { TEST_USER } from "../features/renderApp";
 
 vi.mock("../../src/api/health");
 vi.mock("../../src/api/pages");
@@ -14,6 +16,7 @@ vi.mock("../../src/api/pages");
 function renderAt(path: string) {
   vi.mocked(getPageTree).mockResolvedValue([]);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient.setQueryData(ME_KEY, TEST_USER);
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
     <QueryClientProvider client={queryClient}>
