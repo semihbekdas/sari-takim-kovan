@@ -36,7 +36,7 @@
 | 404 | `PAGE_NOT_FOUND`, `SESSION_NOT_FOUND` |
 | 409 | `EMAIL_TAKEN`, `VERSION_CONFLICT` |
 | 422 | `VALIDATION_ERROR`, `CONTENT_INVALID`, `TITLE_TOO_LONG`, `PAGE_MOVE_CYCLE` |
-| 429 | `TOO_MANY_ATTEMPTS` |
+| 429 | `TOO_MANY_ATTEMPTS` *(Should, F-04; henüz yok)* |
 | 503 | `AI_SERVICE_UNAVAILABLE`, `VECTOR_STORE_UNAVAILABLE` |
 | 500 | `INTERNAL_ERROR` (detay yok) |
 
@@ -47,7 +47,7 @@
 | Metot | Yol | Gövde | Başarılı | Hatalar | Hikaye |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/auth/register` | `{email, password, display_name}` | **201** `User` | 409, 422 | US-01 |
-| POST | `/auth/login` | `{email, password, remember_me?}` | **204** + `Set-Cookie` | 401, 429 | US-02 |
+| POST | `/auth/login` | `{email, password, remember_me?}` | **204** + `Set-Cookie` | 401 · *(Should)* 429 | US-02 |
 | POST | `/auth/logout` | — | **204** (çerez silinir) | — | US-02 |
 | GET | `/auth/me` | — | **200** `User` | 401 | US-02 |
 

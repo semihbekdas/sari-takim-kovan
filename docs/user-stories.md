@@ -150,7 +150,7 @@
 | AC-12.5 | **Eğer** bir sayfanın içeriği kısalıp parça sayısı 5'ten 2'ye düşerse, **o zaman** Qdrant'ta o sayfaya ait tam olarak 2 nokta kalır. |
 
 ### US-16 Token kullanımı izleme 🟧 (F-24)
-**Geliştirici olarak** yapay zeka maliyetini görmek istiyorum (ders Bölüm 16).
+**Geliştirici olarak** yapay zeka maliyetini görmek istiyorum (ders Bölüm 17).
 
 | AC | Kriter |
 | --- | --- |

@@ -91,8 +91,10 @@ jobs:
       - name: Lint ve biçim (eslint, prettier)
         run: npm run lint
 
-      - name: Tip kontrolü (tsc)
-        run: npm run typecheck
-
       - name: Testler (Vitest)
         run: npm test
+
+      # Tip kontrolü ve üretim paketi tek adımda: `npm run build` = `tsc --noEmit && vite build`.
+      # Projenin kendi betiği kullanılır; npx gerektiğinde paket indirip çalıştırabildiği için yok.
+      - name: Tip kontrolü ve build (tsc, vite)
+        run: npm run build

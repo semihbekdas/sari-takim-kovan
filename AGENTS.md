@@ -23,6 +23,9 @@ backend/src/kovan/
   application/     # servisler + port arayüzleri (typing.Protocol) + saf fonksiyonlar (chunking, prompting). Sadece domain'i import eder
   infrastructure/  # port uygulamaları: db (SQLAlchemy Core), vector (Qdrant), ai (anthropic, openai_compatible, fake), security, index_loop
   api/             # FastAPI router'ları, Pydantic şemaları, hata eşleme. İş kuralı içermez
+  config.py        # ayarlar (.env, pydantic-settings)
+  container.py     # servislerin api katmanına verildiği kap
+  logging_config.py  # JSON loglar (structlog)
   main.py          # composition root: adaptörlerin seçilip bağlandığı tek yer
 ```
 
@@ -61,9 +64,9 @@ backend/src/kovan/
 ```bash
 cd backend
 uv run pytest --cov                       # testler (fake yapay zeka; Docker kapalıysa entegrasyon testleri yerelde atlanır, CI'da zorunlu)
-uv run ruff check . && uv run ruff format --check .
+uv run ruff check . ../eval && uv run ruff format --check . ../eval
 uv run mypy                               # strict tip kontrolü
 uv run lint-imports                       # mimari kontrol
 uv run uvicorn kovan.main:create_app --factory --reload
-cd ../frontend && npm test && npm run lint   # (frontend iskeleti gelince)
+cd ../frontend && npm test && npm run lint && npm run build   # build = tsc + vite build
 ```

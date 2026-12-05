@@ -84,7 +84,7 @@ Kullanıcı notlarını sayfa sayfa yazar. Kovan bu sayfaları arka planda yapay
 | F-21 | **"Sayfalarına Sor" sohbeti** (RAG): soruya kullanıcının kendi notlarından cevap ve **tıklanabilir kaynak** | 🟥 Must |
 | F-22 | Notlarda bilgi yoksa **uydurmama**: "bulamadım" cevabı | 🟥 Must |
 | F-23 | Yapay zeka servisi kapalıysa çökmeme: anlaşılır hata mesajı, indekslemenin sonra yeniden denenmesi | 🟥 Must |
-| F-24 | Yapay zeka **token kullanımının** loglanması ve maliyet özeti (ders Bölüm 16) | 🟧 Should |
+| F-24 | Yapay zeka **token kullanımının** loglanması ve maliyet özeti (ders Bölüm 17) | 🟧 Should |
 | F-25 | **Sohbet geçmişi**: önceki soru-cevapların saklanması ve tekrar açılması | 🟧 Should |
 | F-26 | **MCP Server**: Claude Code / Copilot gibi bir asistanın Kovan'daki sayfalarda arama yapabilmesi (sadece okuma) | 🟨 Could |
 | F-27 | **Hibrit arama**: kelime + anlamsal sonuçların birleştirilmesi | 🟨 Could |
@@ -124,7 +124,7 @@ Ders şartı: *"En az bir yapay zeka aracı; geliştirmede, üründe veya ikisin
 | Nerede | Nasıl |
 | --- | --- |
 | **Ürünün içinde** | Bulut **embedding API**'si ile sayfaların vektörlere çevrilmesi, Qdrant'ta anlamsal arama, bulut **dil modeli** (Claude / GPT / Gemini) ile kaynaklı cevap (RAG), (Could) MCP server |
-| **Geliştirirken** | Claude Code, Codex, GitHub Copilot ile kod, test ve doküman üretimi. Kurallar `AGENTS.md`'de; prompt'lar ve yapay zekanın hataları `docs/ai-log/`'da |
+| **Geliştirirken** | Claude Code ve claude.ai ile kod, test ve doküman üretimi; Codex ile otomatik PR incelemesi. Kurallar `AGENTS.md`'de; prompt'lar ve yapay zekanın hataları `docs/ai-log/`'da |
 
 **Yerelde model çalıştırmak gerekmiyor.** Güçlü bilgisayarı olmayan ekip üyesi uygulamayı API anahtarı olmadan da **"fake" modda** çalıştırabilir (testler ve günlük geliştirme bu modda). Gerçek yapay zeka sadece `.env`'ye anahtar girilince devreye girer (ADR-006).
 
