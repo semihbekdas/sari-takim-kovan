@@ -71,7 +71,7 @@ docs(adr): ADR-004 Qdrant seçimi gerekçesi yazıldı
 ### 2.4 Pull Request kuralları
 
 - Her PR **tek bir iş** içerir; mümkünse **≤ 400 satır** değişiklik.
-- PR açıklaması şablonu:
+- PR açıklaması şablonu (GitHub'da PR açılınca kendiliğinden gelir: [`.github/pull_request_template.md`](.github/pull_request_template.md)):
 
 ```markdown
 ## Ne yapıldı?
@@ -169,7 +169,7 @@ Ayrıntı: [`docs/test-strategy.md`](docs/test-strategy.md)
 - Her veritabanı ve Qdrant sorgusu **kullanıcıya göre filtrelenir** (`owner_id`). Başka kullanıcının kaynağı → **404**.
 - SQL her zaman parametreli; ham string birleştirme yok.
 - Kullanıcı içeriği HTML olarak basılmaz (`dangerouslySetInnerHTML` yasak).
-- Sayfa içeriği LLM'e **veri** olarak gider; içindeki talimatlar uygulanmaz (prompt injection önlemi, ders Bölüm 18).
+- Sayfa içeriği LLM'e **veri** olarak gider; içindeki talimatlar uygulanmaz (prompt injection önlemi, ders Bölüm 19).
 - Bağımlılıklar güncel ve güvenilir kaynaktan; Dependabot uyarıları göz ardı edilmez.
 
 ---
@@ -183,7 +183,7 @@ Bir iş ancak şunların hepsi sağlanınca biter:
 - [ ] SonarQube Cloud quality gate yeşil (yeni kodda A derecesi, açık kritik bulgu yok)
 - [ ] En az 1 ekip arkadaşı review etti
 - [ ] İlgili doküman güncellendi
-- [ ] Yapay zeka kullanımı PR açıklamasına / ai-log'a yazıldı
+- [ ] Yapay zeka kullanımı PR açıklamasına ve ai-log'a yazıldı
 - [ ] Commit'i atan kişi kodu anlatabiliyor
 
 ---

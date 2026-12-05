@@ -35,7 +35,9 @@ class Settings(BaseSettings):
 
     # Yapay zeka (ADR-006). Varsayılan "fake": API anahtarı gerekmez.
     chat_provider: Literal["fake", "anthropic", "openai_compatible"] = "fake"
-    chat_model: str = "claude-opus-5-5"
+    # Varsayılan model OpenAI'ın modelidir (ADR-006, 1 Aralık kararı). CHAT_PROVIDER=anthropic
+    # seçilirse CHAT_MODEL'e bir Claude modeli yazılmalıdır (ör. claude-sonnet-5-5).
+    chat_model: str = "gpt-6-luna"
     chat_base_url: str | None = None
     chat_max_tokens: PositiveInt = 4096
     chat_effort: Literal["low", "medium", "high", "xhigh", "max"] | None = "low"
