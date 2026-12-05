@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 import pytest
 from qdrant_client import QdrantClient
 
+from kovan.application.ports.retrieval import LivePage
 from kovan.application.ports.vector import VectorPoint
 from kovan.application.retrieval_service import RetrievalService
 from kovan.infrastructure.vector.qdrant_index import QdrantVectorIndex
@@ -36,14 +37,22 @@ class QuestionEmbeddings:
 
 @dataclass
 class FakeLivePages:
-    """Silinmemiş sayfaların güncel başlıkları (sahiplik Qdrant filtresiyle test edilir)."""
+    """Silinmemiş sayfaların güncel başlığı ve sürümü (sahiplik Qdrant filtresiyle test edilir).
+
+    Sürüm verilmezse 1'dir; `add_page` de parçaları 1. sürümle yazar.
+    """
 
     titles_by_id: dict[UUID, str]
+    versions: dict[UUID, int] = field(default_factory=dict)
     asked: list[set[UUID]] = field(default_factory=list)
 
-    def titles(self, *, owner_id: UUID, page_ids: Collection[UUID]) -> dict[UUID, str]:
+    def find(self, *, owner_id: UUID, page_ids: Collection[UUID]) -> dict[UUID, LivePage]:
         self.asked.append(set(page_ids))
-        return {page: title for page, title in self.titles_by_id.items() if page in page_ids}
+        return {
+            page: LivePage(title=title, version=self.versions.get(page, 1))
+            for page, title in self.titles_by_id.items()
+            if page in page_ids
+        }
 
 
 @pytest.fixture
@@ -96,6 +105,19 @@ def test_deleted_page_is_dropped_before_its_vectors_are_removed(index: QdrantVec
 
     assert [chunk.page_id for chunk in chunks] == [kept]
     assert deleted in live.asked[0]  # Qdrant'ta hâlâ duruyordu, veritabanı eledi
+
+
+@pytest.mark.ac("AC-10.3")
+def test_chunk_of_an_older_page_version_is_dropped(index: QdrantVectorIndex) -> None:
+    # Sayfa düzenlendi (sürüm 2) ama yeniden indekslenmedi; Qdrant'ta 1. sürümün metni duruyor.
+    # İndeksleme başarısız olup durmuş olsa bile eski metin aramada ve sohbette kullanılmamalı.
+    edited = add_page(index, AYSE, CLOSE, "kullanıcının sildiği eski satır")
+    current = add_page(index, AYSE, RELATED, "güncel sayfanın parçası")
+    live = FakeLivePages({edited: "Düzenlenen", current: "Güncel"}, versions={edited: 2})
+
+    chunks = service(index, live).retrieve(owner_id=AYSE, query="soru", limit=10)
+
+    assert [chunk.page_id for chunk in chunks] == [current]
 
 
 @pytest.mark.ac("AC-10.2")
