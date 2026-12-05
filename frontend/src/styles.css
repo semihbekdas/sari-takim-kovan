@@ -208,6 +208,212 @@ body {
   padding: 48px 96px;
 }
 
+.user-box {
+  font-size: 13px;
+  color: #91918e;
+}
+
+.user-box__name {
+  margin: 0 0 4px;
+  color: #37352f;
+}
+
+.user-box__logout {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 13px;
+  color: #91918e;
+  cursor: pointer;
+}
+
+.user-box__error {
+  margin: 4px 0 0;
+  color: #c4554d;
+}
+
+.auth-status {
+  padding: 24px;
+  color: #91918e;
+}
+
+.auth {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: #f7f7f5;
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 28px;
+  box-sizing: border-box;
+  border: 1px solid #e9e9e7;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.auth__brand {
+  margin: 0 0 24px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.auth__title {
+  margin: 0 0 4px;
+  font-size: 24px;
+}
+
+.auth__subtitle {
+  margin: 0 0 24px;
+  color: #91918e;
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth__field label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.auth__input-row {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e0e0de;
+  border-radius: 8px;
+}
+
+.auth__input-row:focus-within {
+  border-color: #91918e;
+}
+
+.auth__input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  outline: none;
+}
+
+.auth__input-row:has(input[aria-invalid="true"]) {
+  border-color: #c4554d;
+}
+
+.auth__toggle {
+  padding: 0 12px;
+  border: none;
+  background: none;
+  font-size: 12px;
+  color: #91918e;
+  cursor: pointer;
+}
+
+.auth__error {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #c4554d;
+}
+
+.auth__error--form {
+  margin: 0;
+}
+
+.auth__submit {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #37352f;
+  font: inherit;
+  font-weight: 600;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.auth__submit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.auth__footer {
+  margin: 24px 0 0;
+  text-align: center;
+  font-size: 14px;
+  color: #91918e;
+}
+
+.auth__footer a {
+  color: #37352f;
+  font-weight: 600;
+}
+
+.kovan-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kovan-logo__name {
+  font-weight: 700;
+}
+
+.auth__brand .kovan-logo {
+  font-size: 22px;
+}
+
+.auth__remember {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.strength {
+  margin-top: -6px;
+}
+
+.strength__bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.strength__bars span {
+  height: 4px;
+  border-radius: 2px;
+  background: #e9e9e7;
+}
+
+.strength--1 .strength__bars span:nth-child(-n + 1),
+.strength--0 .strength__bars span:nth-child(-n + 1) {
+  background: #c4554d;
+}
+
+.strength--2 .strength__bars span:nth-child(-n + 2) {
+  background: #e09f00;
+}
+
+.strength--3 .strength__bars span {
+  background: #3f9f5a;
+}
+
+.strength__label {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #91918e;
+}
+
 .search {
   max-width: 720px;
 }

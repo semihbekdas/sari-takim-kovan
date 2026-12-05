@@ -17,6 +17,8 @@ class LoginRequest(BaseModel):
     # Biçim kontrolü yok: Hatalı e-posta da genel 401 alır (AC-02.2).
     email: str
     password: str
+    # "Beni hatırla": Seçilmezse çerez tarayıcı kapanınca silinir (ADR-008).
+    remember_me: bool = True
 
 
 class UserResponse(BaseModel):
