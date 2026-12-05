@@ -5,6 +5,7 @@ import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { RequireAuth } from "./features/auth/RequireAuth";
 import { LOGIN_PATH, REGISTER_PATH } from "./features/auth/session";
+import { ChatPage } from "./features/chat/ChatPage";
 import { HomePage } from "./features/pages/HomePage";
 import { NotFoundPage } from "./features/pages/NotFoundPage";
 import { PageView } from "./features/pages/PageView";
@@ -24,6 +25,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <HomePage /> },
           { path: "pages/:pageId", element: <PageView /> },
           { path: "search", element: <SearchPage /> },
+          { path: "chat", element: <ChatPage /> },
           { path: "*", element: <NotFoundPage /> },
         ],
       },
