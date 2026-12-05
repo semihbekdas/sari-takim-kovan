@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** 🛠️ Geliştirme, Sprint 3 (30 Kas – 6 Ara). `main`'de: kayıt/giriş API'si, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi, anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve RAG değerlendirme seti. Sprint 3'te sırada: giriş/kayıt ekranları ve "Sayfalarına Sor" ekranı; `@` sayfa bağlantısı Sprint 4'te. Bu README her sprint sonunda güncellenir.
+> **Durum:** 🛠️ Geliştirme, Sprint 3 (30 Kas – 6 Ara). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi, anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve RAG değerlendirme seti. Sprint 3'te sırada: "Sayfalarına Sor" ekranı (#50); `@` sayfa bağlantısı Sprint 4'te. Bu README her sprint sonunda güncellenir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -141,7 +141,7 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 
 ## 8. Kurulum ve Çalıştırma
 
-> Backend, `docker compose` (PostgreSQL + Qdrant), Alembic ve frontend (Vite + React) hazır; aşağıdaki adımların hepsi çalışır. Giriş/kayıt ekranları Sprint 3'te ekleniyor (#53); o zamana kadar kayıt ve giriş `http://localhost:8000/api/docs` üzerinden yapılabilir.
+> Backend, `docker compose` (PostgreSQL + Qdrant), Alembic ve frontend (Vite + React) hazır; aşağıdaki adımların hepsi çalışır. İlk açılışta `http://localhost:5173/kayit` ekranından hesap oluşturulur.
 
 **Gereksinimler:** Python 3.12 + [uv](https://docs.astral.sh/uv/) (backend) · Docker (PostgreSQL ve Qdrant `docker compose` ile çalışır; entegrasyon testleri de Docker kullanır) · Node.js 22 LTS (frontend). Yerel yapay zeka modeli **gerekmez**.
 
