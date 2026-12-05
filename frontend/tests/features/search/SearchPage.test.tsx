@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -119,6 +119,40 @@ describe("SearchPage", () => {
     expect(
       await screen.findByText("Arama şu anda yapılamıyor. Biraz sonra tekrar dene."),
     ).toBeInTheDocument();
+  });
+
+  it("shows the query of the address after going back (browser history)", async () => {
+    setUp();
+    vi.mocked(searchPages).mockResolvedValue(found([VERITABANI]));
+    const router = renderApp("/search?q=ilk");
+
+    await userEvent.clear(screen.getByRole("searchbox"));
+    await userEvent.type(screen.getByRole("searchbox"), "ikinci");
+    await userEvent.click(screen.getByRole("button", { name: "Ara" }));
+    expect(router.state.location.search).toBe("?q=ikinci");
+    await act(() => router.navigate(-1));
+
+    expect(router.state.location.search).toBe("?q=ilk");
+    expect(screen.getByRole("searchbox")).toHaveValue("ilk");
+  });
+
+  it("cuts a too long query in the address to 200 characters", async () => {
+    setUp();
+    vi.mocked(searchPages).mockResolvedValue(found([]));
+
+    renderApp(`/search?q=${"a".repeat(250)}`);
+
+    await screen.findByText("Bu aramayla ilgili bir sayfa bulunamadı.");
+    expect(searchPages).toHaveBeenCalledWith("a".repeat(200), expect.anything());
+  });
+
+  it("asks the user to log in when the session is missing", async () => {
+    setUp();
+    vi.mocked(searchPages).mockRejectedValue(new ApiError(401, "UNAUTHENTICATED", "Oturum yok."));
+
+    renderApp("/search?q=uzay");
+
+    expect(await screen.findByText("Aramak için giriş yap.")).toBeInTheDocument();
   });
 
   it("does not search for an empty query", async () => {

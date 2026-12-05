@@ -17,6 +17,7 @@ from kovan.application.errors import ExternalServiceError
 from kovan.application.ports.retrieval import RetrievedChunk
 from kovan.application.search_service import SearchService
 from kovan.domain.users import User
+from kovan.infrastructure.ai.errors import AI_SERVICE_MESSAGE, AI_SERVICE_UNAVAILABLE
 
 SEARCH_URL = "/api/v1/search"
 AYSE = User(
@@ -36,9 +37,20 @@ class ListRetriever:
         return self.chunks
 
 
+class RecordingRetriever(ListRetriever):
+    def __init__(self) -> None:
+        super().__init__([])
+        self.queries: list[str] = []
+
+    def retrieve(self, *, owner_id: UUID, query: str, limit: int) -> Sequence[RetrievedChunk]:
+        self.queries.append(query)
+        return super().retrieve(owner_id=owner_id, query=query, limit=limit)
+
+
 class DownRetriever:
     def retrieve(self, *, owner_id: UUID, query: str, limit: int) -> Sequence[RetrievedChunk]:
-        raise ExternalServiceError("Arama şu anda yapılamıyor, biraz sonra tekrar deneyin.")
+        # Embedding adaptörünün gerçekte fırlattığı hata (infrastructure/ai/errors.py).
+        raise ExternalServiceError(AI_SERVICE_MESSAGE, code=AI_SERVICE_UNAVAILABLE)
 
 
 def chunks_of(count: int) -> list[RetrievedChunk]:
@@ -102,7 +114,14 @@ def test_no_match_returns_empty_page(app: FastAPI, client: TestClient) -> None:
 
 @pytest.mark.parametrize(
     "params",
-    [{}, {"q": ""}, {"q": "a" * 201}, {"q": "x", "limit": 0}, {"q": "x", "limit": 101}],
+    [
+        {},
+        {"q": ""},
+        {"q": "   "},
+        {"q": "a" * 201},
+        {"q": "x", "limit": 0},
+        {"q": "x", "limit": 101},
+    ],
 )
 def test_invalid_query_returns_422(
     app: FastAPI, client: TestClient, params: dict[str, str | int]
@@ -128,7 +147,16 @@ def test_embedding_service_down_returns_503(app: FastAPI, client: TestClient) ->
     response = client.get(SEARCH_URL, params={"q": "metin"})
 
     assert response.status_code == 503
-    assert response.json()["error"]["code"] == "EXTERNAL_SERVICE_UNAVAILABLE"
+    assert response.json()["error"]["code"] == AI_SERVICE_UNAVAILABLE
+    assert response.json()["error"]["message"] == AI_SERVICE_MESSAGE
+
+
+def test_query_is_trimmed_before_searching(app: FastAPI, client: TestClient) -> None:
+    retriever = RecordingRetriever()
+    use(app, retriever)
+
+    assert client.get(SEARCH_URL, params={"q": "  araba  "}).status_code == 200
+    assert retriever.queries == ["araba"]
 
 
 def test_search_requires_a_session(client: TestClient) -> None:
