@@ -57,13 +57,14 @@ jobs:
       - name: Değerlendirme betiği çalışıyor mu (fake mod)
         run: uv run --frozen --no-sync python ../eval/compare_embeddings.py --provider fake
 
-      # Fork'tan veya Dependabot'tan açılan PR'larda GitHub secret'ları paylaşmaz; token olmadan
-      # analiz yapılamaz. Bu yüzden analiz main'e push'ta ve repo içinden açılan PR'larda çalışır.
+      # Fork'tan açılan PR'larda GitHub secret'ları paylaşmaz ve token olmadan analiz yapılamaz.
+      # Bu yüzden analiz main'e push'ta ve repo içinden açılan PR'larda çalışır. Dependabot PR'ları
+      # da repo içinden açılır. Onlar token'ı repo ayarlarındaki Dependabot secret'larından alır,
+      # böylece zorunlu Sonar kontrolü bu PR'larda da gelir ve güvenlik güncellemeleri takılmaz.
       - name: SonarQube Cloud analizi
         if: >-
           github.event_name == 'push' ||
-          (github.event.pull_request.head.repo.full_name == github.repository &&
-          github.event.pull_request.user.login != 'dependabot[bot]')
+          github.event.pull_request.head.repo.full_name == github.repository
         uses: SonarSource/sonarqube-scan-action@59202af334b4ba7b5db01b701b8e79f8b3bef0f4 # v8.5.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
