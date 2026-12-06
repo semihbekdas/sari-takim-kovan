@@ -199,6 +199,7 @@ def _to_hit(score: float, payload: dict[str, Any]) -> VectorHit:
         text=str(payload["text"]),
         heading_path=str(payload["heading_path"]),
         page_title=str(payload["page_title"]),
+        page_version=int(payload["page_version"]),
     )
 
 
