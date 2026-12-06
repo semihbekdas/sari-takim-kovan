@@ -197,7 +197,7 @@ sequenceDiagram
 1. `EmbeddingProvider.embed([query])`
 2. `VectorIndex.search(vector, owner_id=…, limit)` → Qdrant, **`owner_id` filtresi zorunlu** (R-12)
 3. Skor eşiğinin (`SEARCH_MIN_SCORE`) altındakiler atılır. Eşik tek yerde, burada uygulanır; arama ve sohbet aynı eşiği kullanır.
-4. Kalan sayfaların kimlikleri PostgreSQL'den doğrulanır (`LivePages`): Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile); başlık veritabanındaki güncel hâliyle döner.
+4. Kalan parçalar PostgreSQL'den doğrulanır (`LivePages`): Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile). Sayfanın güncel sürümünden olmayan parçalar da çıkarılır; sayfa düzenlendiyse eski metin, yeniden indekslenene kadar aramada görünmez ve sohbette modele gitmez (AC-10.3, ADR-005 madde 6).
 
 `SearchService.semantic(owner_id, q)` bu adımı çağırır, sonra:
 

@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** 🛠️ Geliştirme, Sprint 3 (30 Kas – 6 Ara). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi, anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve RAG değerlendirme seti. Sprint 3'te sırada: "Sayfalarına Sor" ekranı (#50); `@` sayfa bağlantısı Sprint 4'te. Bu README her sprint sonunda güncellenir.
+> **Durum:** 🛠️ Geliştirme, Sprint 3 (30 Kas – 6 Ara). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi, anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla) ve RAG değerlendirme seti. Sırada: `@` sayfa bağlantısı (Sprint 4). Bu README her sprint sonunda güncellenir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -216,7 +216,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | --- | --- | --- |
 | Başka kullanıcının verisi (IDOR) | `pages` tablosuna giden bütün sorgular (`page_repository`, `live_pages`, `pending_pages`) `owner_id` ile; alt sayfa açılırken üst sayfanın sahibi kontrol ediliyor; Qdrant araması `owner_id` filtreli | ✅ |
 | Oturum çerezi | `HttpOnly`, `SameSite=Strict`; `Secure` üretimde `SESSION_COOKIE_SECURE` ile | ✅ |
-| XSS | Frontend'de `dangerouslySetInnerHTML` / `innerHTML` yok; bağlantılar backend'de yalnızca http/https (R-06) | ✅ "Sayfalarına Sor" ekranı (#65) merge olunca tekrar bakılacak |
+| XSS | Frontend'de `dangerouslySetInnerHTML` / `innerHTML` yok; bağlantılar backend'de yalnızca http/https (R-06) | ✅ "Sayfalarına Sor" ekranı da cevabı düz metin olarak basıyor; kaynak bağlantıları yalnızca uygulama içindeki `/pages/<id>` adresine gidiyor |
 | SQL injection | Bütün sorgular SQLAlchemy Core ile parametreli; elle yazılmış tek SQL sabit `SELECT 1` | ✅ |
 | Girilen değerin (ör. şifre) sızması | 422 yanıtları girilen değeri geri yazmıyor; hata loglarında yalnızca kod ve mesaj var | ✅ |
 | Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |

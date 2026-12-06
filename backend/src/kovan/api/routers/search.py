@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import StringConstraints
 
 from kovan.api.deps import CurrentUser, get_search_service
 from kovan.api.schemas.search import SearchPageResponse, SearchResultResponse
@@ -11,13 +12,17 @@ from kovan.application.search_service import SearchService
 router = APIRouter(prefix="/search", tags=["search"])
 
 Service = Annotated[SearchService, Depends(get_search_service)]
+# Baştaki/sondaki boşluklar atılır; yalnız boşluktan oluşan sorgu da 422 döner.
+SearchQuery = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200), Query()
+]
 
 
 @router.get("")
 def search(
     user: CurrentUser,
     service: Service,
-    q: Annotated[str, Query(min_length=1, max_length=200)],
+    q: SearchQuery,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> SearchPageResponse:

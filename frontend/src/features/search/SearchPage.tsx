@@ -13,13 +13,21 @@ const MAX_QUERY_LENGTH = 200;
  * sayfayı yenileme son aramayı korur.
  */
 export function SearchPage() {
-  const [params, setParams] = useSearchParams();
-  const query = (params.get("q") ?? "").trim();
+  const [params] = useSearchParams();
+  // Adres elle de yazılabilir; backend'in sınırını (200) aşan kısım atılır.
+  const query = (params.get("q") ?? "").trim().slice(0, MAX_QUERY_LENGTH);
+  // `key`: Geri/ileri tuşuyla adres değişince kutu da o sorguyla yeniden kurulur.
+  return <SearchScreen key={query} query={query} />;
+}
+
+function SearchScreen({ query }: Readonly<{ query: string }>) {
+  const [, setParams] = useSearchParams();
   const [draft, setDraft] = useState(query);
   const results = useQuery({
     queryKey: ["search", query],
     queryFn: ({ signal }) => searchPages(query, signal),
     enabled: query !== "",
+    retry: false, // 503'te kullanıcı saniyelerce beklemesin; hata mesajı hemen görünsün
   });
 
   function submit(event: FormEvent<HTMLFormElement>) {

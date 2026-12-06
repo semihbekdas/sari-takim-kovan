@@ -165,6 +165,15 @@
 - **Yapay zekanın hataları / eksikleri:** (1) Eşiğin ilk değeri (0,35) ölçümden önce tahminle konmuştu; ölçüm AC-10.1'in örneğini ("araba" sorusu → "Otomobil Servis Notları", skor 0,267) elediğini gösterdi. (2) Claude sohbet modeli olarak önce `gpt-5-mini`'yi önerdi ve denedi; OpenAI'ın resmî sayfası kontrol edilince bu modelin 11 Aralık 2026'da, yani sunumdan önce kapatılacağı görüldü ve `gpt-6-luna`'ya geçildi.
 - **Bizim müdahalemiz:** Sohbet modeli için Claude ve GPT seçeneklerini karşılaştırdık. Embedding ve sohbetin tek anahtarla çalışması için OpenAI'ı seçtik ve deneme bütçesini 3 dolarla sınırladık. Anahtarı yalnızca yerel ortam dosyasına kendimiz girdik ve repoya gitmediğini kontrol ettik.
 
+### 2026-12-02 — "Sayfalarına Sor" ekranı (İP-C, #50)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** #49'daki `POST /chat` için arayüz: soru kutusu, cevap ve tıklanabilir kaynaklar (US-11).
+- **Sonuç:** `api/chat.ts`, `features/chat/ChatPage.tsx` (`/chat` adresi, sol menüde "Sayfalarına Sor" bağlantısı), `features/chat/splitAnswer.ts` (cevabı düz metin ve `[n]` kaynak parçalarına bölen saf fonksiyon). Vitest: kaynak tıklanınca sayfanın açılması (AC-11.1), "bulamadım" mesajı (AC-11.2), yapay zeka kapalıyken anlaşılır mesaj (AC-11.5), oturum yokken giriş uyarısı, boş sorunun gönderilmemesi.
+- **Kararlar:** Cevap HTML olarak değil düz metin olarak basılıyor; yalnızca kaynak listesinde karşılığı olan `[n]` bağlantıya dönüşüyor. Enter soruyu gönderiyor, Shift+Enter yeni satır açıyor. Tek soru-cevap gösteriliyor; sohbet geçmişi (US-13) Should olduğu için bu işe girmedi.
+- **Yapay zekanın hataları / eksikleri:** İlk taslakta `useMutation({ mutationFn: askQuestion })` yazılmıştı. TanStack Query bu fonksiyona sorunun yanında ikinci bir bağlam argümanı da veriyor; testler `askQuestion`'ın beklenmeyen argümanla çağrıldığını yakaladı, çağrı açık yazıldı. Codex review'u üç eksik daha buldu, üçü de testle düzeltildi: (1) Kod içindeki `items[1]` gibi ifadeler de kaynak bağlantısına dönüşüyordu; artık backend gibi kod bölgeleri atlanıyor. (2) Cevap gelince kutudaki metin değiştirilirse cevabın hangi soruya ait olduğu belli olmuyordu; gönderilen soru cevabın üstünde gösteriliyor. (3) Klavye yöntemiyle (IME) yazarken birleştirmeyi onaylayan Enter yarım soruyu gönderiyordu; birleştirme sürerken Enter yok sayılıyor.
+- **Bizim müdahalemiz:** Codex'in incelemede bulduğu üç eksiği tek tek kontrol ettik ve hepsinin testle düzeltilmesini istedik. Ekranı gerçek uygulamada deneyerek kaynak numaralarının doğru sayfayı açtığını gördük.
+
 ### 2026-12-04 — Kalite kontrolü: build, Sonar test kapsamı ve paket güvenliği (İP-C)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
@@ -173,6 +182,15 @@
 - **Kararlar:** Paket denetimi CI'a eklenmedi. Yeni bir uyarı kod dondurmaya yakın bir günde ilgisiz PR'ları kırmızıya çevirebilir. Bunun yerine Dependabot'un otomatik güvenlik PR'ları açıldı. Büyük frontend paketi için kod bölme yapılmadı, build yalnızca uyarı veriyor.
 - **Yapay zekanın hataları / eksikleri:** Önceki kontrollerde CI'ın frontend build'ini hiç çalıştırmadığı ve Sonar'ın frontend testlerini uygulama kodu saydığı gözden kaçmıştı. İkisi bu kontrolde metrikler tek tek doğrulanırken bulundu. Build adımı ilk olarak `npx vite build` diye yazıldı. SonarCloud bunu PR'da güvenlik bulgusu olarak işaretledi, çünkü npx gerektiğinde paket indirip kurulum betiklerini çalıştırabiliyor. Adım projenin kendi betiğini çalıştıran `npm run build` ile değiştirildi.
 - **Bizim müdahalemiz:** Kontrolün kapsamını biz belirledik ve önerilen ayar değişikliklerini onayladık. Dal korumasında frontend kontrolünü zorunlu yaptık ve Dependabot güvenlik güncellemelerini açtık.
+
+### 2026-12-04 — Aramada eski sürümün parçalarının elenmesi (İP-C, #48'in düzeltmesi)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Bağımsız bir incelemede bulunan açığı kapatmak. Parça getirme Qdrant'tan gelen parçalarda yalnızca sayfanın silinip silinmediğine bakıyordu, parçanın hangi sürümden geldiğine bakmıyordu.
+- **Sonuç:** `VectorHit` artık parçanın sayfa sürümünü taşıyor, `LivePages.find` sayfanın güncel başlığını ve sürümünü döndürüyor, `RetrievalService` sürümü tutmayan parçaları eliyor. Birim testi eski sürümün elendiğini, entegrasyon testi düzenlenen sayfanın eski metninin yeniden indekslemeden önce bulunmadığını ve indekslemeden sonra yeni metnin bulunduğunu gösteriyor (AC-10.3). ADR-005 madde 6 ve architecture.md § 5.3 güncellendi.
+- **Kararlar:** Sürümü tutmayan parça tamamen eleniyor. Bunun bedeli, düzenlenen sayfanın yeniden indekslenene kadar (~10–30 sn) aramada çıkmaması. Buna karşılık eski metin hiçbir zaman gösterilmiyor ve dil modeline gönderilmiyor. Yalnızca indekslemesi başarısız olan sayfaları elemek daha karmaşık olurdu ve normal gecikme süresince eski metni yine gösterirdi.
+- **Yapay zekanın hataları / eksikleri:** #48'deki ilk tasarım, Qdrant sonuçlarını PostgreSQL'den doğrulama fikrini yalnızca silme için uygulamıştı. İndeksleme 5 denemede başarısız olursa kullanıcının sildiği bir satır, sayfa yeniden düzenlenene kadar aramada görünüp sohbette modele gidebiliyordu. Parçanın sürümü zaten Qdrant'a yazılıyordu ama okunmuyordu.
+- **Bizim müdahalemiz:** Başka bir ajanın analizindeki bulguları tek tek kodla karşılaştırdık. Dört bulgudan yalnızca bunun belgelerimizde karşılığı olmadığını gördük. Düzeltmenin bedelini değerlendirip sürümü tutmayan parçaların tamamen elenmesine karar verdik.
 
 ### 2026-12-05 — Sonar ayarının main'de doğrulanması ve Dependabot PR'larında analiz (İP-C)
 - **Kim:** Semih
