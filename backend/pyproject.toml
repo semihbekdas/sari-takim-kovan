@@ -40,7 +40,7 @@ packages = ["src/kovan"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = [".", "../eval"]  # değerlendirme betiklerinin testleri için
 addopts = "-ra --strict-markers"
 filterwarnings = [
     # Testlerdeki bellek içi Qdrant payload indekslerini kullanmaz; uyarı beklenen bir durum.
@@ -82,7 +82,7 @@ max-complexity = 8
 [tool.mypy]
 python_version = "3.12"
 strict = true
-mypy_path = "src,."
+mypy_path = "src,.,../eval"
 explicit_package_bases = true
 files = ["src", "tests", "../eval"]
 plugins = ["pydantic.mypy"]
