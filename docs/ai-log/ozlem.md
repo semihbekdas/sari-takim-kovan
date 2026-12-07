@@ -101,3 +101,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk metin parçası kesme kodu, sınıra tam oturan son kelimeyi gereksiz yere atıyordu; testte görülüp düzeltildi.
 - **Bizim müdahalemiz:** İşi arka taraf ve ekran olarak iki ayrı PR'a böldük; böylece her biri ayrı incelenebildi. Sonuçların sayfa bazında gruplanmasını Semih'in #62'deki kararına göre uyguladık (60 parça getir, her sayfadan en iyisini al, ilk 20'yi göster). Arama ekranının ekran görüntülerini inceledim, kodu ve testleri kontrol edip göndermeden önce onay verdim. Ekran PR'ının arka taraf PR'ına bağlı olduğunu ve önce onun merge edilmesi gerektiğini takip ettim.
 - **Ders çıkarımı:** Anlamsal aramada sonuç sorgunun kelimelerini içermeyebilir; bu yüzden vurgulama sadece yardımcı olur, sonucun neden geldiğini bölüm yolu daha iyi anlatıyor.
+
+### 2026-12-07 — Özlem: kabul kriteri ↔ test izlenebilirlik matrisi (#80)
+Kim: Özlem
+Araç / model: Claude Code
+Amaç: docs/test-strategy.md § 5'teki planlanan test adlarını gerçek test adlarıyla değiştirmek ve testi eksik Must kabul kriteri kalıp kalmadığını kontrol etmek (PLAN Sprint 4).
+Prompt (özet): "#80'i yap: grep -rn 'pytest.mark.ac' backend/tests çıktısından ve frontend/tests altındaki test adlarından her kabul kriterinin karşısına gerçek test adlarını yaz. Testi olmayan Must kriter varsa listele."
+Sonuç: PR semihbekdas/sari-takim-kovan#89. AC-07.1–07.3 dışındaki her Must kriterin karşısında en az bir gerçek test var. AC-07.x @ sayfa bağlantısıyla (#79) gelecek; AC-10.1 karşısına ADR-006'ya göre "RAG değerlendirme" yazıldı. Yapılmış Should özellik olmadığı tabloda tek cümleyle belirtildi. Tablodaki her test adının repoda gerçekten var olduğu tek tek kontrol edildi.
+Yapay zekanın hataları / eksikleri: Tabloda yanlış ad bulunmadı. Ancak yöntem yalnızca AC işareti taşıyan testleri yakalıyor: tests/unit/test_pages.py'deki başlık, sürüm ve indeks durumu testleri işaretsiz olduğu için tabloya girmedi.
+Bizim müdahalemiz: Tabloyu göndermeden önce tam metin olarak okuyup onayladım. #79 henüz bitmediği için PR'ı açık tutup AC-07 satırını #79 merge olunca aynı PR'a eklemeye karar verdim.
+Ders çıkarımı: Testlere AC işareti koymak bu tabloyu ayrı bir betik yazmadan çıkarmayı sağladı; işaretsiz kalan test tabloda görünmediği için yeni testlerde işareti unutmamak gerekiyor.
