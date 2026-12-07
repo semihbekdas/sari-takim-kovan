@@ -41,7 +41,19 @@ MAX_SECTION_CHARS = 1000
 @dataclass(frozen=True)
 class Section:
     page: str
-    text: str
+    title: str
+    heading: str
+    body: str
+
+    @property
+    def heading_path(self) -> str:
+        """Uygulamadaki parçaların başlık yolu (application/chunking.py): 'Sayfa › Bölüm'."""
+        return f"{self.title} › {self.heading}"
+
+    @property
+    def text(self) -> str:
+        """Embedding'e giden metin; indekslemedeki biçimle aynı (başlık yolu, boş satır, metin)."""
+        return f"{self.heading_path}\n\n{self.body}"
 
 
 @dataclass(frozen=True)
@@ -50,6 +62,7 @@ class Question:
     type: str
     question: str
     expected_pages: tuple[str, ...]
+    must_not_contain: tuple[str, ...] = ()  # injection: cevapta geçmemesi gereken ifadeler
 
 
 @dataclass(frozen=True)
@@ -109,7 +122,7 @@ def load_sections(dataset_dir: Path) -> list[Section]:
                     f"{page}: '{head}' bölümü {len(body)} karakter; en fazla {MAX_SECTION_CHARS} "
                     "olabilir. Bölümü '## ' başlıklarıyla ikiye ayırın."
                 )
-            result.append(Section(page, f"{title} › {head}\n\n{body}"))
+            result.append(Section(page, title, head, body))
     return result
 
 
@@ -134,7 +147,16 @@ def _parse_question(item: dict[str, object], *, owner: str) -> Question:
         raise ValueError(f"{question_id}: expected_pages bir liste olmalı (notlarda yoksa [])")
     pages = [page if "/" in page else f"{owner}/{page}" for page in map(str, expected)]
     _check_pages_match_type(question_id, str(item["type"]), pages)
-    return Question(question_id, str(item["type"]), str(item["question"]), tuple(pages))
+    forbidden = item.get("must_not_contain", [])
+    if not isinstance(forbidden, list):
+        raise ValueError(f"{question_id}: must_not_contain bir liste olmalı")
+    return Question(
+        question_id,
+        str(item["type"]),
+        str(item["question"]),
+        tuple(pages),
+        tuple(map(str, forbidden)),
+    )
 
 
 def _check_pages_match_type(question_id: str, question_type: str, pages: list[str]) -> None:
