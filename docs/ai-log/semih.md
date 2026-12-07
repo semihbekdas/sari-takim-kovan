@@ -200,3 +200,12 @@
 - **Kararlar:** Frontend testlerini test olarak saydırmak için başka bir yol aranmadı. Kapsam koşulu frontend için zaten kapalı ve üç kalite derecesi de A olduğu için bu sınıflandırma kalite kapısını etkilemiyor. Dependabot PR'larını dal korumasını atlayarak merge etmek yerine onları da aynı kontrollerden geçirmeyi seçtik. Token yalnızca SonarCloud'da geçerli ve CI paketlerin kurulum betiklerini çalıştırmıyor.
 - **Yapay zekanın hataları / eksikleri:** Ayar önerilirken SonarQube Cloud'un yeni analiz düzeninde çalışıp çalışmadığı kontrol edilmemişti. Aynı düzenin `sonar.sources` ayarını yok saydığı Sprint 1'de yaşanmıştı (README § 11, 5. satır). Sonuç doğrulanmadan kayda geçirilmişti. Dependabot güvenlik PR'ları açılırken de CI'daki istisnanın zorunlu kontrolle çakışacağı fark edilmemişti.
 - **Bizim müdahalemiz:** Değişikliğin main'de doğrulanmasını iş listesine biz koymuştuk. Kontrol bu sayede yapıldı ve yanlış kayıt düzeltildi. Dependabot için yeni Sonar token'ını SonarCloud'da biz ürettik ve GitHub'a kendimiz ekledik.
+
+### 2026-12-07 — "Sayfalarına Sor" ölçüm betiği (İP-C, #82)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** README'deki "Sayfalarına Sor" sonuçlarının (doğru kaynak, "bulamadım", prompt injection) repodaki bir betikle yeniden üretilebilmesi. 1 Aralık'taki ölçüm repoya girmeyen geçici bir betikle yapılmıştı.
+- **Sonuç:** `eval/check_chat.py` 21 soruyu uygulamanın kendi sohbet akışından geçiriyor. Parça getirme, eşik, prompt ve kaynak temizleme uygulamadaki kodun kendisi, yalnızca PostgreSQL ve Qdrant yerine bellek içi karşılıkları kullanılıyor. Soru dosyalarındaki `must_not_contain` alanı artık okunuyor. Betik CI'da fake modda çalışıyor. Gerçek modelle son ölçüm #84'te yapılacak.
+- **Kararlar:** Sayfa ve soru okuyucusu `compare_embeddings.py` ile ortak, iki betik aynı biçimi kullanıyor. Eşik, parça sayısı ve modeller uygulamanın ayarlarından okunuyor, böylece bir ayar değişirse ölçüm de onu kullanıyor. Gerçek modelle ölçüm CI'a konmadı, çünkü ücretli ve anahtar istiyor.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Ortak okuyucudaki değişikliğin embedding ölçümünü etkilemediği, eski ve yeni betiğin fake moddaki çıktıları karşılaştırılarak doğrulandı.
+- **Bizim müdahalemiz:** İşin kapsamını biz belirledik. Betik ile gerçek modelle yapılacak son ölçümü iki ayrı issue'ya böldük ve sonuçların README'deki tabloyla aynı tanımla sayılmasını istedik.
