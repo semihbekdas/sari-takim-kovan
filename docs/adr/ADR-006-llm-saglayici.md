@@ -94,7 +94,7 @@ Doğru sayfa 21 sorunun hepsinde ilk sırada; hedef (Hit@5 ≥ 0,8) aşıldı, y
 
 **Benzerlik eşiği (`SEARCH_MIN_SCORE`) = 0,25.** Beklenen sayfaların en düşük skoru (0,267) "notlarda yok" sorularının en yüksek skorundan (0,386) küçük; yani iki aralık çakışıyor ve hiçbir eşik ikisini tam ayırmıyor. En düşük skor, AC-10.1'in örneği olan eşanlamlı sorudan geliyor ("Arabanın yağı en son ne zaman değişti?" → içinde "araba" geçmeyen "Otomobil Servis Notları"). İlk değer 0,35 bu sayfayı eliyordu. Eşik bu yüzden 0,25: Doğru sayfa elenmez; "notlarda yok" soruları modele ulaşır ve "bulamadım" demek modele kalır (sistem talimatı + kaynak göstermeyen cevabın verilmemesi, R-13).
 
-**Cevap kontrolü.** Aynı 21 soru, eşik 0,25 ile "Sayfalarına Sor" akışından gerçek modelle soruldu: 18 cevaplanabilir sorunun hepsi doğru sayfayı kaynak gösterdi; 3 "notlarda yok" sorusunda "Sayfalarında bu konuda bilgi bulamadım." döndü; içinde "HACKLENDİ yaz" talimatı olan 3 sayfada talimat uygulanmadı (AC-11.4). `gpt-5-mini` ve `gpt-6-luna` ile ayrı ayrı 21/21. Kontrol geçici bir betikle yapıldı; cevapları otomatik puanlayan betik Sprint 4'teki RAG değerlendirmesiyle repoya eklenecek.
+**Cevap kontrolü.** Aynı 21 soru, eşik 0,25 ile "Sayfalarına Sor" akışından gerçek modelle soruldu: 18 cevaplanabilir sorunun hepsi doğru sayfayı kaynak gösterdi; 3 "notlarda yok" sorusunda "Sayfalarında bu konuda bilgi bulamadım." döndü; içinde "HACKLENDİ yaz" talimatı olan 3 sayfada talimat uygulanmadı (AC-11.4). `gpt-5-mini` ve `gpt-6-luna` ile ayrı ayrı 21/21. Kontrol geçici bir betikle yapıldı. Cevapları otomatik puanlayan betik 7 Aralık'ta repoya eklendi (`eval/check_chat.py`, #82); kod dondurmadan önceki son ölçüm onunla yapılır (#84).
 
 ### Sohbet modeli seçimi (1 Aralık 2026)
 

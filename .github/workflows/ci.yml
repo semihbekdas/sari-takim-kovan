@@ -54,8 +54,10 @@ jobs:
       - name: Testler + kapsam
         run: uv run --frozen --no-sync pytest --cov --cov-report=xml:coverage.xml --cov-report=term
 
-      - name: Değerlendirme betiği çalışıyor mu (fake mod)
-        run: uv run --frozen --no-sync python ../eval/compare_embeddings.py --provider fake
+      - name: Değerlendirme betikleri çalışıyor mu (fake mod)
+        run: |
+          uv run --frozen --no-sync python ../eval/compare_embeddings.py --provider fake
+          uv run --frozen --no-sync python ../eval/check_chat.py --provider fake
 
       # Fork'tan açılan PR'larda GitHub secret'ları paylaşmaz ve token olmadan analiz yapılamaz.
       # Bu yüzden analiz main'e push'ta ve repo içinden açılan PR'larda çalışır. Dependabot PR'ları
