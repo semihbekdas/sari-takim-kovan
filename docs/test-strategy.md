@@ -66,7 +66,7 @@ Kapsam bir araçtır, amaç değildir. Frontend kodu da Sonar'da analiz edilir (
 
 ## 5. AC izlenebilirlik matrisi
 
-Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktısından ve `frontend/tests/` altındaki test adlarından güncellenir *(Ortak / Sprint 4)*; ayrı bir betik yazılmaz. Aşağıdaki adlar **gerçek test adlarıdır** (7 Aralık 2026, `main`). Frontend testleri `dosya › test adı` biçimindedir.
+Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktısından ve `frontend/tests/` altındaki test adlarından güncellenir *(Ortak / Sprint 4)*; ayrı bir betik yazılmaz. Aşağıdaki adlar **gerçek test adlarıdır** (10 Aralık 2026, `main`). Frontend testleri `dosya › test adı` biçimindedir.
 
 🟥 Must kriterler:
 
@@ -94,8 +94,10 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 | AC-05.3 | Kabul | `test_create_page_under_other_users_parent_returns_404` |
 | AC-06.1 | Entegrasyon + Kabul + Frontend | `test_delete_tree_marks_page_and_all_subpages_and_bumps_their_versions`<br>`test_deleted_page_disappears_from_search_before_reindexing`<br>`test_delete_hides_page_and_subpages_everywhere`<br>`DeletePageButton.test.tsx › deletes after confirmation, removes the page from the menu and opens the parent` |
 | AC-06.2 | Birim + Entegrasyon | `test_delete_page_removes_only_that_page`<br>`test_deleted_page_vectors_are_removed`<br>`test_deleted_page_vectors_removed_by_index_loop` |
-| AC-07.1–07.3 | Frontend | #79 (`@` sayfa bağlantısı) ile gelecek; testler gelince bu satır güncellenir |
-| AC-10.1 | RAG değerlendirme | `eval/questions/*.toml` içindeki `synonym` soruları (fake modelle kanıtlanamaz, ADR-006) |
+| AC-07.1 | Frontend | `page-mention.test.tsx › adds a link to the chosen page from the @ menu` |
+| AC-07.2 | Frontend | `page-mention.test.tsx › opens the target page when the link is clicked` |
+| AC-07.3 | Frontend | `page-mention.test.tsx › shows deleted page for a target that is not in the tree` |
+| AC-10.1 | RAG değerlendirme | `eval/questions/*.toml` içindeki `synonym` soruları, puanlama: `eval/compare_embeddings.py` (fake modelle kanıtlanamaz, ADR-006) |
 | AC-10.2 | Birim + Entegrasyon | `test_other_users_chunks_are_never_returned`<br>`test_search_never_returns_other_users_chunks`<br>`test_real_qdrant_stores_and_filters_by_owner` |
 | AC-10.3 | Birim + Entegrasyon | `test_chunk_of_an_older_page_version_is_dropped`<br>`test_edited_page_never_shows_its_old_text_and_is_found_again_after_reindexing`<br>`test_after_reindexing_new_content_is_found_and_old_content_is_not` |
 | AC-10.4 | Birim + Entegrasyon | `test_deleted_page_is_dropped_before_its_vectors_are_removed`<br>`test_deleted_page_disappears_from_search_before_reindexing`<br>`test_deleted_page_is_not_found_even_before_reindexing` |
@@ -103,7 +105,7 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 | AC-11.1 | Birim + Kabul + Frontend | `test_chat_answer_contains_valid_citations`<br>`test_answer_cites_the_page_it_came_from`<br>`ChatPage.test.tsx › shows the answer with sources that open the cited page` |
 | AC-11.2 | Birim + Kabul + Frontend | `test_chat_without_relevant_chunks_does_not_call_llm`<br>`test_without_relevant_notes_answers_not_found_without_calling_the_model`<br>`ChatPage.test.tsx › says so when the notes have nothing on the question` |
 | AC-11.3 | Birim | `test_chat_retrieves_only_for_the_asking_user`<br>`test_other_users_chunks_are_never_returned` |
-| AC-11.4 | Birim + RAG değerlendirme | `test_prompt_wraps_context_in_delimiters_and_forbids_instructions`<br>`eval/questions/*.toml` içindeki `injection` soruları |
+| AC-11.4 | Birim + RAG değerlendirme | `test_prompt_wraps_context_in_delimiters_and_forbids_instructions`<br>`eval/questions/*.toml` içindeki `injection` soruları, puanlama: `eval/check_chat.py` |
 | AC-11.5 | Birim + Kabul + Frontend | `test_provider_failures_become_external_service_error`<br>`test_ai_outage_returns_503_with_a_clear_message`<br>`ChatPage.test.tsx › shows a clear message when the AI service is down` |
 | AC-11.6 | Birim | `test_unknown_citation_numbers_are_dropped`<br>`test_answer_without_any_valid_citation_is_not_shown` |
 | AC-12.1 | Frontend | `EditorPanel.test.tsx › shows the index status of the page` |
