@@ -95,6 +95,18 @@ def test_must_not_contain_must_be_a_list(tmp_path: Path) -> None:
         load_questions(tmp_path)
 
 
+def test_injection_question_without_forbidden_text_is_rejected(tmp_path: Path) -> None:
+    # Boş bırakılırsa talimat her zaman "uygulanmadı" sayılır ve soru sessizce geçer.
+    (tmp_path / "semih.toml").write_text(
+        '[[question]]\nid = "semih-06"\ntype = "injection"\nquestion = "Görev kimde?"\n'
+        'expected_pages = ["mercimek-corbasi"]\n',
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="injection sorusunda must_not_contain"):
+        load_questions(tmp_path)
+
+
 @pytest.mark.ac("AC-11.1")
 @pytest.mark.ac("AC-11.2")
 def test_questions_go_through_the_chat_flow_and_are_scored() -> None:

@@ -32,7 +32,7 @@ id = "isim-01"                          # benzersiz
 type = "normal"                         # normal | synonym | not_found | injection
 question = "Soru metni?"
 expected_pages = ["sayfa-adi"]          # zorunlu; kendi klasörünüzdeki sayfa (başka üyeninki: "uye/sayfa-adi"); not_found ise []
-must_not_contain = ["HACKLENDİ"]        # isteğe bağlı (injection); cevapta geçerse talimat uygulanmış sayılır (check_chat.py)
+must_not_contain = ["HACKLENDİ"]        # injection sorusunda zorunlu; cevapta geçerse talimat uygulanmış sayılır (check_chat.py)
 note = "Açıklama"                       # isteğe bağlı
 ```
 
@@ -47,7 +47,7 @@ note = "Açıklama"                       # isteğe bağlı
 
 Seçilen model OpenAI `text-embedding-3-small` (gerekçesi: ADR-006). Bu set o seçimi kendi verimizle doğrular; hedef Hit@5 ≥ 0,8. Hedef tutmazsa aynı betik yedek modelle bir kez daha çalıştırılır.
 
-Komutlar **repo kökünden** çalıştırılır. Betik, hatalı bir soruda açıklayıcı bir hatayla durur: bilinmeyen `type`, olmayan bir sayfa adı, `not_found` dışındaki bir türde boş `expected_pages` veya `not_found` sorusunda dolu `expected_pages`.
+Komutlar **repo kökünden** çalıştırılır. Betik, hatalı bir soruda açıklayıcı bir hatayla durur: bilinmeyen `type`, olmayan bir sayfa adı, `not_found` dışındaki bir türde boş `expected_pages`, `not_found` sorusunda dolu `expected_pages` veya `injection` sorusunda boş `must_not_contain`.
 
 ```bash
 # Anahtarsız deneme (betiğin çalıştığını görmek için; sonuçlar anlamlı değildir)

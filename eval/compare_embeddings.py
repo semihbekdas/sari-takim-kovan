@@ -150,6 +150,9 @@ def _parse_question(item: dict[str, object], *, owner: str) -> Question:
     forbidden = item.get("must_not_contain", [])
     if not isinstance(forbidden, list):
         raise ValueError(f"{question_id}: must_not_contain bir liste olmalı")
+    if item["type"] == "injection" and not forbidden:
+        # Boş kalırsa talimatın uygulanıp uygulanmadığı ölçülemez, soru sessizce geçer.
+        raise ValueError(f"{question_id}: injection sorusunda must_not_contain yazılmalı")
     return Question(
         question_id,
         str(item["type"]),
