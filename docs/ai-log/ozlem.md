@@ -101,3 +101,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk metin parçası kesme kodu, sınıra tam oturan son kelimeyi gereksiz yere atıyordu; testte görülüp düzeltildi.
 - **Bizim müdahalemiz:** İşi arka taraf ve ekran olarak iki ayrı PR'a böldük; böylece her biri ayrı incelenebildi. Sonuçların sayfa bazında gruplanmasını Semih'in #62'deki kararına göre uyguladık (60 parça getir, her sayfadan en iyisini al, ilk 20'yi göster). Arama ekranının ekran görüntülerini inceledim, kodu ve testleri kontrol edip göndermeden önce onay verdim. Ekran PR'ının arka taraf PR'ına bağlı olduğunu ve önce onun merge edilmesi gerektiğini takip ettim.
 - **Ders çıkarımı:** Anlamsal aramada sonuç sorgunun kelimelerini içermeyebilir; bu yüzden vurgulama sadece yardımcı olur, sonucun neden geldiğini bölüm yolu daha iyi anlatıyor.
+
+### 2026-12-08 — Özlem: Sprint 3 kapanışı, README ve PLAN (#81)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Sprint 3 bitince hocanın gördüğü yerlerdeki eskimiş satırları güncellemek: README'deki durum satırı ("Sprint 3" diyordu), README § 11 "Karşılaşılan zorluklar" ve PLAN § 7 "İlerleme".
+- **Prompt (özet):** "#81'i hazırla: Sprint 3'te (30 Kas – 6 Ara) merge edilen PR'ları ve kapanan issue'ları GitHub'dan kontrol et; README durum satırını Sprint 4'e ve `main`'de gerçekten olanlara göre, PLAN § 7'yi merge edilen PR'larla yaz. § 11'e Sprint 3'te gerçekten yaşanan zorlukları ai-log kayıtlarına dayanarak ekle. Önce metni bana göster, onay vermeden gönderme."
+- **Sonuç:** README durum satırı Sprint 4'e göre yazıldı (kod donması 13 Aralık, sıradaki işler). § 11'e 6 yeni satır: giriş ekranındaki açık yönlendirme (#66), aramada eski sürüm parçaları (#76), sohbette düzenli ifadenin yavaşlaması (#63), kapatılacak sohbet modeli (#64), etkisiz Sonar ayarı (#73, #78) ve takılan Dependabot PR'ı (#78). PLAN § 7'de Sprint 3 "Bitti (6 Ara)" olarak merge edilen PR'larla yazıldı, Sprint 4 satırı eklendi.
+- **Yapay zekanın hataları / eksikleri:** Satırlar `git log`'daki merge kayıtlarına, GitHub'daki PR/issue listesine ve ai-log'lara bakılarak yazıldı; açık PR'lar (#77, #88, #89) "`main`'de" listesine konmadı.
+- **Bizim müdahalemiz:** Değişen satırları tek tek okudum; PR numaralarını GitHub'daki listeyle karşılaştırdım, § 11'deki zorlukların ekipte gerçekten yaşadıklarımızla uyuştuğunu kontrol ettim.
+- **Ders çıkarımı:** Sprint kapanışında "zorluklar" tablosunu ai-log'dan doldurmak kolay oluyor; ai-log'u iş bittiği gün yazmak bu yüzden önemli.
