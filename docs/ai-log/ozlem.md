@@ -111,3 +111,13 @@
 - **Yapay zekanın hataları / eksikleri:** Tabloda yanlış ad bulunmadı. Ancak yöntem yalnızca AC işareti taşıyan testleri yakalıyor: `tests/unit/test_pages.py`'deki başlık, sürüm ve indeks durumu testleri işaretsiz olduğu için tabloya girmedi.
 - **Bizim müdahalemiz:** Tabloyu göndermeden önce tam metin olarak okuyup onayladım. #79 henüz bitmediği için PR'ı açık tutup AC-07 satırını #79 merge olunca aynı PR'a eklemeye karar verdim.
 - **Ders çıkarımı:** Testlere AC işareti koymak bu tabloyu ayrı bir betik yazmadan çıkarmayı sağladı; işaretsiz kalan test tabloda görünmediği için yeni testlerde işareti unutmamak gerekiyor.
+
+### 2026-12-08 — Özlem: Sprint 3 kapanışı, README ve PLAN (#81)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Sprint 3 bitince hocanın gördüğü yerlerdeki eskimiş satırları güncellemek: README'deki durum satırı ("Sprint 3" diyordu), README § 11 "Karşılaşılan zorluklar" ve PLAN § 7 "İlerleme".
+- **Prompt (özet):** "#81'i hazırla: Sprint 3'te (30 Kas – 6 Ara) merge edilen PR'ları ve kapanan issue'ları GitHub'dan kontrol et; README durum satırını Sprint 4'e ve `main`'de gerçekten olanlara göre, PLAN § 7'yi merge edilen PR'larla yaz. § 11'e Sprint 3'te gerçekten yaşanan zorlukları ai-log kayıtlarına dayanarak ekle. Önce metni bana göster, onay vermeden gönderme."
+- **Sonuç:** README durum satırı Sprint 4'e göre yazıldı (kod donması 13 Aralık, sıradaki işler). § 11'e 6 yeni satır: giriş ekranındaki açık yönlendirme (#66), aramada eski sürüm parçaları (#76), sohbette düzenli ifadenin yavaşlaması (#63), kapatılacak sohbet modeli (#64), etkisiz Sonar ayarı (#73, #78) ve takılan Dependabot PR'ı (#78). PLAN § 7'de Sprint 3 "Bitti (6 Ara)" olarak merge edilen PR'larla yazıldı, Sprint 4 satırı eklendi.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Yalnızca PLAN'da #77 için "onaylı, merge bekliyor" yazılmıştı; PR aynı gün merge edilince cümle eskidi. Semih'in review'u üzerine "8 Aralık'ta merge edildi" olarak düzeltildi.
+- **Bizim müdahalemiz:** Değişen satırları tek tek okudum; PR numaralarını GitHub'daki listeyle karşılaştırdım, § 11'deki zorlukların ekipte gerçekten yaşadıklarımızla uyuştuğunu kontrol ettim.
+- **Ders çıkarımı:** Sprint kapanışında "zorluklar" tablosunu ai-log'dan doldurmak kolay oluyor; ai-log'u iş bittiği gün yazmak bu yüzden önemli.
