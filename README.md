@@ -191,12 +191,12 @@ npm run lint                           # eslint + prettier
 npm run typecheck                      # tsc --noEmit (strict)
 ```
 
-**RAG değerlendirmesi** (30 Kasım – 1 Aralık 2026, gerçek modelle; 15 kurgusal sayfa, 21 soru; ayrıntı [ADR-006](docs/adr/ADR-006-llm-saglayici.md)):
+**RAG değerlendirmesi** (son ölçüm 10 Aralık 2026, kod dondurmadan önce, gerçek modellerle; 15 kurgusal sayfa, 21 soru; ilk ölçüm 30 Kasım – 1 Aralık'ta, sonuçlar aynı). Betikler: [`eval/compare_embeddings.py`](eval/compare_embeddings.py) ve [`eval/check_chat.py`](eval/check_chat.py), komutlar [eval/README.md](eval/README.md)'de, ayrıntı [ADR-006](docs/adr/ADR-006-llm-saglayici.md):
 
 | Ölçüt | Sonuç |
 | --- | --- |
 | Hit@1 / Hit@5 / MRR (`text-embedding-3-small`) | **1,00 / 1,00 / 1,00** (hedef Hit@5 ≥ 0,8) |
-| "Sayfalarına Sor": doğru kaynaklı cevap | 18 / 18 |
+| "Sayfalarına Sor" (`gpt-6-luna`): doğru kaynaklı cevap | 18 / 18 |
 | "Sayfalarına Sor": notlarda olmayan soruda "bulamadım" | 3 / 3 |
 | Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 |
 
