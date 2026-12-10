@@ -181,3 +181,13 @@
 - **Yapay zekanın hataları / eksikleri:** Test önce yazıldı ve düzeltmeden önce düştüğü görüldü. Testteki bir yorum satırı 100 karakter sınırını aştığı için ruff hata verdi, kısaltıldı. SonarQube ve GitHub sayılarını kendisi göremediği için bana sordu; tabloya ekran görüntülerindeki sayılar yazıldı.
 - **Bizim müdahalemiz:** SonarQube Cloud ve GitHub güvenlik sayfalarını kendim açıp sayıları kontrol ettim; testleri kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** Hata mesajları da bir sızıntı yolu olabiliyor; gizli değer taşıyabilecek her yerde girilen değerin mesaja yazılıp yazılmadığına bakmak gerekiyor.
+
+### 2026-12-08 — Umut: `@` sayfa bağlantısı (#79)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Editörde `@` yazınca sayfa seçip bağlantı eklemek, bağlantıya tıklayınca o sayfaya gitmek, silinmiş sayfaya giden bağlantıyı "silinmiş sayfa" diye göstermek (US-07, AC-07.1–07.3).
+- **Prompt (özet):** "#79'u hazırla; issue'daki 'Bitti sayılır' maddelerine ve api-contract'taki `@` notuna uy."
+- **Sonuç:** Şemaya `pageMention` satır içi türü (props: `pageId`) eklendi. `@` menüsü sayfa listesini ayrı istek atmadan sol menünün `/pages/tree` önbelleğinden alıyor. Bağlantı güncel başlığı gösteriyor; ağaçta olmayan hedef (silinmiş ya da başkasının sayfası) üstü çizili "silinmiş sayfa" olarak görünüyor, tıklanamıyor ve başlığı gösterilmiyor. 4 yeni Vitest testi (`page-mention.test.tsx`); ilk test gerçekten klavyeden `@Norm` yazıp menüden seçiyor.
+- **Yapay zekanın hataları / eksikleri:** İlk denemede jsdom'da öneri menüsü açılmadı: BlockNote menünün konumunu `elementFromPoint`, `getClientRects` gibi tarayıcı fonksiyonlarıyla hesaplıyor, jsdom'da bunlar yok. `tests/setup.ts`'e boş değer döndüren yer tutucular eklendi. Bileşen ile yardımcıları aynı dosyaya koyduğu için ESLint (react-refresh) uyardı; dosyalar ayrıldı. Mevcut `PageEditor` testi artık sayfa ağacını okuduğu için `QueryClientProvider` olmadan çalışmadı, düzeltildi.
+- **Bizim müdahalemiz:** Testlerin hata yakaladığı kod bilerek bozularak denendi: Tıklama hedefi, silinmiş sayfa kontrolü ve eklenen sayfa kimliği tek tek bozulunca ilgili test düştü. Editörün ürettiği JSON backend'in `PageContent` doğrulamasından geçirildi; kabul edildi ve `mentioned_page_ids()` doğru kimliği buldu. Testleri kendi bilgisayarımda çalıştırdım ve kodu satır satır okudum.
+- **Ders çıkarımı:** Başka kullanıcının sayfasına giden bağlantıda başlığı göstermemek, "silinmiş sayfa" ile aynı görünüm sayesinde ek bir uç nokta olmadan bilgi sızıntısını da önlüyor.
