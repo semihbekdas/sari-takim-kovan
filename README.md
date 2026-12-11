@@ -260,16 +260,16 @@ Ders rehberindeki her değerlendirme kriteri ve projedeki karşılığı:
 
 | Kriter (ders rehberi) | Projede nasıl karşılanıyor | Kanıt |
 | --- | --- | --- |
-| **Takım:** yakın ağırlıkta katkı | 3 dengeli dikey iş paketi, herkes kendi modülünün sahibi, haftalık `git shortlog` kontrolü | [PLAN.md](docs/PLAN.md), GitHub Insights |
-| **Dil Modeli:** en az bir yapay zeka aracı, kullanımı belgelenmiş | Ürün içinde embedding + RAG; geliştirmede Claude Code, claude.ai ve Codex | § 7, [ai-log](docs/ai-log/README.md) |
-| **Geliştirme Süreci:** GitHub, gerçekçi commit geçmişi, anlamlı mesajlar, ≥ 3 PR | Feature branch + PR + review, Conventional Commits, squash yok, haftalara yayılmış iş | [KURALLAR.md](KURALLAR.md), commit geçmişi |
-| **Teknik Borç:** A kalite, ölçüm aracı | SonarQube Cloud her PR'da | § 10, Sonar raporu |
-| **Güvenlik** | Kimlik doğrulama, yetkilendirme testleri, prompt injection önlemi, anahtar yönetimi | § 10, [architecture.md § 9](docs/architecture.md#9-güvenlik) |
+| **Takım:** yakın ağırlıkta katkı | 3 dengeli dikey iş paketi, herkes kendi modülünün sahibi, haftalık `git shortlog` kontrolü | [PLAN.md](docs/PLAN.md), [katkı grafiği](https://github.com/semihbekdas/sari-takim-kovan/graphs/contributors) |
+| **Dil Modeli:** en az bir yapay zeka aracı, kullanımı belgelenmiş | Ürün içinde embedding + RAG; geliştirmede Claude Code, claude.ai ve Codex | [§ 7](#7-kullanılan-yapay-zeka-araçları), [ai-log](docs/ai-log/README.md) |
+| **Geliştirme Süreci:** GitHub, gerçekçi commit geçmişi, anlamlı mesajlar, ≥ 3 PR | Feature branch + PR + review, Conventional Commits, squash yok, haftalara yayılmış iş | [KURALLAR.md](KURALLAR.md), [commit geçmişi](https://github.com/semihbekdas/sari-takim-kovan/commits/main), [PR'lar](https://github.com/semihbekdas/sari-takim-kovan/pulls?q=is%3Apr+is%3Amerged) |
+| **Teknik Borç:** A kalite, ölçüm aracı | SonarQube Cloud her PR'da | [§ 10](#10-kod-kalitesi-ve-güvenlik), [Sonar raporu](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) |
+| **Güvenlik** | Kimlik doğrulama, yetkilendirme testleri, prompt injection önlemi, anahtar yönetimi | [§ 10](#10-kod-kalitesi-ve-güvenlik), [architecture.md § 9](docs/architecture.md#9-güvenlik) |
 | **Mimari Uyum** | Araştırılarak seçilmiş ve belgelenmiş mimari + ADR'ler; import-linter ile otomatik denetim | [mimari-secimi.md](docs/mimari-secimi.md), [architecture.md](docs/architecture.md) |
 | **Okunabilirlik** | Kod kuralları, ruff/eslint, düşük karmaşıklık, review | [KURALLAR.md](KURALLAR.md) § 4 |
 | **Test Edilebilirlik:** birim + entegrasyon | Port/adapter, birim + entegrasyon + kabul testleri, AC ↔ test izlenebilirliği | [test-strategy.md](docs/test-strategy.md) |
 | **Dokümantasyon:** mimari, AI araçları, zorluklar | Bu README + `docs/` | Bu dosya |
-| **Veritabanı** | PostgreSQL + Qdrant | § 6 |
+| **Veritabanı** | PostgreSQL + Qdrant | [§ 6](#6-veritabanı) |
 | **Sunum:** ≤ 25 dk, koda hakimiyet | Herkes kendi iş paketini anlatır; review'lar sayesinde diğer modülleri de bilir; 2 prova | [PLAN.md](docs/PLAN.md) |
 
 ## 13. Proje Yönetimi ve Ekip

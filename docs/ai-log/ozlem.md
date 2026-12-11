@@ -131,3 +131,13 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. AC-02.5'in yalnızca giriş denemeleri için tanımlı olduğu, `/chat` ve `/search` için ayrı bir kabul ölçütü olmadığı satırda açıkça belirtildi.
 - **Bizim müdahalemiz:** Üç satırı ADR-008 ve README § 10 ile karşılaştırarak okudum, çelişki olmadığını kontrol ettim.
 - **Ders çıkarımı:** Bilinçli kabul edilen bir risk de tehdit modeline yazılmalı; yazılmazsa fark edilmemiş bir açık gibi görünür.
+
+### 2026-12-11 — Özlem: README ve Sonar son kontrolü, payım (#87)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Kod donmasından önce #87'deki maddeleri kendi payım için kontrol etmek: README § 12'deki kanıt bağlantıları, § 11'de kendi paketimden zorluk satırı, ai-log'umda boş alan, kimlik/içerik/arama belgelerinin kodla uyumu ve Sonar durumu.
+- **Prompt (özet):** "#87'yi kontrol et: README'deki bütün bağlantıları ve başlık çapalarını dene, § 12'de bağlantısı olmayan kanıtları bul. ai-log'umda boş alan var mı bak. api-contract'taki kimlik ve arama satırlarını koddaki router ve şemalarla karşılaştır. Önce bulduklarını bana göster."
+- **Sonuç:** Belgelerdeki göreli bağlantıların ve başlık çapalarının hepsi çalışıyor. § 12'de "GitHub Insights", "commit geçmişi", "Sonar raporu" ve § numaraları düz yazıydı; tıklanabilir bağlantı yapıldı. § 11'de paketimden iki satır var (7 ve 9), ai-log'umda boş alan yok. Kimlik ve arama uç noktaları sözleşmeyle uyumlu; yalnız boşluktan oluşan arama sorgusu 422 dönüyor. `main`'de Sonar kalite kapısı geçiyor (yeni kodda 0 bulgu, 0 güvenlik noktası).
+- **Yapay zekanın hataları / eksikleri:** Belgelerin koddan farklı olduğu yerleri (yapılmayan uç noktalar, `mode=keyword`) Semih'in açık PR'ı (#96) zaten düzelttiği için bu PR'a almadı; ikisi aynı satırları değiştirip çakışmasın diye. Sonar'ın genel A derecelerini ve GitHub güvenlik uyarılarını erişimi olmadığı için kendisi göremedi.
+- **Bizim müdahalemiz:** Sonar sayfasındaki genel dereceleri ve GitHub'daki güvenlik uyarıları sekmesini kendim açıp kontrol ettim. Bağlantıları telefondan tıklayarak denedim.
+- **Ders çıkarımı:** "Kanıt" sütunundaki düz yazı hoca için kanıt değil; tıklanabilir bağlantı olunca kontrolü kolaylaşıyor.
