@@ -149,6 +149,8 @@ class InMemoryPageTransactions:
         self.pages[page.id] = page
 
     def delete_tree(self, *, owner_id: UUID, page_id: UUID, now: datetime) -> int:
+        if self.get(owner_id=owner_id, page_id=page_id) is None:
+            return 0  # SQL deposu gibi: başkasının ya da silinmiş sayfasına dokunulmaz
         doomed = [page_id]
         for current_id in doomed:  # liste büyüdükçe alt sayfalar da dolaşılır
             doomed.extend(page.id for page in self._live(owner_id) if page.parent_id == current_id)
