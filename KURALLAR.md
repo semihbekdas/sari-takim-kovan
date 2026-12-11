@@ -131,7 +131,7 @@ Ayrıntı: [`docs/test-strategy.md`](docs/test-strategy.md)
 - Test türleri: **birim** (domain/application), **entegrasyon** (gerçek PostgreSQL + Qdrant, Testcontainers), **kabul** (API senaryoları); *(Could)* birkaç Playwright duman testi.
 - Testler gerçek yapay zeka API'si çağırmaz; fake sağlayıcılar kullanılır.
 - Hata yolları da test edilir (geçersiz girdi, yetkisiz erişim, servis kapalı) — *negative path testing*.
-- Assert içermeyen test, `skip` ile kapatılmış test, coverage'tan dosya hariç tutma **yasak**. Tek istisna: Docker gerektiren entegrasyon testleri Docker kapalı bir makinede atlanır; **CI'da Docker zorunludur** (`KOVAN_REQUIRE_DOCKER=1`), yoksa test hata verir. Sayfa API'sinin kabul testleri Docker yoksa bellek içi depoyla yine çalışır. Sonar'ın kapsam koşulu yalnızca backend içindir: Frontend kodu analiz edilir ama kapsam hesabına girmez (ADR-010).
+- Assert içermeyen test, `skip` ile kapatılmış test, coverage'tan dosya hariç tutma **yasak**. Tek istisna: Docker gerektiren entegrasyon testleri Docker kapalı bir makinede atlanır; **CI'da Docker zorunludur** (`KOVAN_REQUIRE_DOCKER=1`), yoksa test hata verir. Sayfa API'sinin kabul testleri Docker yoksa bellek içi depoyla yine çalışır. Kapsam backend ve frontend için birlikte ölçülür; frontend'de eşiklerin (satır %95, dal %90) altına düşmek CI'ı kırar (ADR-010).
 - Yeni kod, mevcut testleri kırmadan gelir.
 
 ---

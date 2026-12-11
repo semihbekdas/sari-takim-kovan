@@ -48,4 +48,11 @@ describe("toFormErrors", () => {
 
     expect(toFormErrors(error).form).toBe("Sunucuya ulaşılamadı.");
   });
+
+  it("shows a generic message for an error that is not from the API", () => {
+    expect(toFormErrors(new TypeError("x is undefined"))).toEqual({
+      form: "Beklenmeyen bir hata oluştu.",
+      fields: {},
+    });
+  });
 });

@@ -187,6 +187,7 @@ uv run lint-imports                    # mimari katman kuralları
 
 cd ../frontend
 npm test                               # Vitest
+npm run test:coverage                  # Vitest + kapsam raporu (frontend/coverage/)
 npm run lint                           # eslint + prettier
 npm run typecheck                      # tsc --noEmit (strict)
 ```

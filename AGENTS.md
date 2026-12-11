@@ -68,5 +68,5 @@ uv run ruff check . ../eval && uv run ruff format --check . ../eval
 uv run mypy                               # strict tip kontrolü
 uv run lint-imports                       # mimari kontrol
 uv run uvicorn kovan.main:create_app --factory --reload
-cd ../frontend && npm test && npm run lint && npm run build   # build = tsc + vite build
+cd ../frontend && npm run test:coverage && npm run lint && npm run build   # build = tsc + vite build
 ```

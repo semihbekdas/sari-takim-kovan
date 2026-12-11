@@ -132,6 +132,17 @@ describe("EditorPanel", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("shows 'Kaydedilemedi' when a save fails for a reason other than 409", async () => {
+    vi.mocked(updatePage).mockRejectedValue(new ApiError(503, "SERVICE_UNAVAILABLE", "Kapalı."));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+
+    expect(screen.getByText("Kaydedilemedi")).toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("shows the index status of the page (AC-12.1)", async () => {
     vi.mocked(updatePage).mockResolvedValue(saved(2));
     renderPanel();

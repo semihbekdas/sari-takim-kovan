@@ -44,4 +44,8 @@ describe("highlight", () => {
   it("returns nothing for an empty snippet", () => {
     expect(highlight("", "arama")).toEqual([]);
   });
+
+  it("keeps the snippet whole when the query has no word to mark", () => {
+    expect(highlight("Normal form", "a b")).toEqual([{ text: "Normal form", match: false }]);
+  });
 });

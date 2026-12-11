@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { askQuestion, type ChatAnswer } from "../../../src/api/chat";
-import { ApiError } from "../../../src/api/client";
+import { ApiError, NETWORK_ERROR } from "../../../src/api/client";
 import { getHealth } from "../../../src/api/health";
 import { getPage, getPageTree } from "../../../src/api/pages";
 import { renderApp } from "../renderApp";
@@ -131,6 +131,19 @@ describe("ChatPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Yapay zeka servisine şu an ulaşılamıyor. Biraz sonra tekrar dene.",
     );
+  });
+
+  it.each([
+    [new ApiError(0, NETWORK_ERROR, "Sunucuya ulaşılamadı."), "Sunucuya ulaşılamadı."],
+    [new ApiError(500, "INTERNAL_ERROR", "Beklenmeyen bir hata oluştu."), "Cevap alınamadı."],
+    [new Error("beklenmeyen"), "Cevap alınamadı."],
+  ])("explains other failures in plain words (%s)", async (error, message) => {
+    vi.mocked(askQuestion).mockRejectedValue(error);
+    renderApp("/chat");
+
+    await ask("3NF neyi kaldırır?");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
   });
 
   it("asks the user to sign in when the session is missing", async () => {

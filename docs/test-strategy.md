@@ -132,7 +132,7 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 ruff check · ruff format --check · mypy · lint-imports
 pytest (unit + integration + acceptance) --cov
 değerlendirme betikleri fake modda (eval/compare_embeddings.py, eval/check_chat.py)
-vitest · eslint · prettier · tsc --noEmit · vite build
+vitest --coverage (satır %95, dal %90 eşikli) · eslint · prettier · tsc --noEmit · vite build
 SonarQube Cloud analizi + quality gate
 (Could: Playwright duman testleri, main'e merge sonrası)
 ```
