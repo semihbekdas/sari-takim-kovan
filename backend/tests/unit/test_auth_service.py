@@ -89,6 +89,30 @@ def test_login_with_wrong_email_or_password_gives_same_generic_error(
     assert error.value.message == INVALID_CREDENTIALS_MESSAGE
 
 
+@pytest.mark.ac("AC-02.2")
+def test_login_with_too_long_password_is_rejected_without_hashing(
+    users: InMemoryUserRepository,
+) -> None:
+    hasher = CountingPasswordHasher()
+    service = AuthService(users, hasher, FakeSessionTokenService())
+    hashes_at_start = hasher.verify_calls
+
+    with pytest.raises(AuthenticationError) as error:
+        service.login(email="ayse@ornek.com", password="x" * 129)
+
+    assert error.value.code == "INVALID_CREDENTIALS"
+    assert hasher.verify_calls == hashes_at_start
+
+
+class CountingPasswordHasher(FakePasswordHasher):
+    def __init__(self) -> None:
+        self.verify_calls = 0
+
+    def verify(self, password_hash: str, password: str) -> bool:
+        self.verify_calls += 1
+        return super().verify(password_hash, password)
+
+
 @pytest.mark.ac("AC-02.4")
 @pytest.mark.parametrize("token", [None, "", "bozuk-token"])
 def test_current_user_without_valid_token_is_unauthenticated(

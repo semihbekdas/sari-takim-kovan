@@ -27,7 +27,11 @@ _RENDERERS: list[Processor] = [
 
 # Uvicorn, uygulamayı yüklemeden önce bu logger'lara düz metin yazan kendi handler'larını takar
 # ve kayıtları köke iletmez (`propagate=False`).
-_UVICORN_LOGGERS = ("uvicorn", "uvicorn.error", "uvicorn.access")
+_UVICORN_LOGGERS = ("uvicorn", "uvicorn.error")
+
+# Uvicorn'un erişim logu her zaman kapalıdır: Arama metni adres satırında (`?q=`) durduğu için
+# kullanıcının aradığı metni loga yazardı. İstekleri middleware yol, durum ve süreyle loglar.
+_UVICORN_ACCESS_LOGGER = "uvicorn.access"
 
 
 def configure_logging(level: str) -> None:
@@ -49,15 +53,22 @@ def configure_logging(level: str) -> None:
     logging.basicConfig(handlers=[handler], level=numeric_level, force=True)
     for name in _UVICORN_LOGGERS:
         _route_to_root(logging.getLogger(name))
+    _turn_off(logging.getLogger(_UVICORN_ACCESS_LOGGER))
 
 
 def _route_to_root(uvicorn_logger: logging.Logger) -> None:
     """Uvicorn'un düz metin handler'larını kaldırır; kayıtlar köke, yani JSON handler'a gider.
 
-    Handler'ı olmayan logger'a dokunulmaz: `--no-access-log` erişim logunu handler'larını
-    kaldırıp köke iletmeyerek kapatır; köke bağlamak onu yeniden açardı.
+    Handler'ı olmayan logger'a dokunulmaz (ör. uygulama uvicorn olmadan, testte kurulduysa).
     """
     if not uvicorn_logger.handlers:
         return
     uvicorn_logger.handlers.clear()
     uvicorn_logger.propagate = True
+
+
+def _turn_off(access_logger: logging.Logger) -> None:
+    """Uvicorn'un `--no-access-log` bayrağıyla aynı etki: Handler'ı olmayan ve köke iletmeyen
+    erişim logger'ına uvicorn hiç yazmaz. Böylece kapalılık çalıştırma komutuna bağlı değildir."""
+    access_logger.handlers.clear()
+    access_logger.propagate = False
