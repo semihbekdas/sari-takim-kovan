@@ -84,6 +84,20 @@ infrastructure (PostgreSQL, Qdrant, yapay zeka API'leri, güvenlik, indeksleme)
 
 **Neden?** 3 kişilik ekip ve ~4 haftalık süre için Richards & Ford karşılaştırmasında **basitlik ve maliyette** en iyi seçenek katmanlı yapıdır; mikroservis veya event-driven bir yapı bu ölçekte "gereksiz karmaşıklık borcu" olurdu (ders Bölüm 7–8). Katmanlı yapının zayıf yanı olan test edilebilirliği **port/adapter arayüzleriyle** güçlendiriyoruz; bu, hocanın ProjectRouter örneğindeki yapının aynısıdır. Katman kuralları **import-linter** ile CI'da otomatik denetlenir. 8 mimari stil ve 6 kod organizasyonu yaklaşımının karşılaştırması [mimari-secimi.md](docs/mimari-secimi.md)'de.
 
+**Neden başka bir mimari değil?** Karar iki seviyede verildi. Ayrıntılı karşılaştırma ve puanlama [mimari-secimi.md](docs/mimari-secimi.md)'de.
+
+| Seviye | Alternatif | Neden seçilmedi |
+| --- | --- | --- |
+| Sistem stili | Mikroservis | Ayrı dağıtılan servisler, servisler arası ağ çağrıları ve ortak kimlik doğrulama 4 haftalık bir ödevde kazanç getirmeden karmaşıklık ekler (ders Bölüm 8: "gereksiz karmaşıklık borcu") |
+| Sistem stili | Service-based | En ciddi alternatifti. Ama 2–3 ayrı servis tek bir ekibe ek dağıtım ve haberleşme yükü getirir |
+| Sistem stili | Event-driven | Tek asenkron işimiz indeksleme. Onun için mesaj kuyruğu yerine veritabanındaki sürüm işareti yeterli ([ADR-005](docs/adr/ADR-005-surum-isaretli-indeksleme.md)) |
+| Kod yapısı | Klasik N-katman (port'suz) | Uygulama katmanı somut veritabanına ve yapay zeka SDK'larına bağlanırdı. Testte dil modelini ve Qdrant'ı taklit etmek zorlaşırdı |
+| Kod yapısı | Tam Clean Architecture | Her kullanım durumu için ayrı sınıflar ve presenter'lar. Özellik başına çok dosya, yapay zeka ajanları için de çok kalıp kod |
+| Kod yapısı | Tam Hexagonal | Fikri zaten kullanıyoruz (dış servisler port'ların arkasında). Terminolojisi ağır, çekirdeğin içi kendiliğinden katmanlı değil |
+| Kod yapısı | Vertical slice | Katman sınırı olmadığı için mimari uyumu göstermek zorlaşır, ajanlarla kod tekrarı riski artar |
+
+Ekip puanlamasında (7 ölçüt, 35 üzerinden) seçilen yapı 33 aldı. En yakın alternatif klasik N-katman 27, tam Hexagonal 26 aldı.
+
 ## 5. Teknolojiler
 
 | Alan | Teknoloji | Neden (ADR) |
@@ -133,11 +147,24 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 | Araç | Kullanım |
 | --- | --- |
 | Claude Code | Doküman taslakları, kod ve test üretimi, refactoring, review desteği (Semih, Özlem) |
-| Claude (claude.ai) | Kod ve test taslakları, sohbet üzerinden (Umut) |
-| Codex | GitHub'da her PR'ı otomatik inceleyen bot ve yerel `codex review`; farklı bir sağlayıcının modeli olduğu için Claude'un gözden kaçırdıklarını yakalıyor |
+| Claude (claude.ai) | Kod ve test taslakları ve review'lara hazırlık, sohbet üzerinden. Bir işte Claude Code da kullanıldı (Umut) |
+| Codex | Semih'in açtığı PR'ları GitHub'da otomatik inceleyen bot (entegrasyon Semih'in hesabına bağlı) ve yerel `codex review`. Farklı bir sağlayıcının modeli olduğu için Claude'un gözden kaçırdıklarını yakalıyor. Umut'un ve Özlem'in PR'ları ekip review'larıyla incelendi |
 | `AGENTS.md` / `CLAUDE.md` | Ajanların uyması gereken mimari, kod ve test kuralları |
 
 **Agentic Engineering yaklaşımı:** Yapay zekanın ürettiği her çıktı, commit'i atan kişi tarafından okunur, test edilir ve gerekirse düzeltilir. Önemli prompt'lar, yapay zekanın hataları ve düzeltmelerimiz **[docs/ai-log/](docs/ai-log/README.md)** klasöründedir (her üyenin ayrı dosyası var).
+
+**Yapay zekanın hataları nasıl yakalandı?** Yapay zekanın yazdığı kod çoğu zaman çalışıyordu ama bazen güvensiz ya da eksikti. Bunları dört kontrol katmanı yakaladı: otomatik testler, SonarQube Cloud, Codex review'u ve ekip review'u. Birkaç örnek (tamamı § 11'de ve ai-log'da):
+
+| Yapay zekanın hatası | Nasıl yakalandı | Nerede |
+| --- | --- | --- |
+| CI'daki paket kurulumu, paketlerin kurulum betiklerini çalıştırabiliyordu | SonarQube Cloud, güvenlik derecesi C | PR #1 |
+| Sohbet adresi boşken API anahtarı ve sorular ortamdaki başka bir adrese gidebiliyordu | Codex review'u | PR #20 |
+| Atıf temizleyen düzenli ifade 50.000 boşlukta 6 saniye sürüyordu | SonarQube Cloud | PR #63 |
+| Giriş ekranı kullanıcıyı başka bir siteye yönlendirebiliyordu (açık yönlendirme) | Ekip review'u | PR #66 |
+| Sohbet modeli olarak sunumdan önce kapatılacak bir model önerildi | Sağlayıcının resmî sayfasıyla kontrol | PR #64 |
+| Ölçüm betiği, modelin cevap üretemediği durumu da doğru "bulamadım" sayıyordu | Codex review'u, testle sabitlendi | PR #88 |
+
+**Çalışma düzeni ve ai-log tarihleri:** İlk haftada (16–22 Kasım) belgeler ve bazı modüllerin ilk taslakları yapay zekayla birlikte hazırlandı. Bu taslaklar repoya toplu hâlde konmadı: Her biri planlandığı sprintte gözden geçirildi, testleri tamamlandı ve küçük PR'lar hâlinde review'dan geçerek merge edildi. ai-log'daki kayıt tarihi işin commit edildiği gündür. Taslağı daha önce hazırlanan işlerin bazı kayıtlarında taslağın tarihi ayrıca belirtilmiştir (ör. "Sayfalarına Sor" backend'i, #49).
 
 ## 8. Kurulum ve Çalıştırma
 
