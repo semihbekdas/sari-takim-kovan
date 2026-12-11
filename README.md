@@ -155,7 +155,7 @@ docker compose up -d                 # PostgreSQL + Qdrant (durum: docker compos
 cd backend
 uv sync                              # Python 3.12 yoksa uv kendisi indirir
 uv run alembic upgrade head          # tabloları oluşturur/günceller
-uv run uvicorn kovan.main:create_app --factory --reload
+uv run uvicorn kovan.main:create_app --factory --reload --no-access-log   # arama metni loga düşmesin
 # API: http://localhost:8000/api/v1/health · Swagger: http://localhost:8000/api/docs
 # /api/v1/health/ready: PostgreSQL ve Qdrant çalışıyorsa 200, biri ulaşılamazsa 503
 

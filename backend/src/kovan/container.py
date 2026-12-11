@@ -10,7 +10,6 @@ from kovan.application.auth_service import AuthService
 from kovan.application.chat_service import ChatService
 from kovan.application.health import ReadinessService
 from kovan.application.page_service import PageService
-from kovan.application.ports.retrieval import ChunkRetriever
 from kovan.application.search_service import SearchService
 
 
@@ -19,8 +18,6 @@ class Container:
     readiness: ReadinessService
     auth: AuthService
     pages: PageService
-    # Arama (#54) ve "Sayfalarına Sor" (#49) için parça getirme (architecture.md § 5.3).
-    retrieval: ChunkRetriever
     search: SearchService
     chat: ChatService
     # Oturum çerezine `Secure` eklensin mi (ADR-008: prod'da evet).

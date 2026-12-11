@@ -67,6 +67,6 @@ uv run pytest --cov                       # testler (fake yapay zeka; Docker kap
 uv run ruff check . ../eval && uv run ruff format --check . ../eval
 uv run mypy                               # strict tip kontrolü
 uv run lint-imports                       # mimari kontrol
-uv run uvicorn kovan.main:create_app --factory --reload
+uv run uvicorn kovan.main:create_app --factory --reload --no-access-log
 cd ../frontend && npm test && npm run lint && npm run build   # build = tsc + vite build
 ```

@@ -209,3 +209,14 @@
 - **Kararlar:** Sayfa ve soru okuyucusu `compare_embeddings.py` ile ortak, iki betik aynı biçimi kullanıyor. Eşik, parça sayısı ve modeller uygulamanın ayarlarından okunuyor, böylece bir ayar değişirse ölçüm de onu kullanıyor. Gerçek modelle ölçüm CI'a konmadı, çünkü ücretli ve anahtar istiyor.
 - **Yapay zekanın hataları / eksikleri:** Codex incelemede iki eksik buldu. Betik, model cevap üretemediğinde dönen "Bu soruya cevap üretilemedi." sonucunu da doğru bir "bulamadım" sayıyordu ve bu, sonucu olduğundan iyi gösterebilirdi. Artık yalnızca gerçek "bulamadım" cevabı sayılıyor. Puanlama mantığının testi de yoktu. 13 birim testi eklendi, eski mantıkla çalıştırıldığında ilgili test kırmızıya düşüyor. Ortak okuyucudaki değişikliğin embedding ölçümünü etkilemediği, eski ve yeni betiğin fake moddaki çıktıları karşılaştırılarak doğrulandı.
 - **Bizim müdahalemiz:** İşin kapsamını biz belirledik. Betik ile gerçek modelle yapılacak son ölçümü iki ayrı issue'ya böldük ve sonuçların README'deki tabloyla aynı tanımla sayılmasını istedik. Codex'in iki bulgusunu da kabul edip aynı PR'da düzelttirdik. Özlem'in review önerisiyle, yasak ifadesi yazılmamış bir injection sorusu artık sessizce geçmiyor, okuyucu hata veriyor.
+
+### 2026-12-11 — Denetim bulgularından küçük kod düzeltmeleri (İP-C)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Kriterlere göre yapılan bağımsız incelemenin bulduğu küçük güvenlik, mimari ve okunabilirlik eksiklerini kod dondurmadan önce kapatmak.
+- **Prompt (özet):** İncelemedeki düşük ve orta önemli kod bulgularının doğrulanıp düzeltilmesi istendi.
+- **Sonuç:** Girişte 128 karakterden uzun şifre hash'lenmeden genel hatayla reddediliyor (testli). E-posta kayıtta ve girişte aynı fonksiyonla normalleştiriliyor. uvicorn erişim logu kapatıldı, arama metni artık loga düşmüyor. import-linter'a iki kural eklendi: infrastructure API'yi kullanamaz, iç katmanlar `starlette`, `pydantic_settings`, `psycopg`, `argon2` ve ayarlar modülünü de kullanamaz. Hiç okunmayan `Container.retrieval` alanı kaldırıldı. `create_app` servis kurulumu ve uygulama kurulumu olarak üç fonksiyona bölündü.
+- **Kararlar:** Giriş denemesi sınırı (rate limit) bu işe girmedi, Should olarak tehdit modelinde yazılı. `.mailmap` eklenmedi, çünkü ekip üyelerinin kişisel e-posta adreslerinin bir dosyaya yazılması gerekirdi.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Yeni import kurallarının mevcut kodu bozmadığı lint-imports ile, davranışın değişmediği testlerle doğrulandı.
+- **Bizim müdahalemiz:** Hangi bulguların bu PR'a gireceğine biz karar verdik ve e-posta adreslerini repoya yazmamayı seçtik.
+- **Ders çıkarımı:** Mimari kurallar yalnızca belgede değil, araçla denetlendiğinde gerçekten korunur. Kural listesi kodla birlikte büyümeli.
