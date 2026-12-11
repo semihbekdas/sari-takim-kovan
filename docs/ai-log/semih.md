@@ -232,6 +232,17 @@
 - **Bizim müdahalemiz:** Test sayılarının #91 merge edildikten sonra yazılmasını biz istedik, böylece `@` bağlantısının testleri de sayıya girdi.
 - **Ders çıkarımı:** Belgeye yazılan her sayı ve iddia kaynağından doğrulanmalı. Entegrasyon testleriyle ilgili ilk cümle, bağımsız bir incelemede fazla iddialı bulunup düzeltildi.
 
+### 2026-12-11 — Denetim bulgularından küçük kod düzeltmeleri (İP-C)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Kriterlere göre yapılan bağımsız incelemenin bulduğu küçük güvenlik, mimari ve okunabilirlik eksiklerini kod dondurmadan önce kapatmak.
+- **Prompt (özet):** İncelemedeki düşük ve orta önemli kod bulgularının doğrulanıp düzeltilmesi istendi.
+- **Sonuç:** Girişte 128 karakterden uzun şifre hash'lenmeden genel hatayla reddediliyor (testli). E-posta kayıtta ve girişte aynı fonksiyonla normalleştiriliyor. uvicorn erişim logu kapatıldı, arama metni artık loga düşmüyor. Özlem'in review notuyla bu kapatma çalıştırma komutundaki bayraktan çıkarılıp koda (`logging_config.py`) taşındı. import-linter'a iki kural eklendi: infrastructure API'yi kullanamaz, iç katmanlar `starlette`, `pydantic_settings`, `psycopg`, `argon2` ve ayarlar modülünü de kullanamaz. Hiç okunmayan `Container.retrieval` alanı kaldırıldı. `create_app` servis kurulumu ve uygulama kurulumu olarak üç fonksiyona bölündü.
+- **Kararlar:** Giriş denemesi sınırı (rate limit) bu işe girmedi, Should olarak tehdit modelinde yazılı. `.mailmap` eklenmedi, çünkü ekip üyelerinin kişisel e-posta adreslerinin bir dosyaya yazılması gerekirdi.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Yeni import kurallarının mevcut kodu bozmadığı lint-imports ile, davranışın değişmediği testlerle doğrulandı.
+- **Bizim müdahalemiz:** Hangi bulguların bu PR'a gireceğine biz karar verdik ve e-posta adreslerini repoya yazmamayı seçtik.
+- **Ders çıkarımı:** Mimari kurallar yalnızca belgede değil, araçla denetlendiğinde gerçekten korunur. Kural listesi kodla birlikte büyümeli.
+
 ### 2026-12-11 — Docker olmadan da yüksek test kapsamı (Ortak)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)

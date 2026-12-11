@@ -102,6 +102,16 @@
 - **Bizim müdahalemiz:** İşi arka taraf ve ekran olarak iki ayrı PR'a böldük; böylece her biri ayrı incelenebildi. Sonuçların sayfa bazında gruplanmasını Semih'in #62'deki kararına göre uyguladık (60 parça getir, her sayfadan en iyisini al, ilk 20'yi göster). Arama ekranının ekran görüntülerini inceledim, kodu ve testleri kontrol edip göndermeden önce onay verdim. Ekran PR'ının arka taraf PR'ına bağlı olduğunu ve önce onun merge edilmesi gerektiğini takip ettim.
 - **Ders çıkarımı:** Anlamsal aramada sonuç sorgunun kelimelerini içermeyebilir; bu yüzden vurgulama sadece yardımcı olur, sonucun neden geldiğini bölüm yolu daha iyi anlatıyor.
 
+### 2026-12-07 — Özlem: kabul kriteri ↔ test izlenebilirlik matrisi (#80)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** `docs/test-strategy.md` § 5'teki planlanan test adlarını gerçek test adlarıyla değiştirmek ve testi eksik Must kabul kriteri kalıp kalmadığını kontrol etmek (PLAN Sprint 4).
+- **Prompt (özet):** "#80'i yap: `grep -rn 'pytest.mark.ac' backend/tests` çıktısından ve `frontend/tests` altındaki test adlarından her kabul kriterinin karşısına gerçek test adlarını yaz. Testi olmayan Must kriter varsa listele."
+- **Sonuç:** PR #89. AC-07.1–07.3 dışındaki her Must kriterin karşısında en az bir gerçek test var. AC-07.x `@` sayfa bağlantısıyla (#79) gelecek; AC-10.1 karşısına ADR-006'ya göre "RAG değerlendirme" yazıldı. Yapılmış Should özellik olmadığı tabloda tek cümleyle belirtildi. Tablodaki her test adının repoda gerçekten var olduğu tek tek kontrol edildi.
+- **Yapay zekanın hataları / eksikleri:** Tabloda yanlış ad bulunmadı. Ancak yöntem yalnızca AC işareti taşıyan testleri yakalıyor: `tests/unit/test_pages.py`'deki başlık, sürüm ve indeks durumu testleri işaretsiz olduğu için tabloya girmedi.
+- **Bizim müdahalemiz:** Tabloyu göndermeden önce tam metin olarak okuyup onayladım. #79 henüz bitmediği için PR'ı açık tutup AC-07 satırını #79 merge olunca aynı PR'a eklemeye karar verdim.
+- **Ders çıkarımı:** Testlere AC işareti koymak bu tabloyu ayrı bir betik yazmadan çıkarmayı sağladı; işaretsiz kalan test tabloda görünmediği için yeni testlerde işareti unutmamak gerekiyor.
+
 ### 2026-12-08 — Özlem: Sprint 3 kapanışı, README ve PLAN (#81)
 - **Kim:** Özlem
 - **Araç / model:** Claude Code
@@ -111,3 +121,13 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Yalnızca PLAN'da #77 için "onaylı, merge bekliyor" yazılmıştı; PR aynı gün merge edilince cümle eskidi. Semih'in review'u üzerine "8 Aralık'ta merge edildi" olarak düzeltildi.
 - **Bizim müdahalemiz:** Değişen satırları tek tek okudum; PR numaralarını GitHub'daki listeyle karşılaştırdım, § 11'deki zorlukların ekipte gerçekten yaşadıklarımızla uyuştuğunu kontrol ettim.
 - **Ders çıkarımı:** Sprint kapanışında "zorluklar" tablosunu ai-log'dan doldurmak kolay oluyor; ai-log'u iş bittiği gün yazmak bu yüzden önemli.
+
+### 2026-12-09 — Özlem: tehdit modeline eksik üç satır (#83)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** architecture.md § 9'daki tehdit modelinde eksik kalan, bilinçli kabul edilmiş üç riski yazmak: maliyet kötüye kullanımı, çalınan oturum çerezi, silinen içeriğin veritabanında kalması.
+- **Prompt (özet):** "#83'ü hazırla: § 9, § 10, ADR-008 ve ADR-005'i oku; her satırı koda bakarak doğrula, kanıt sütununa gerçek AC ve test adlarını yaz; README § 10 ile çelişmesin. Önce metni bana göster."
+- **Sonuç:** § 9'a üç satır eklendi. Kodda kontrol edildi: `/chat` ve `/search` giriş istiyor ama istek sınırı yok; çıkış token'ı iptal etmiyor; silinen sayfa aramadan hemen düşüyor (AC-06.1 testi).
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. AC-02.5'in yalnızca giriş denemeleri için tanımlı olduğu, `/chat` ve `/search` için ayrı bir kabul ölçütü olmadığı satırda açıkça belirtildi.
+- **Bizim müdahalemiz:** Üç satırı ADR-008 ve README § 10 ile karşılaştırarak okudum, çelişki olmadığını kontrol ettim.
+- **Ders çıkarımı:** Bilinçli kabul edilen bir risk de tehdit modeline yazılmalı; yazılmazsa fark edilmemiş bir açık gibi görünür.

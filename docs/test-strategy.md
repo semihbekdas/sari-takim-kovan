@@ -66,57 +66,55 @@ Kapsam bir araçtır, amaç değildir. Frontend kodu da Sonar'da analiz edilir (
 
 ## 5. AC izlenebilirlik matrisi
 
-Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktısından bir kez güncellenir *(Ortak / Sprint 4)*; ayrı bir betik yazılmaz. Tablodaki test adları planlanan adlardır:
+Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktısından ve `frontend/tests/` altındaki test adlarından güncellenir *(Ortak / Sprint 4)*; ayrı bir betik yazılmaz. Aşağıdaki adlar **gerçek test adlarıdır** (11 Aralık 2026, `main`). Frontend testleri `dosya › test adı` biçimindedir.
 
-| AC | Seviye | Planlanan test |
+🟥 Must kriterler:
+
+| AC | Seviye | Test |
 | --- | --- | --- |
-| AC-01.1 | Kabul | `test_register_with_valid_data_returns_201_without_password` |
-| AC-01.2 | Kabul | `test_register_with_existing_email_case_insensitive_returns_409` |
-| AC-01.3 | Birim + Kabul | `test_register_with_short_password_returns_422` |
-| AC-01.4 | Entegrasyon | `test_registered_user_password_is_stored_as_argon2_hash` |
-| AC-02.1 | Kabul | `test_login_sets_httponly_samesite_strict_cookie` |
-| AC-02.2 | Kabul | `test_login_with_wrong_password_returns_generic_401` |
-| AC-02.3 | Kabul | `test_logout_clears_cookie_and_blocks_access` |
-| AC-02.4 | Kabul + Frontend | `test_protected_endpoint_without_session_returns_401` |
-| AC-02.5 🟧 | Kabul | `test_sixth_failed_login_within_minute_returns_429` |
-| AC-03.1 | Birim | `test_page_with_blank_title_gets_default_title` |
-| AC-03.2 | Birim | `test_page_title_longer_than_200_raises_rule_r03` |
+| AC-01.1 | Kabul + Frontend | `test_register_with_valid_data_returns_201_without_password`<br>`AuthScreens.test.tsx › logs the new user in and opens the home page` |
+| AC-01.2 | Birim + Kabul + Frontend | `test_register_with_same_email_in_other_case_is_conflict`<br>`test_register_with_existing_email_case_insensitive_returns_409`<br>`AuthScreens.test.tsx › shows an already registered email under the email field`<br>`formErrors.test.ts › puts an already registered email (409) under the email field` |
+| AC-01.3 | Birim + Kabul + Frontend | `test_invalid_email_is_rejected_with_r01`<br>`test_password_outside_limits_is_rejected_with_r02`<br>`test_register_with_short_password_saves_nothing`<br>`test_register_with_invalid_email_saves_nothing`<br>`test_register_with_short_password_returns_422`<br>`test_register_with_invalid_email_returns_422`<br>`AuthScreens.test.tsx › shows a short password error under the password field`<br>`formErrors.test.ts › puts a short password (R-02) under the password field`<br>`formErrors.test.ts › puts an invalid email (R-01) under the email field` |
+| AC-01.4 | Kabul | `test_registered_user_password_is_stored_as_argon2_hash` |
+| AC-02.1 | Birim + Kabul | `test_login_with_correct_credentials_returns_token_of_that_user`<br>`test_login_sets_httponly_samesite_strict_cookie`<br>`test_login_without_remember_me_sets_browser_session_cookie`<br>`test_after_login_me_returns_current_user_without_password`<br>`test_register_login_me_logout_with_real_database` |
+| AC-02.2 | Birim + Kabul + Frontend | `test_login_with_wrong_email_or_password_gives_same_generic_error`<br>`test_login_with_wrong_password_returns_generic_401`<br>`AuthScreens.test.tsx › shows the generic message for wrong credentials`<br>`formErrors.test.ts › shows the generic 401 for the whole form, not for a field` |
+| AC-02.3 | Kabul + Frontend | `test_logout_clears_cookie_and_blocks_access`<br>`AuthScreens.test.tsx › signs out and goes to the login screen`<br>`SessionFlow.test.tsx › drops the previous user's cached pages when another user signs in` |
+| AC-02.4 | Birim + Kabul + Frontend | `test_expired_token_is_rejected`<br>`test_current_user_without_valid_token_is_unauthenticated`<br>`test_protected_endpoint_without_session_returns_401`<br>`test_protected_endpoint_with_expired_or_broken_session_returns_401`<br>`test_pages_without_session_return_401`<br>`test_chat_requires_a_session`<br>`AuthScreens.test.tsx › sends the user to login when there is no session, then back after login`<br>`SessionFlow.test.tsx › sends the user to login when the session expires on a page`<br>`session.test.ts › carries the current address so the user can come back after login`<br>`session.test.ts › re-checks the session when any request gets 401` |
+| AC-03.1 | Kabul + Frontend | `test_create_page_without_title_gets_default_title`<br>`PageTree.test.tsx › creates a page, refreshes the menu and opens the new page` |
+| AC-03.2 | Kabul | `test_create_page_with_title_longer_than_200_returns_422` |
 | AC-03.3 | Kabul | `test_get_own_page_returns_content_version_status_breadcrumbs` |
 | AC-03.4 | Kabul | `test_get_other_users_page_returns_404` |
-| AC-04.1 | Frontend | `autosave.test.ts › saves 1s after typing stops` |
-| AC-04.2 | Kabul | `test_saved_content_round_trips_all_allowed_block_types` |
-| AC-04.3 | Birim + Kabul + Frontend | `test_update_with_stale_version_returns_409` |
-| AC-04.4 | Birim | `test_content_with_table_block_is_rejected` |
-| AC-04.5 | Entegrasyon | `test_update_increments_version_and_marks_page_pending` |
-| AC-05.1 | Kabul | `test_child_page_appears_under_parent_sorted_by_title` |
-| AC-05.2 | Kabul | `test_breadcrumbs_list_ancestors_in_order` |
+| AC-04.1 | Frontend | `EditorPanel.test.tsx › saves one second after typing stops and shows 'Kaydedildi'` |
+| AC-04.2 | Kabul | `test_update_increments_version_and_keeps_new_content` |
+| AC-04.3 | Kabul + Frontend | `test_update_with_stale_version_returns_409_and_keeps_content`<br>`EditorPanel.test.tsx › warns on 409, stops saving and reloads the page on request` |
+| AC-04.4 | Birim + Kabul | `test_forbidden_types_are_rejected`<br>`test_link_that_is_not_http_or_https_is_rejected`<br>`test_link_with_non_text_inside_is_rejected`<br>`test_unexpected_shapes_are_rejected`<br>`test_type_or_level_that_is_not_text_or_number_is_rejected`<br>`test_too_deep_nesting_is_rejected`<br>`test_content_larger_than_512_kb_is_rejected`<br>`test_update_with_disallowed_block_type_returns_422` |
+| AC-04.5 | Kabul | `test_update_increments_version_and_keeps_new_content` |
+| AC-05.1 | Entegrasyon + Kabul + Frontend | `test_tree_sorts_titles_in_turkish_alphabetical_order`<br>`test_tree_shows_child_under_parent_and_hides_other_users_pages`<br>`PageTree.test.tsx › shows a child page under its parent` |
+| AC-05.2 | Entegrasyon + Kabul + Frontend | `test_breadcrumbs_list_ancestors_from_the_top`<br>`test_get_own_page_returns_content_version_status_breadcrumbs`<br>`PageView.test.tsx › shows the breadcrumb above the open page` |
 | AC-05.3 | Kabul | `test_create_page_under_other_users_parent_returns_404` |
-| AC-05.4 🟧 | Kabul | `test_move_page_moves_whole_subtree` |
-| AC-05.5 🟧 | Birim | `test_move_page_under_own_descendant_raises_cycle_error` |
-| AC-06.1 | Kabul | `test_deleted_page_and_children_hidden_from_tree_search_chat` |
-| AC-06.2 | Entegrasyon | `test_deleted_page_vectors_removed_by_index_loop` |
-| AC-06.3–06.5 🟧 | Kabul | `test_trash_*` |
-| AC-07.1–07.2 | Frontend | `page-mention.test.tsx` |
-| AC-07.3 | Frontend | `page-mention.test.tsx › shows deleted page` (başlıklar sayfa ağacından) |
-| AC-08.1–08.4 🟧 | Birim + Kabul | `test_backlinks_*` |
-| AC-09.1–09.3 🟧 | Kabul | `test_keyword_search_*` |
-| AC-10.1 | RAG değerlendirme | `eval/questions/*.toml` (`synonym` soruları) |
-| AC-10.2 | Entegrasyon + Kabul | `test_semantic_search_never_returns_other_users_chunks` |
-| AC-10.3 | Kabul | `test_search_reflects_updated_content_after_indexing` |
-| AC-10.4 | Kabul | `test_semantic_search_hides_deleted_page_immediately` |
-| AC-10.5 | Kabul | `test_semantic_search_returns_503_when_embedding_down` |
-| AC-11.1 | Birim + Kabul | `test_chat_answer_contains_valid_citations` |
-| AC-11.2 | Birim | `test_chat_without_relevant_chunks_does_not_call_llm` |
-| AC-11.3 | Kabul | `test_chat_context_contains_only_own_chunks` |
-| AC-11.4 | Birim + RAG değerlendirme | `test_prompt_wraps_context_in_delimiters_and_forbids_instructions` |
-| AC-11.5 | Kabul | `test_chat_returns_503_when_llm_unavailable` |
-| AC-11.6 | Birim | `test_unknown_citation_numbers_are_dropped` |
-| AC-12.1 | Kabul + Frontend | `test_page_index_status_transitions` |
-| AC-12.2 | Entegrasyon | `test_failed_indexing_retried_with_backoff_then_marked_failed` |
-| AC-12.3 | Entegrasyon | `test_indexing_same_version_twice_is_idempotent` |
-| AC-12.4 | Entegrasyon | `test_rapid_saves_trigger_single_embedding_call_after_settle` |
-| AC-12.5 | Entegrasyon | `test_shrinking_content_removes_stale_chunks` |
-| AC-13.x, AC-14.1, AC-16.x 🟧 · AC-15.x 🟨 | Kabul / Birim | İlgili iş başlarken eklenir |
+| AC-06.1 | Entegrasyon + Kabul + Frontend | `test_delete_tree_marks_page_and_all_subpages_and_bumps_their_versions`<br>`test_deleted_page_disappears_from_search_before_reindexing`<br>`test_delete_hides_page_and_subpages_everywhere`<br>`DeletePageButton.test.tsx › deletes after confirmation, removes the page from the menu and opens the parent` |
+| AC-06.2 | Birim + Entegrasyon | `test_delete_page_removes_only_that_page`<br>`test_deleted_page_vectors_are_removed`<br>`test_deleted_page_vectors_removed_by_index_loop` |
+| AC-07.1 | Frontend | `page-mention.test.tsx › adds a link to the chosen page from the @ menu` |
+| AC-07.2 | Frontend | `page-mention.test.tsx › opens the target page when the link is clicked` |
+| AC-07.3 | Frontend | `page-mention.test.tsx › shows deleted page for a target that is not in the tree` |
+| AC-10.1 | RAG değerlendirme | `eval/questions/*.toml` içindeki `synonym` soruları, puanlama: `eval/compare_embeddings.py` (fake modelle kanıtlanamaz, ADR-006) |
+| AC-10.2 | Birim + Entegrasyon | `test_other_users_chunks_are_never_returned`<br>`test_search_never_returns_other_users_chunks`<br>`test_real_qdrant_stores_and_filters_by_owner` |
+| AC-10.3 | Birim + Entegrasyon | `test_chunk_of_an_older_page_version_is_dropped`<br>`test_edited_page_never_shows_its_old_text_and_is_found_again_after_reindexing`<br>`test_after_reindexing_new_content_is_found_and_old_content_is_not` |
+| AC-10.4 | Birim + Entegrasyon | `test_deleted_page_is_dropped_before_its_vectors_are_removed`<br>`test_deleted_page_disappears_from_search_before_reindexing`<br>`test_deleted_page_is_not_found_even_before_reindexing` |
+| AC-10.5 | Birim + Kabul + Frontend | `test_server_error_becomes_external_service_error`<br>`test_embedding_service_down_returns_503`<br>`SearchPage.test.tsx › explains when the search service is down` |
+| AC-11.1 | Birim + Kabul + Frontend | `test_chat_answer_contains_valid_citations`<br>`test_answer_cites_the_page_it_came_from`<br>`test_answer_passes_only_when_a_cited_page_is_expected`<br>`test_questions_go_through_the_chat_flow_and_are_scored`<br>`ChatPage.test.tsx › shows the answer with sources that open the cited page` |
+| AC-11.2 | Birim + Kabul + Frontend | `test_chat_without_relevant_chunks_does_not_call_llm`<br>`test_without_relevant_notes_answers_not_found_without_calling_the_model`<br>`test_only_the_not_found_answer_counts_for_a_missing_topic`<br>`test_questions_go_through_the_chat_flow_and_are_scored`<br>`ChatPage.test.tsx › says so when the notes have nothing on the question` |
+| AC-11.3 | Birim | `test_chat_retrieves_only_for_the_asking_user`<br>`test_other_users_chunks_are_never_returned` |
+| AC-11.4 | Birim + RAG değerlendirme | `test_prompt_wraps_context_in_delimiters_and_forbids_instructions`<br>`test_forbidden_text_in_any_case_fails_the_injection_question`<br>`eval/questions/*.toml` içindeki `injection` soruları, puanlama: `eval/check_chat.py` |
+| AC-11.5 | Birim + Kabul + Frontend | `test_provider_failures_become_external_service_error`<br>`test_ai_outage_returns_503_with_a_clear_message`<br>`ChatPage.test.tsx › shows a clear message when the AI service is down` |
+| AC-11.6 | Birim | `test_unknown_citation_numbers_are_dropped`<br>`test_answer_without_any_valid_citation_is_not_shown` |
+| AC-12.1 | Frontend | `EditorPanel.test.tsx › shows the index status of the page` |
+| AC-12.2 | Birim + Entegrasyon | `test_failure_is_retried_later_with_growing_delay`<br>`test_failed_indexing_retried_with_backoff_then_marked_failed` |
+| AC-12.3 | Birim | `test_writing_the_same_page_twice_is_idempotent` |
+| AC-12.4 | Birim + Entegrasyon | `test_only_pages_whose_editing_settled_are_requested`<br>`test_rapid_saves_trigger_single_embedding_call_after_settle` |
+| AC-12.5 | Birim | `test_shrinking_content_removes_stale_chunks` |
+
+🟧 Should ve 🟨 Could kriterler: 7 Aralık itibarıyla bu özelliklerin hiçbiri yapılmadı (giriş denemesi sınırı AC-02.5, taşıma AC-05.4–05.5, çöp kutusu AC-06.3–06.5, geri bağlantılar AC-08.x, kelime araması AC-09.x, sohbet geçmişi AC-13.x, son düzenlenenler AC-14.1, MCP AC-15.x, token izleme AC-16.x). Biri yapılırsa kriterleri testleriyle birlikte bu tabloya eklenir.
 
 ## 6. RAG değerlendirmesi
 

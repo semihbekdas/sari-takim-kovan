@@ -61,19 +61,23 @@ def test_uvicorn_logs_are_json_too(capsys: pytest.CaptureFixture[str]) -> None:
     configure_logging("INFO")
 
     logging.getLogger("uvicorn.error").info("Application startup complete.")
-    access = ("127.0.0.1:5000", "GET", "/health/live", "1.1", 200)
-    logging.getLogger("uvicorn.access").info('%s - "%s %s HTTP/%s" %d', *access)
 
     output = capsys.readouterr()
     records = [json.loads(line) for line in output.out.strip().splitlines()]
-    assert [record["logger"] for record in records] == ["uvicorn.error", "uvicorn.access"]
+    assert [record["logger"] for record in records] == ["uvicorn.error"]
     assert output.err == ""
 
 
-def test_disabled_uvicorn_access_log_stays_disabled() -> None:
-    # `--no-access-log`: Uvicorn erişim logger'ının handler'larını kaldırır ve köke iletmez.
-    _start_uvicorn_logging(access_log=False)
+@pytest.mark.parametrize("access_log", [True, False])
+def test_uvicorn_access_log_is_off_even_without_the_flag(
+    capsys: pytest.CaptureFixture[str], access_log: bool
+) -> None:
+    _start_uvicorn_logging(access_log=access_log)  # True: `--no-access-log` verilmemiş
     configure_logging("INFO")
+
+    access = ("127.0.0.1:5000", "GET", "/api/v1/search?q=gizli-not", "1.1", 200)
+    logging.getLogger("uvicorn.access").info('%s - "%s %s HTTP/%s" %d', *access)
 
     # Uvicorn, erişim logu yazıp yazmayacağına bu kontrolle karar verir.
     assert not logging.getLogger("uvicorn.access").hasHandlers()
+    assert "gizli-not" not in capsys.readouterr().out
