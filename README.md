@@ -204,14 +204,14 @@ npm run typecheck                      # tsc --noEmit (strict)
 
 | | Sonuç | Not |
 | --- | --- | --- |
-| Backend testleri (pytest: birim, entegrasyon, kabul) | **361** geçti | Entegrasyon testleri gerçek PostgreSQL ve Qdrant ile çalışır (Testcontainers) |
+| Backend testleri (pytest: birim, entegrasyon, kabul) | **361** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır |
 | Frontend testleri (Vitest) | **111** geçti (18 dosya) | |
 | Backend kapsamı | **%99,1** | SonarQube Cloud. Kapsam koşulu yalnızca backend için (ADR-010) |
 | Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
 
 ## 10. Kod Kalitesi ve Güvenlik
 
-- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (11 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı ve kod kokusu 0; güvenlik hotspot'larının %100'ü incelendi; kapsam %99,1; tekrar eden satır %0. Güncel değerler rozetlerde:
+- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (11 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı, kod kokusu ve güvenlik hotspot'u 0; backend kapsamı %99,1; tekrar eden satır %0. Güncel değerler rozetlerde:
 
   [![Güvenilirlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=reliability_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Güvenlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=security_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Bakım kolaylığı](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Kapsam](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=coverage)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Tekrar](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=duplicated_lines_density)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan)
 - **CI (GitHub Actions):** Her PR'da lint, biçim, tip kontrolü, mimari kurallar, testler, kapsam ve frontend'in üretim build'i ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
