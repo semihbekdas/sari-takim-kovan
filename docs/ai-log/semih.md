@@ -210,6 +210,27 @@
 - **Yapay zekanın hataları / eksikleri:** Codex incelemede iki eksik buldu. Betik, model cevap üretemediğinde dönen "Bu soruya cevap üretilemedi." sonucunu da doğru bir "bulamadım" sayıyordu ve bu, sonucu olduğundan iyi gösterebilirdi. Artık yalnızca gerçek "bulamadım" cevabı sayılıyor. Puanlama mantığının testi de yoktu. 13 birim testi eklendi, eski mantıkla çalıştırıldığında ilgili test kırmızıya düşüyor. Ortak okuyucudaki değişikliğin embedding ölçümünü etkilemediği, eski ve yeni betiğin fake moddaki çıktıları karşılaştırılarak doğrulandı.
 - **Bizim müdahalemiz:** İşin kapsamını biz belirledik. Betik ile gerçek modelle yapılacak son ölçümü iki ayrı issue'ya böldük ve sonuçların README'deki tabloyla aynı tanımla sayılmasını istedik. Codex'in iki bulgusunu da kabul edip aynı PR'da düzelttirdik. Özlem'in review önerisiyle, yasak ifadesi yazılmamış bir injection sorusu artık sessizce geçmiyor, okuyucu hata veriyor.
 
+### 2026-12-10 — Kod dondurmadan önceki son ölçüm (İP-C, #84)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Değerlendirmeyi son kodla ve repodaki iki betikle gerçek modeller kullanarak bir kez daha çalıştırmak, parametrelerin değişmesi gerekip gerekmediğine karar vermek.
+- **Prompt (özet):** Değerlendirmenin son kodla, repodaki iki betikle ve gerçek modellerle bir kez daha çalıştırılması, parametrelerin değişmesi gerekip gerekmediğinin söylenmesi istendi.
+- **Sonuç:** Hit@1, Hit@5 ve MRR 1,00. "Sayfalarına Sor"da doğru kaynaklı cevap 18/18, "bulamadım" 3/3, prompt injection 3/3. Sonuçlar 1 Aralık'takiyle aynı. ADR-006'ya iki ölçümü karşılaştıran bir tablo, README'ye betiklerin bağlantıları eklendi.
+- **Kararlar:** Eşik, parça sayısı ve parça boyutu değiştirilmedi, çünkü ölçüm bir gerekçe göstermedi. Ölçüm #91 merge edilmeden yapıldı, `@` sayfa bağlantısı arama ve sohbet akışını etkilemiyor.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Puanlamanın doğru olduğunu görmek için cevapların bir kısmı ayrıca okundu, özellikle prompt injection ve "notlarda yok" soruları.
+- **Bizim müdahalemiz:** Gerçek API ile ölçüme ve maliyetine biz onay verdik. Anahtarlar yalnızca yerel ortam dosyasından okundu, çıktıda ve repoda yer almadı.
+- **Ders çıkarımı:** Ölçümü repodaki betikle yapmak, sonucu herkesin tekrarlayabileceği hâle getirdi. Ölçüm gerekçe göstermedikçe parametreleri değiştirmemek, "neden değiştirdiniz?" sorusunu baştan önledi.
+
+### 2026-12-11 — README'de test sayıları ve Sonar durumu (İP-C, #84)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** README § 9'daki "test sayısı eklenecek" ve § 10'daki "ekran görüntüsü eklenecek" yer tutucularını kod dondurmadan önce gerçek değerlerle doldurmak.
+- **Prompt (özet):** README'deki test sayısı ve Sonar yer tutucularının main'deki son CI çalışmasından ve Sonar'dan alınan gerçek değerlerle doldurulması istendi.
+- **Sonuç:** § 9'a main'deki son CI çalışmasından alınan sayılar eklendi: 361 backend ve 111 frontend testi, backend kapsamı %99,1. § 10'a Sonar'ın son durumu ve canlı rozetler eklendi. Yapılmayan Playwright testleri tabloda "yapılmadı" diye işaretlendi, § 11'deki "proje boyunca doldurulacak" notu kaldırıldı.
+- **Kararlar:** Sonar için ekran görüntüsü yerine SonarCloud rozetleri kullanıldı. Görüntü zamanla eskir, rozet her zaman güncel değeri gösterir. Sayılar elle sayılmadı, CI logundan ve Sonar API'sinden alındı.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. README'de kalan başka yer tutucular da arandı.
+- **Bizim müdahalemiz:** Test sayılarının #91 merge edildikten sonra yazılmasını biz istedik, böylece `@` bağlantısının testleri de sayıya girdi.
+- **Ders çıkarımı:** Belgeye yazılan her sayı ve iddia kaynağından doğrulanmalı. Entegrasyon testleriyle ilgili ilk cümle, bağımsız bir incelemede fazla iddialı bulunup düzeltildi.
 ### 2026-12-11 — Denetim bulgularından küçük kod düzeltmeleri (İP-C)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
