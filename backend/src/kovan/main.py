@@ -1,11 +1,9 @@
 """Composition root: Adaptörlerin seçilip servislere bağlandığı tek yer (ADR-001).
 
 Çalıştırma:
-    uv run uvicorn kovan.main:create_app --factory --reload --no-access-log
+    uv run uvicorn kovan.main:create_app --factory --reload
 
-Erişim logu kapalı: Arama sorgusu adres satırında (`?q=`) durduğu için uvicorn'un erişim logu
-kullanıcının aradığı metni loga yazardı. İstekler uygulamanın kendi middleware'inde yol, durum
-ve süreyle loglanır.
+Uvicorn'un erişim logu kapalıdır (arama metni loga düşmesin); bkz. `logging_config.py`.
 """
 
 from collections.abc import AsyncIterator, Callable
