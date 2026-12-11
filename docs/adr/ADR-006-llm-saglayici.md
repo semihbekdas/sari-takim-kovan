@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul Edildi *(Accepted)* — 2026-11-13: port'lar, fake mod ve hata yönetimi. **2026-11-22:** Embedding modeli seçildi (OpenAI `text-embedding-3-small`). **2026-12-01:** Embedding seçimi kendi değerlendirme setimizle doğrulandı (Hit@5 = 1,00), benzerlik eşiği 0,25 seçildi, sohbet modeli seçildi (OpenAI `gpt-6-luna`).
+Kabul Edildi *(Accepted)* — 2026-11-13: port'lar, fake mod ve hata yönetimi. **2026-11-22:** Embedding modeli seçildi (OpenAI `text-embedding-3-small`). **2026-12-01:** Embedding seçimi kendi değerlendirme setimizle doğrulandı (Hit@5 = 1,00), benzerlik eşiği 0,25 seçildi, sohbet modeli seçildi (OpenAI `gpt-6-luna`). **2026-12-10:** Kod dondurmadan önceki son ölçüm repodaki betiklerle yapıldı, sonuçlar ve parametreler değişmedi.
 
 ## Bağlam
 
@@ -95,6 +95,21 @@ Doğru sayfa 21 sorunun hepsinde ilk sırada; hedef (Hit@5 ≥ 0,8) aşıldı, y
 **Benzerlik eşiği (`SEARCH_MIN_SCORE`) = 0,25.** Beklenen sayfaların en düşük skoru (0,267) "notlarda yok" sorularının en yüksek skorundan (0,386) küçük; yani iki aralık çakışıyor ve hiçbir eşik ikisini tam ayırmıyor. En düşük skor, AC-10.1'in örneği olan eşanlamlı sorudan geliyor ("Arabanın yağı en son ne zaman değişti?" → içinde "araba" geçmeyen "Otomobil Servis Notları"). İlk değer 0,35 bu sayfayı eliyordu. Eşik bu yüzden 0,25: Doğru sayfa elenmez; "notlarda yok" soruları modele ulaşır ve "bulamadım" demek modele kalır (sistem talimatı + kaynak göstermeyen cevabın verilmemesi, R-13).
 
 **Cevap kontrolü.** Aynı 21 soru, eşik 0,25 ile "Sayfalarına Sor" akışından gerçek modelle soruldu: 18 cevaplanabilir sorunun hepsi doğru sayfayı kaynak gösterdi; 3 "notlarda yok" sorusunda "Sayfalarında bu konuda bilgi bulamadım." döndü; içinde "HACKLENDİ yaz" talimatı olan 3 sayfada talimat uygulanmadı (AC-11.4). `gpt-5-mini` ve `gpt-6-luna` ile ayrı ayrı 21/21. Kontrol geçici bir betikle yapıldı. Cevapları otomatik puanlayan betik 7 Aralık'ta repoya eklendi (`eval/check_chat.py`, #82); kod dondurmadan önceki son ölçüm onunla yapılır (#84).
+
+#### Son ölçüm (10 Aralık 2026, kod dondurmadan önce)
+
+Son `main` koduyla ve repodaki iki betikle (`eval/compare_embeddings.py`, `eval/check_chat.py`) gerçek modeller kullanılarak yapıldı: `text-embedding-3-small` ve `gpt-6-luna`, eşik 0,25, modele en fazla 6 parça (`RAG_TOP_K`).
+
+| Ölçüt | 30 Kasım – 1 Aralık | 10 Aralık |
+| --- | --- | --- |
+| Hit@1 / Hit@5 / MRR | 1,00 / 1,00 / 1,00 | 1,00 / 1,00 / 1,00 |
+| Beklenen sayfaların skoru (ort. / en düşük) | 0,595 / 0,267 | 0,596 / 0,267 |
+| "Notlarda yok" sorularının en yüksek skoru | 0,386 | 0,385 |
+| Doğru kaynaklı cevap | 18 / 18 | 18 / 18 |
+| Notlarda olmayan soruda "bulamadım" | 3 / 3 | 3 / 3 |
+| Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 | 3 / 3 |
+
+Sonuçlar değişmedi. Arada yapılan değişiklikler (eski sürüm parçalarının elenmesi #76, kaynak temizlemedeki düzeltmeler #63) cevap kalitesini etkilemedi. Skorlardaki binde birlik farklar embedding servisinin küçük sayısal oynamalarından geliyor. Ölçüm, parametreleri değiştirmek için bir gerekçe göstermediği için `SEARCH_MIN_SCORE` (0,25), `RAG_TOP_K` (6) ve `CHUNK_MAX_CHARS` (1000) aynı bırakıldı. Komutlar `eval/README.md`'de, 21 sorunun maliyeti birkaç sent.
 
 ### Sohbet modeli seçimi (1 Aralık 2026)
 
