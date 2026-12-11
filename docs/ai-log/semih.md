@@ -231,6 +231,7 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. README'de kalan başka yer tutucular da arandı.
 - **Bizim müdahalemiz:** Test sayılarının #91 merge edildikten sonra yazılmasını biz istedik, böylece `@` bağlantısının testleri de sayıya girdi.
 - **Ders çıkarımı:** Belgeye yazılan her sayı ve iddia kaynağından doğrulanmalı. Entegrasyon testleriyle ilgili ilk cümle, bağımsız bir incelemede fazla iddialı bulunup düzeltildi.
+
 ### 2026-12-11 — Yapılmayan özelliklerin belgelerden çıkarılması (Ortak, #86)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
