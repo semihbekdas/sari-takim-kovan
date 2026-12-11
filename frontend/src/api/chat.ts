@@ -17,7 +17,6 @@ export interface ChatAnswer {
   citations: Citation[];
   /** `false` ise `answer` sabit bir bilgi mesajıdır ("bulamadım") ve kaynak listesi boştur. */
   found: boolean;
-  session_id: string | null;
 }
 
 /**
