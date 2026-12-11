@@ -63,7 +63,7 @@ backend/src/kovan/
 
 ```bash
 cd backend
-uv run pytest --cov                       # testler (fake yapay zeka; Docker kapalıysa entegrasyon testleri yerelde atlanır, CI'da zorunlu)
+uv run pytest --cov                       # testler (fake yapay zeka; Docker kapalıysa entegrasyon testleri atlanır, CI'da zorunlu)
 uv run ruff check . ../eval && uv run ruff format --check . ../eval
 uv run mypy                               # strict tip kontrolü
 uv run lint-imports                       # mimari kontrol

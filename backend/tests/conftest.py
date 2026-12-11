@@ -37,7 +37,7 @@ def postgres_url() -> Iterator[str]:
     """Tüm migration'ları uygulanmış gerçek PostgreSQL'in adresi (Testcontainers).
 
     Test oturumu boyunca tek bir konteyner açılır ve tüm entegrasyon testleri onu paylaşır.
-    Docker yoksa test yerelde atlanır, CI'da hata verir (`require_docker`).
+    Docker yoksa test atlanır, bizim CI'ımızda hata verir (`require_docker`).
     Tablo kullanan testler (#9 `pages`, #11 `users` …) bu fixture'ı veya `db_engine`'i ister.
     """
     require_docker()

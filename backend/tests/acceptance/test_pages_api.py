@@ -1,20 +1,30 @@
 """Sayfa oluşturma, görüntüleme, kaydetme, ağaç ve silme kabul testleri (US-03…US-06; #9, #52).
 
-Gerçek PostgreSQL ve gerçek oturum. `clean_users` kullanıcıları (ve CASCADE ile sayfaları) siler.
+Her test iki depoyla çalışır:
+- `postgres`: Gerçek PostgreSQL ve gerçek oturum (entegrasyon, Docker gerekir). `clean_users`
+  kullanıcıları (ve CASCADE ile sayfaları) siler.
+- `memory`: Bellek içi kullanıcı ve sayfa depoları (`tests/fakes.py`). Docker olmadan da API'nin
+  bütün sayfa senaryoları ve servis mantığı sınanır.
 """
 
 from collections.abc import Iterator
+from dataclasses import replace
 from typing import Any
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
 
+from kovan.application.auth_service import AuthService
+from kovan.application.page_service import PageService
 from kovan.main import create_app
-from tests.fakes import make_test_settings
-
-pytestmark = pytest.mark.integration
+from tests.fakes import (
+    FakePasswordHasher,
+    FakeSessionTokenService,
+    InMemoryPageTransactions,
+    InMemoryUserRepository,
+    make_test_settings,
+)
 
 PAGES_URL = "/api/v1/pages"
 PASSWORD = "gizli-sifre"
@@ -30,9 +40,18 @@ def logged_in_client(app: FastAPI, email: str) -> TestClient:
     return client
 
 
-@pytest.fixture
-def app(clean_users: Engine, postgres_url: str) -> FastAPI:
-    return create_app(make_test_settings(database_url=postgres_url))
+@pytest.fixture(params=[pytest.param("postgres", marks=pytest.mark.integration), "memory"])
+def app(request: pytest.FixtureRequest) -> FastAPI:
+    if request.param == "postgres":
+        request.getfixturevalue("clean_users")
+        return create_app(make_test_settings(database_url=request.getfixturevalue("postgres_url")))
+    app = create_app(make_test_settings())
+    app.state.container = replace(
+        app.state.container,
+        auth=AuthService(InMemoryUserRepository(), FakePasswordHasher(), FakeSessionTokenService()),
+        pages=PageService(InMemoryPageTransactions()),
+    )
+    return app
 
 
 @pytest.fixture
