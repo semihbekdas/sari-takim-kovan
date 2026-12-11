@@ -175,7 +175,7 @@ Strateji: **[docs/test-strategy.md](docs/test-strategy.md)** · Hikayeler ve kab
 | Birim | pytest, Vitest | Domain kuralları, servisler, chunking, prompt oluşturma, UI mantığı |
 | Entegrasyon | pytest + Testcontainers | PostgreSQL repository'leri, Qdrant adaptörü, indeksleme döngüsü |
 | Kabul | pytest (API senaryoları) | Her Must kabul kriteri (AC) en az bir teste bağlı |
-| Uçtan uca *(Could)* | Playwright | 3 duman senaryosu |
+| Uçtan uca *(Could, yapılmadı)* | Playwright | Planlanmıştı; süre Must kriterlerin testlerine ayrıldı |
 | RAG değerlendirme | Kendi değerlendirme setimiz | Hit@5 (doğru sayfa ilk 5 sonuçta mı), MRR (doğru sayfanın sırasının tersinin ortalaması: 1. sıra = 1, 2. sıra = 0,5; 0 ile 1 arası) |
 
 ```bash
@@ -200,11 +200,20 @@ npm run typecheck                      # tsc --noEmit (strict)
 | "Sayfalarına Sor": notlarda olmayan soruda "bulamadım" | 3 / 3 |
 | Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 |
 
-*Test sayısı ve kapsam sprint sonlarında buraya eklenecek.*
+**Test sayıları** (`main`, 11 Aralık 2026, CI):
+
+| | Sonuç | Not |
+| --- | --- | --- |
+| Backend testleri (pytest: birim, entegrasyon, kabul) | **361** geçti | Entegrasyon testleri gerçek PostgreSQL ve Qdrant ile çalışır (Testcontainers) |
+| Frontend testleri (Vitest) | **111** geçti (18 dosya) | |
+| Backend kapsamı | **%99,1** | SonarQube Cloud. Kapsam koşulu yalnızca backend için (ADR-010) |
+| Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
 
 ## 10. Kod Kalitesi ve Güvenlik
 
-- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. *(Rapor ekran görüntüsü buraya eklenecek.)*
+- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (11 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı ve kod kokusu 0; güvenlik hotspot'larının %100'ü incelendi; kapsam %99,1; tekrar eden satır %0. Güncel değerler rozetlerde:
+
+  [![Güvenilirlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=reliability_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Güvenlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=security_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Bakım kolaylığı](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Kapsam](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=coverage)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Tekrar](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=duplicated_lines_density)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan)
 - **CI (GitHub Actions):** Her PR'da lint, biçim, tip kontrolü, mimari kurallar, testler, kapsam ve frontend'in üretim build'i ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 - **ruff, mypy** (backend) ve **eslint, prettier, tsc, Vitest** (frontend): CI'da zorunlu.
 - **import-linter:** Mimari katman kuralları CI'da zorunlu.
@@ -226,7 +235,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 
 ## 11. Karşılaşılan Zorluklar ve Çözümler
 
-> Proje boyunca doldurulacak. Kaynak: [docs/ai-log/](docs/ai-log/README.md) ve sprint değerlendirmeleri.
+> Kaynak: [docs/ai-log/](docs/ai-log/README.md) ve sprint değerlendirmeleri.
 
 | # | Zorluk | Çözüm | İlgili |
 | --- | --- | --- | --- |

@@ -218,3 +218,12 @@
 - **Kararlar:** Eşik, parça sayısı ve parça boyutu değiştirilmedi, çünkü ölçüm bir gerekçe göstermedi. Ölçüm #91 merge edilmeden yapıldı, `@` sayfa bağlantısı arama ve sohbet akışını etkilemiyor.
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Puanlamanın doğru olduğunu görmek için cevapların bir kısmı ayrıca okundu, özellikle prompt injection ve "notlarda yok" soruları.
 - **Bizim müdahalemiz:** Gerçek API ile ölçüme ve maliyetine biz onay verdik. Anahtarlar yalnızca yerel ortam dosyasından okundu, çıktıda ve repoda yer almadı.
+
+### 2026-12-11 — README'de test sayıları ve Sonar durumu (İP-C, #84)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** README § 9'daki "test sayısı eklenecek" ve § 10'daki "ekran görüntüsü eklenecek" yer tutucularını kod dondurmadan önce gerçek değerlerle doldurmak.
+- **Sonuç:** § 9'a main'deki son CI çalışmasından alınan sayılar eklendi: 361 backend ve 111 frontend testi, backend kapsamı %99,1. § 10'a Sonar'ın son durumu ve canlı rozetler eklendi. Yapılmayan Playwright testleri tabloda "yapılmadı" diye işaretlendi, § 11'deki "proje boyunca doldurulacak" notu kaldırıldı.
+- **Kararlar:** Sonar için ekran görüntüsü yerine SonarCloud rozetleri kullanıldı. Görüntü zamanla eskir, rozet her zaman güncel değeri gösterir. Sayılar elle sayılmadı, CI logundan ve Sonar API'sinden alındı.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. README'de kalan başka yer tutucular da arandı.
+- **Bizim müdahalemiz:** Test sayılarının #91 merge edildikten sonra yazılmasını biz istedik, böylece `@` bağlantısının testleri de sayıya girdi.
