@@ -93,7 +93,7 @@ infrastructure (PostgreSQL, Qdrant, yapay zeka API'leri, güvenlik, indeksleme)
 | Sistem stili | Event-driven | Tek asenkron işimiz indeksleme. Onun için mesaj kuyruğu yerine veritabanındaki sürüm işareti yeterli ([ADR-005](docs/adr/ADR-005-surum-isaretli-indeksleme.md)) |
 | Kod yapısı | Klasik N-katman (port'suz) | Uygulama katmanı somut veritabanına ve yapay zeka SDK'larına bağlanırdı. Testte dil modelini ve Qdrant'ı taklit etmek zorlaşırdı |
 | Kod yapısı | Tam Clean Architecture | Her kullanım durumu için ayrı sınıflar ve presenter'lar. Özellik başına çok dosya, yapay zeka ajanları için de çok kalıp kod |
-| Kod yapısı | Tam Hexagonal | Fikri zaten kullanıyoruz (dış servisler port'ların arkasında). Terminolojisi ağır, çekirdeğin içi kendiliğinden katmanlı değil |
+| Kod yapısı | Tam Hexagonal | Fikri zaten kullanıyoruz (dış servisler port'ların arkasında). Terminolojisi ağır. Çekirdeğin içini kendiliğinden katmanlara ayırmaz; domain ve application ayrımını biz ekledik |
 | Kod yapısı | Vertical slice | Katman sınırı olmadığı için mimari uyumu göstermek zorlaşır, ajanlarla kod tekrarı riski artar |
 
 Ekip puanlamasında (7 ölçüt, 35 üzerinden) seçilen yapı 33 aldı. En yakın alternatif klasik N-katman 27, tam Hexagonal 26 aldı.
