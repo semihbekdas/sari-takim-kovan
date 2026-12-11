@@ -57,6 +57,26 @@ Tam liste ve öncelikler: **[OZELLIKLER.md](OZELLIKLER.md)**
 - ⚙️ Arka planda, hataya dayanıklı ve maliyet dostu indeksleme
 - 🧩 *(Should)* Token kullanım raporu, sohbet geçmişi · *(Could)* MCP Server
 
+### Ekran görüntüleri
+
+Görüntülerdeki sayfalar kurgusal örnek notlardır; gerçek kişisel veri içermez.
+
+**Giriş ekranı:** Kayıtlı kullanıcı e-posta ve şifresiyle giriş yapar.
+
+![Giriş ekranı](docs/img/giris.png)
+
+**Sol menü ve editör:** Sayfa ağacı solda, breadcrumb ve başlık üstte. Başlığın altındaki **İndeks: Güncel** yazısı, sayfanın aramaya ve "Sayfalarına Sor"a hazır olduğunu gösterir.
+
+![Sol menü ve editör](docs/img/editor.png)
+
+**`@` ile sayfa bağlantısı:** Editörde `@` yazınca sayfa listesi açılır; seçilen sayfa tıklanabilir bir bağlantı olarak eklenir.
+
+![@ sayfa bağlantısı menüsü](docs/img/mention-menu.png)
+
+**Anlamsal arama:** Sonuçlarda sayfa adı, eşleşen bölümün başlık yolu ve ilgili kelimeleri vurgulanmış bir alıntı görünür. *(Bu görüntü fake modda alındı; fake modda arama kelime örtüşmesine bakar, gerçek modelle anlam benzerliğine bakar.)*
+
+![Anlamsal arama sonuçları](docs/img/arama.png)
+
 ## 4. Mimari Tasarım
 
 Ayrıntı: **[docs/architecture.md](docs/architecture.md)** · Neden bu mimari: **[docs/mimari-secimi.md](docs/mimari-secimi.md)** · Kararlar: **[docs/adr/](docs/adr/)**
