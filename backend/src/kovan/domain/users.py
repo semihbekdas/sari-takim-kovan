@@ -20,9 +20,14 @@ class User:
     created_at: datetime
 
 
+def canonical_email(raw: str) -> str:
+    """E-postanın karşılaştırmada kullanılan biçimi: boşluksuz ve küçük harf (R-01)."""
+    return raw.strip().lower()
+
+
 def normalize_email(raw: str) -> str:
     """R-01: E-postayı doğrular ve küçük harfe çevirir (benzersizlik harf duyarsız)."""
-    email = raw.strip().lower()
+    email = canonical_email(raw)
     if len(email) > MAX_EMAIL_LENGTH or not _looks_like_email(email):
         raise DomainRuleError(
             "E-posta adresi geçerli değil.", rule_code="R-01", code="EMAIL_INVALID"

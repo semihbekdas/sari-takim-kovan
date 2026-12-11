@@ -114,10 +114,16 @@ source_modules = ["kovan.api"]
 forbidden_modules = ["kovan.infrastructure"]
 
 [[tool.importlinter.contracts]]
+name = "Infrastructure, API katmanını kullanamaz"
+type = "forbidden"
+source_modules = ["kovan.infrastructure"]
+forbidden_modules = ["kovan.api"]
+
+[[tool.importlinter.contracts]]
 name = "İç katmanlar framework ve dış kütüphanelerden bağımsız"
 type = "forbidden"
 source_modules = ["kovan.domain", "kovan.application"]
 forbidden_modules = [
-    "fastapi", "pydantic", "sqlalchemy", "structlog", "anthropic", "openai", "qdrant_client",
-    "jwt",
+    "fastapi", "starlette", "pydantic", "pydantic_settings", "sqlalchemy", "psycopg", "structlog",
+    "anthropic", "openai", "qdrant_client", "jwt", "argon2", "kovan.config",
 ]

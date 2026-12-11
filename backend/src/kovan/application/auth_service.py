@@ -5,7 +5,13 @@ from uuid import uuid4
 
 from kovan.application.errors import AuthenticationError
 from kovan.application.ports.users import PasswordHasher, SessionTokenService, UserRepository
-from kovan.domain.users import User, check_password_length, normalize_email
+from kovan.domain.users import (
+    MAX_PASSWORD_LENGTH,
+    User,
+    canonical_email,
+    check_password_length,
+    normalize_email,
+)
 
 # ADR-008: Oturum 8 saat geçerlidir; süre dolunca kullanıcı yeniden giriş yapar.
 SESSION_LIFETIME = timedelta(hours=8)
@@ -45,9 +51,13 @@ class AuthService:
     def login(self, *, email: str, password: str) -> str:
         """Bilgiler doğruysa oturum token'ı döner (AC-02.1).
 
-        E-posta yoksa veya şifre yanlışsa aynı genel hata verilir (AC-02.2).
+        E-posta yoksa veya şifre yanlışsa aynı genel hata verilir (AC-02.2). Kayıtta kabul
+        edilmeyecek kadar uzun bir şifre hiç hash'lenmez: Hash maliyetli olduğu için çok uzun
+        şifrelerle sunucuyu yormak mümkün olmasın.
         """
-        user = self._users.get_by_email(email.strip().lower())
+        if len(password) > MAX_PASSWORD_LENGTH:
+            raise AuthenticationError(INVALID_CREDENTIALS_MESSAGE, code="INVALID_CREDENTIALS")
+        user = self._users.get_by_email(canonical_email(email))
         password_hash = user.password_hash if user else self._dummy_hash
         password_matches = self._hasher.verify(password_hash, password)
         if user is None or not password_matches:

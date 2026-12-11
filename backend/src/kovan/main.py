@@ -2,14 +2,17 @@
 
 Çalıştırma:
     uv run uvicorn kovan.main:create_app --factory --reload
+
+Uvicorn'un erişim logu kapalıdır (arama metni loga düşmesin); bkz. `logging_config.py`.
 """
 
-from collections.abc import AsyncIterator
-from contextlib import AsyncExitStack, asynccontextmanager
+from collections.abc import AsyncIterator, Callable
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
 from functools import partial
 
 from fastapi import FastAPI
 from qdrant_client import QdrantClient
+from sqlalchemy import Engine
 
 from kovan.api.errors import register_error_handlers
 from kovan.api.middleware import register_middleware
@@ -20,6 +23,7 @@ from kovan.application.chunking import chunk_page
 from kovan.application.health import ReadinessService
 from kovan.application.indexing_service import IndexingService
 from kovan.application.page_service import PageService
+from kovan.application.ports.ai import EmbeddingProvider
 from kovan.application.retrieval_service import RetrievalService
 from kovan.application.search_service import SearchService
 from kovan.config import Settings, load_settings
@@ -39,6 +43,8 @@ from kovan.logging_config import configure_logging
 
 API_PREFIX = "/api/v1"
 
+Lifespan = Callable[[FastAPI], AbstractAsyncContextManager[None]]
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
@@ -54,27 +60,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # seçili ve anahtar boşsa uygulama açılırken anlaşılır bir hatayla durur.
     embeddings = build_embedding_provider(settings)
     vector_index = QdrantVectorIndex(qdrant, dimension=settings.embedding_dim)
-    retrieval = RetrievalService(
-        embeddings, vector_index, SqlLivePages(engine), min_score=settings.search_min_score
-    )
-    container = Container(
-        readiness=ReadinessService([DatabaseProbe(engine), QdrantProbe(qdrant)]),
-        auth=AuthService(
-            SqlUserRepository(engine),
-            Argon2PasswordHasher(),
-            JwtTokenService(settings.jwt_secret.get_secret_value(), SESSION_LIFETIME),
-        ),
-        pages=PageService(SqlPageTransactions(engine)),
-        retrieval=retrieval,
-        search=SearchService(retrieval),
-        chat=ChatService(
-            retrieval,
-            build_chat_model(settings),
-            top_k=settings.rag_top_k,
-            max_tokens=settings.chat_max_tokens,
-        ),
-        session_cookie_secure=settings.session_cookie_secure,
-    )
+    container = _build_container(settings, engine, qdrant, embeddings, vector_index)
     indexing = IndexingService(
         SqlPendingPages(engine),
         partial(chunk_page, max_chars=settings.chunk_max_chars),
@@ -94,6 +80,41 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 await on_shutdown.enter_async_context(running_index_loop(indexing.run_once))
             yield
 
+    return _build_app(container, lifespan)
+
+
+def _build_container(
+    settings: Settings,
+    engine: Engine,
+    qdrant: QdrantClient,
+    embeddings: EmbeddingProvider,
+    vector_index: QdrantVectorIndex,
+) -> Container:
+    """API'nin kullandığı servisler; her port burada somut adaptörüne bağlanır."""
+    retrieval = RetrievalService(
+        embeddings, vector_index, SqlLivePages(engine), min_score=settings.search_min_score
+    )
+    return Container(
+        readiness=ReadinessService([DatabaseProbe(engine), QdrantProbe(qdrant)]),
+        auth=AuthService(
+            SqlUserRepository(engine),
+            Argon2PasswordHasher(),
+            JwtTokenService(settings.jwt_secret.get_secret_value(), SESSION_LIFETIME),
+        ),
+        pages=PageService(SqlPageTransactions(engine)),
+        search=SearchService(retrieval),
+        chat=ChatService(
+            retrieval,
+            build_chat_model(settings),
+            top_k=settings.rag_top_k,
+            max_tokens=settings.chat_max_tokens,
+        ),
+        session_cookie_secure=settings.session_cookie_secure,
+    )
+
+
+def _build_app(container: Container, lifespan: Lifespan) -> FastAPI:
+    """FastAPI uygulaması: ara katmanlar, hata işleyicileri ve router'lar."""
     app = FastAPI(
         title="Kovan API",
         version="0.1.0",
