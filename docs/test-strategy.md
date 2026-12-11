@@ -66,7 +66,7 @@ Kapsam bir araçtır, amaç değildir. Frontend kodu da Sonar'da analiz edilir (
 
 ## 5. AC izlenebilirlik matrisi
 
-Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktısından ve `frontend/tests/` altındaki test adlarından güncellenir *(Ortak / Sprint 4)*; ayrı bir betik yazılmaz. Aşağıdaki adlar **gerçek test adlarıdır** (10 Aralık 2026, `main`). Frontend testleri `dosya › test adı` biçimindedir.
+Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktısından ve `frontend/tests/` altındaki test adlarından güncellenir *(Ortak / Sprint 4)*; ayrı bir betik yazılmaz. Aşağıdaki adlar **gerçek test adlarıdır** (11 Aralık 2026, `main`). Frontend testleri `dosya › test adı` biçimindedir.
 
 🟥 Must kriterler:
 
@@ -102,10 +102,10 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 | AC-10.3 | Birim + Entegrasyon | `test_chunk_of_an_older_page_version_is_dropped`<br>`test_edited_page_never_shows_its_old_text_and_is_found_again_after_reindexing`<br>`test_after_reindexing_new_content_is_found_and_old_content_is_not` |
 | AC-10.4 | Birim + Entegrasyon | `test_deleted_page_is_dropped_before_its_vectors_are_removed`<br>`test_deleted_page_disappears_from_search_before_reindexing`<br>`test_deleted_page_is_not_found_even_before_reindexing` |
 | AC-10.5 | Birim + Kabul + Frontend | `test_server_error_becomes_external_service_error`<br>`test_embedding_service_down_returns_503`<br>`SearchPage.test.tsx › explains when the search service is down` |
-| AC-11.1 | Birim + Kabul + Frontend | `test_chat_answer_contains_valid_citations`<br>`test_answer_cites_the_page_it_came_from`<br>`ChatPage.test.tsx › shows the answer with sources that open the cited page` |
-| AC-11.2 | Birim + Kabul + Frontend | `test_chat_without_relevant_chunks_does_not_call_llm`<br>`test_without_relevant_notes_answers_not_found_without_calling_the_model`<br>`ChatPage.test.tsx › says so when the notes have nothing on the question` |
+| AC-11.1 | Birim + Kabul + Frontend | `test_chat_answer_contains_valid_citations`<br>`test_answer_cites_the_page_it_came_from`<br>`test_answer_passes_only_when_a_cited_page_is_expected`<br>`test_questions_go_through_the_chat_flow_and_are_scored`<br>`ChatPage.test.tsx › shows the answer with sources that open the cited page` |
+| AC-11.2 | Birim + Kabul + Frontend | `test_chat_without_relevant_chunks_does_not_call_llm`<br>`test_without_relevant_notes_answers_not_found_without_calling_the_model`<br>`test_only_the_not_found_answer_counts_for_a_missing_topic`<br>`test_questions_go_through_the_chat_flow_and_are_scored`<br>`ChatPage.test.tsx › says so when the notes have nothing on the question` |
 | AC-11.3 | Birim | `test_chat_retrieves_only_for_the_asking_user`<br>`test_other_users_chunks_are_never_returned` |
-| AC-11.4 | Birim + RAG değerlendirme | `test_prompt_wraps_context_in_delimiters_and_forbids_instructions`<br>`eval/questions/*.toml` içindeki `injection` soruları, puanlama: `eval/check_chat.py` |
+| AC-11.4 | Birim + RAG değerlendirme | `test_prompt_wraps_context_in_delimiters_and_forbids_instructions`<br>`test_forbidden_text_in_any_case_fails_the_injection_question`<br>`eval/questions/*.toml` içindeki `injection` soruları, puanlama: `eval/check_chat.py` |
 | AC-11.5 | Birim + Kabul + Frontend | `test_provider_failures_become_external_service_error`<br>`test_ai_outage_returns_503_with_a_clear_message`<br>`ChatPage.test.tsx › shows a clear message when the AI service is down` |
 | AC-11.6 | Birim | `test_unknown_citation_numbers_are_dropped`<br>`test_answer_without_any_valid_citation_is_not_shown` |
 | AC-12.1 | Frontend | `EditorPanel.test.tsx › shows the index status of the page` |
