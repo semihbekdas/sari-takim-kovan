@@ -5,11 +5,13 @@ import {
   defaultInlineContentSpecs,
 } from "@blocknote/core";
 
+import { pageMentionSpec } from "./mentionSpec";
+
 /**
  * Editör yalnızca backend'in kabul ettiği blokları sunar (ADR-007, R-06; backend listesi
  * `domain/content.py`). BlockNote'un tablo, görsel, video, ses, dosya, açılır liste ve ayırıcı
  * blokları kapalıdır; aksi halde kullanıcı backend'in 422 ile reddedeceği bir blok ekleyebilirdi.
- * `@` sayfa bahsi (`pageMention`) Sprint 4'te eklenecek.
+ * Satır içinde metin, bağlantı ve `@` sayfa bağlantısı (`pageMention`, F-15) vardır.
  */
 export const editorSchema = BlockNoteSchema.create({
   blockSpecs: {
@@ -24,6 +26,7 @@ export const editorSchema = BlockNoteSchema.create({
   inlineContentSpecs: {
     text: defaultInlineContentSpecs.text,
     link: defaultInlineContentSpecs.link,
+    pageMention: pageMentionSpec,
   },
 });
 
