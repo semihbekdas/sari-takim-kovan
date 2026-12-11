@@ -121,3 +121,13 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Yalnızca PLAN'da #77 için "onaylı, merge bekliyor" yazılmıştı; PR aynı gün merge edilince cümle eskidi. Semih'in review'u üzerine "8 Aralık'ta merge edildi" olarak düzeltildi.
 - **Bizim müdahalemiz:** Değişen satırları tek tek okudum; PR numaralarını GitHub'daki listeyle karşılaştırdım, § 11'deki zorlukların ekipte gerçekten yaşadıklarımızla uyuştuğunu kontrol ettim.
 - **Ders çıkarımı:** Sprint kapanışında "zorluklar" tablosunu ai-log'dan doldurmak kolay oluyor; ai-log'u iş bittiği gün yazmak bu yüzden önemli.
+
+### 2026-12-09 — Özlem: tehdit modeline eksik üç satır (#83)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** architecture.md § 9'daki tehdit modelinde eksik kalan, bilinçli kabul edilmiş üç riski yazmak: maliyet kötüye kullanımı, çalınan oturum çerezi, silinen içeriğin veritabanında kalması.
+- **Prompt (özet):** "#83'ü hazırla: § 9, § 10, ADR-008 ve ADR-005'i oku; her satırı koda bakarak doğrula, kanıt sütununa gerçek AC ve test adlarını yaz; README § 10 ile çelişmesin. Önce metni bana göster."
+- **Sonuç:** § 9'a üç satır eklendi. Kodda kontrol edildi: `/chat` ve `/search` giriş istiyor ama istek sınırı yok; çıkış token'ı iptal etmiyor; silinen sayfa aramadan hemen düşüyor (AC-06.1 testi).
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. AC-02.5'in yalnızca giriş denemeleri için tanımlı olduğu, `/chat` ve `/search` için ayrı bir kabul ölçütü olmadığı satırda açıkça belirtildi.
+- **Bizim müdahalemiz:** Üç satırı ADR-008 ve README § 10 ile karşılaştırarak okudum, çelişki olmadığını kontrol ettim.
+- **Ders çıkarımı:** Bilinçli kabul edilen bir risk de tehdit modeline yazılmalı; yazılmazsa fark edilmemiş bir açık gibi görünür.
