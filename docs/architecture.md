@@ -285,14 +285,13 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | Oturum çalma (XSS ile token) | JWT `HttpOnly; SameSite=Strict` çerezde | AC-02.1 |
 | XSS | İçerik BlockNote ile render edilir, `dangerouslySetInnerHTML` yok; sohbet cevabı düz metin/güvenli Markdown; bağlantılarda yalnızca http/https | R-06, review |
 | SQL injection | Parametreli SQLAlchemy Core sorguları | Sonar + review |
-| Kaba kuvvet girişi | *(Should)* rate limit | AC-02.5 |
+| Kaba kuvvet girişi | Giriş denemesi sınırı (rate limit) **yok**; Should'du (AC-02.5), yapılmadı. Hatalı girişte hangi bilginin yanlış olduğu söylenmez ve şifreler Argon2id ile doğrulanır; bu, denemeyi yavaşlatır ama engellemez (bilinen risk) | AC-02.2 |
 | **Prompt injection** | İçerik ayraçlı veri olarak verilir; sistem talimatı içerikteki talimatları yok sayar; dil modelinin **hiçbir aracı/yetkisi yok** (yalnızca metin üretir) → enjeksiyon aksiyona dönüşemez | AC-11.4 |
 | **API anahtarı sızıntısı** (repo public!) | Anahtarlar yalnızca `.env`; GitHub secret scanning + push protection açık; CI'da gerçek anahtar yok (testler fake); sağlayıcı panelinde harcama limiti | KURALLAR § 8 |
 | **Kişisel verinin bulut sağlayıcıya gitmesi** | Sağlayıcıya yalnızca soru + ilgili parçalar gider; demo ve değerlendirme verisi **kurgusal**; README'de kullanıcıya açıkça belirtilir | README § 7 |
 | **Yapay zeka maliyetinin kötüye kullanılması** (çok sayıda `/chat` / `/search` isteği) | İstek sınırı (rate limit) **yok**; bilinen ve kabul edilmiş risk. Sınırlayan önlemler: uç noktalar yalnızca giriş yapmış kullanıcıya açık; soru en fazla 1000, arama en fazla 200 karakter; sohbette en fazla `RAG_TOP_K` parça ve `CHAT_MAX_TOKENS` çıktı, ilgili parça yoksa model hiç çağrılmaz; sağlayıcı panelinde aylık harcama limiti (§ 10). *(Should)* rate limit (F-04) | § 10, AC-11.2; AC-02.5 *(Should, yalnızca giriş için tanımlı, henüz yok)* |
 | **Çalınan oturum çerezi** | Çerez `HttpOnly` (JS okuyamaz), `SameSite=Strict`, prod'da `Secure`; JWT 8 saat sonra geçersiz olur. Çıkış yalnızca çerezi siler, token sunucuda iptal edilmez: kopyalanmış bir token süresi dolana kadar geçerli kalır. Bilinçli tercih, sunucu taraflı oturum tablosu yerine ([ADR-008](adr/ADR-008-kimlik-dogrulama.md), "Değiş tokuşlar") | ADR-008, AC-02.1 |
 | **Silinen içeriğin veritabanında kalması** | Silme yumuşak silmedir (`deleted_at`): sayfa ve alt sayfalarının içeriği PostgreSQL'de kalır, ama ağaçta, aramada ve sohbette görünmez. Arama/sohbet sonuçları veritabanından yeniden doğrulanır (vektörler henüz silinmemiş olsa bile elenir), vektörler indeksleme döngüsünde Qdrant'tan silinir ([ADR-005](adr/ADR-005-surum-isaretli-indeksleme.md)). Kalıcı silme *(Should, çöp kutusu)* henüz yok | R-08, AC-06.1 (`test_deleted_page_disappears_from_search_before_reindexing`) |
-| MCP üzerinden kötüye kullanım *(Could)* | Salt-okunur araçlar; yalnızca stdio ile yerelde çalışır (ağa açık değil); yapılandırılan tek kullanıcının verisine erişir | US-15 |
 
 ## 10. Maliyet kontrolü
 
