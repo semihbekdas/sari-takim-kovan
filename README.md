@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** 🛠️ Geliştirme, Sprint 4 (7 – 13 Ara; **13 Aralık'ta kod donar**). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla) ve RAG değerlendirme seti. Sırada (Sprint 4): `@` sayfa bağlantısı, kabul kriteri ↔ test tablosu, son ölçüm ve README ekran görüntüleri. Bu README her sprint sonunda güncellenir.
+> **Durum:** 🛠️ Geliştirme, Sprint 4 (7 – 13 Ara; **13 Aralık'ta kod donar**). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Sırada: kod dondurma (13 Aralık) ve sunum. Bu README her sprint sonunda güncellenir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -50,12 +50,13 @@ Tam liste ve öncelikler: **[OZELLIKLER.md](OZELLIKLER.md)**
 
 - 🔐 Kayıt / giriş; her kullanıcı yalnızca kendi verisini görür
 - 📝 Blok tabanlı editör (BlockNote), otomatik kaydetme, çakışma koruması
-- 🌳 Alt sayfalar, sayfa ağacı, breadcrumb, silme (*Should:* çöp kutusu, taşıma)
-- 🔗 Sayfalar arası bağlantı (*Should:* geri bağlantılar)
-- 🔎 **Anlamsal arama** (*Should:* kelime araması)
+- 🌳 Alt sayfalar, sayfa ağacı, breadcrumb, silme
+- 🔗 Sayfalar arası bağlantı: editörde `@` ile
+- 🔎 **Anlamsal arama**
 - 🤖 **"Sayfalarına Sor"**: kaynak gösteren RAG sohbeti
 - ⚙️ Arka planda, hataya dayanıklı ve maliyet dostu indeksleme
-- 🧩 *(Should)* Token kullanım raporu, sohbet geçmişi · *(Could)* MCP Server
+
+**Yapılmayanlar:** Planlanan Should ve Could özelliklerin hiçbiri yapılmadı; süre Must özelliklerin testlerine, değerlendirmeye ve belgelere ayrıldı. Bunlar çöp kutusu ve kalıcı silme, sayfa taşıma, son düzenlenenler, geri bağlantılar, kelime araması, giriş denemesi sınırı, token kullanım raporu, sohbet geçmişi ve MCP Server. Ayrıntı: [OZELLIKLER.md](OZELLIKLER.md) ve [api-contract.md](docs/api-contract.md#yapılmayanlar).
 
 ## 4. Mimari Tasarım
 
@@ -67,7 +68,7 @@ Ayrıntı: **[docs/architecture.md](docs/architecture.md)** · Neden bu mimari: 
 flowchart LR
     U[Kullanıcı<br/>Tarayıcı] --> FE[Frontend<br/>React + BlockNote]
     FE -- REST/JSON --> API[Backend API<br/>FastAPI]
-    API --> PG[(PostgreSQL<br/>kullanıcı, sayfa, bağlantı)]
+    API --> PG[(PostgreSQL<br/>kullanıcı, sayfa)]
     W[İndeksleme döngüsü<br/>arka plan] --> PG
     W --> Q[(Qdrant<br/>vektörler)]
     W --> EMB[Embedding API]
@@ -106,7 +107,7 @@ Ders şartı: *en az bir veritabanı.* Kovan **iki** veritabanı kullanır:
 
 | Veritabanı | Ne tutar |
 | --- | --- |
-| **PostgreSQL** | `users`, `pages` (içerik JSONB, indeks durumu); *(Should)* `page_links`, `chat_sessions`, `chat_messages` |
+| **PostgreSQL** | `users`, `pages` (içerik JSONB; `@` bağlantıları içeriğin içinde; indeks durumu). Şema Alembic migration'larıyla (`backend/migrations/`) kurulur, entegrasyon testleri gerçek PostgreSQL ile çalışır |
 | **Qdrant** | Sayfa parçalarının vektörleri + `owner_id`, `page_id`, başlık yolu gibi meta veriler |
 
 Şema ve kurallar: [docs/domain-design.md](docs/domain-design.md)
@@ -122,7 +123,6 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 | Embedding API (OpenAI `text-embedding-3-small`; seçim gerekçesi [ADR-006](docs/adr/ADR-006-llm-saglayici.md)) | Sayfa parçalarını ve kullanıcı sorusunu vektöre çevirir |
 | Qdrant | Kosinüs benzerliği ile anlamsal arama (ders Bölüm 9–10) |
 | Dil modeli API (OpenAI `gpt-6-luna`; Claude ve Gemini `.env` ile seçilebilir) | Getirilen parçalardan **kaynaklı** cevap üretir (RAG) |
-| *(Could)* MCP Server | Yapay zeka asistanlarının Kovan'da salt-okunur arama yapması (ders Bölüm 12–13) |
 
 - **Fake mod:** API anahtarı olmadan uygulama ve testler sahte (deterministik) yapay zeka ile çalışır. Güçlü bilgisayar veya yerel model gerekmez.
 - **Gizlilik:** Gerçek modda soru ve ilgili not parçaları seçilen bulut sağlayıcıya gönderilir. Demo ve değerlendirme verileri kurgusaldır.
@@ -222,7 +222,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |
 | SonarQube Cloud (`main`, 2 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %99,1 | ✅ |
 | GitHub güvenlik uyarıları (2 Aralık) | Dependabot: 0 açık, 0 kapalı; kod taraması (`main`): 0 açık | ✅ |
-| Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Açık: *Should* işi (F-04, AC-02.5) |
+| Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Bilinen risk: Should'du (F-04, AC-02.5), yapılmadı; tehdit modelinde yazılı |
 
 ## 11. Karşılaşılan Zorluklar ve Çözümler
 

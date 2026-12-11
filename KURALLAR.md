@@ -60,9 +60,9 @@ git config --global user.email "github-hesabindaki@eposta.com"
 
 Örnekler:
 ```text
-feat(pages): sayfa taşıma uç noktası eklendi
+feat(pages): sayfa silme uç noktası eklendi
 test(chunking): başlık hiyerarşisine göre parçalama birim testleri (ADR-009)
-fix(search): çöp kutusundaki sayfalar arama sonuçlarından çıkarıldı
+fix(search): silinen sayfalar arama sonuçlarından çıkarıldı
 docs(adr): ADR-004 Qdrant seçimi gerekçesi yazıldı
 ```
 
@@ -128,7 +128,7 @@ Ayrıntı: [`docs/architecture.md`](docs/architecture.md), [`docs/adr/`](docs/ad
 Ayrıntı: [`docs/test-strategy.md`](docs/test-strategy.md)
 
 - Her **Must** kabul kriteri (AC) en az bir teste bağlanır; Should işleri yapılırsa onların AC'leri de. Test, AC kimliğini taşır: `@pytest.mark.ac("AC-04.3")`.
-- Test türleri: **birim** (domain/application), **entegrasyon** (gerçek PostgreSQL + Qdrant, Testcontainers), **kabul** (API senaryoları); *(Could)* birkaç Playwright duman testi.
+- Test türleri: **birim** (domain/application), **entegrasyon** (Testcontainers ile gerçek PostgreSQL; Qdrant adaptörü çoğu testte bellek içi Qdrant ile, bir testte gerçek Qdrant sunucusuyla), **kabul** (API senaryoları).
 - Testler gerçek yapay zeka API'si çağırmaz; fake sağlayıcılar kullanılır.
 - Hata yolları da test edilir (geçersiz girdi, yetkisiz erişim, servis kapalı) — *negative path testing*.
 - Assert içermeyen test, `skip` ile kapatılmış test, coverage'tan dosya hariç tutma **yasak**. Tek istisna: Docker gerektiren entegrasyon testleri **yerelde** Docker kapalıysa atlanır; **CI'da Docker zorunludur**, yoksa test hata verir. Sonar'ın kapsam koşulu yalnızca backend içindir: Frontend kodu analiz edilir ama kapsam hesabına girmez (ADR-010).

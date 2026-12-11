@@ -8,8 +8,7 @@
 ## 1. Test piramidi
 
 ```
-             ▲    Uçtan uca (Playwright, Could)    3 duman senaryosu
-           ▲▲▲    Kabul (API senaryoları)           her Must AC ≥ 1 test, gerçek DB + fake yapay zeka
+           ▲▲▲    Kabul (API senaryoları)           her Must AC ≥ 1 test, fake yapay zeka
         ▲▲▲▲▲▲    Entegrasyon (Testcontainers)      repository'ler, Qdrant adaptörü, indeksleme döngüsü
    ▲▲▲▲▲▲▲▲▲▲▲    Birim (pytest / Vitest)           domain kuralları, servisler, chunking, prompt, UI mantığı
 ```
@@ -17,10 +16,9 @@
 | Seviye | Ne test edilir | Araç | Bağımlılıklar | Klasör |
 | --- | --- | --- | --- | --- |
 | **Birim** | Domain kuralları (R-xx), `PageContent`, `chunk_page`, `build_prompt`, atıf ayrıştırma, servisler (port'lar fake), Qdrant adaptörünün mantığı (bellek içi Qdrant) | pytest | Yok (milisaniyeler) | `backend/tests/unit/` |
-| **Entegrasyon** | SQL repository'leri, Qdrant adaptörü (`owner_id` filtresi!), indeksleme döngüsü (yeniden deneme, idempotency, eski parçaların silinmesi) | pytest + **Testcontainers** (PostgreSQL, Qdrant) | Gerçek PostgreSQL ve Qdrant, **fake** embedding | `backend/tests/integration/` |
-| **Kabul (API)** | Kabul kriterleri, HTTP üzerinden (kayıt → sayfa → indeks → arama → sohbet) | pytest + FastAPI `TestClient` | Gerçek DB'ler, **fake** yapay zeka | `backend/tests/acceptance/` |
+| **Entegrasyon** | SQL repository'leri, Qdrant adaptörü (`owner_id` filtresi!), indeksleme döngüsü (yeniden deneme, idempotency, eski parçaların silinmesi) | pytest + **Testcontainers** | Gerçek PostgreSQL. Qdrant çoğu testte bellek içi (`QdrantClient(":memory:")`), `test_qdrant_server.py` gerçek Qdrant sunucusuyla. **Fake** embedding | `backend/tests/integration/` |
+| **Kabul (API)** | Kabul kriterleri, HTTP üzerinden uç nokta senaryoları | pytest + FastAPI `TestClient` | Sayfa ve kayıt senaryolarında gerçek PostgreSQL, arama ve sohbette sahte parça getirici, **fake** yapay zeka. Arama ve sohbetin veritabanıyla birlikte çalışması entegrasyon testlerinde (`test_search.py`, `test_retrieval.py`) | `backend/tests/acceptance/` |
 | **Frontend** | Otomatik kaydetme (debounce), 409 uyarısı, bağlantı gösterimi, API istemcisi | Vitest + Testing Library (API istemcisi mock'lanır) | Yok | `frontend/tests/` |
-| **Uçtan uca** *(Could)* | 3 duman senaryosu: giriş → sayfa yaz → ara; bağlantı + geri bağlantı; sohbet + kaynak | Playwright | Tüm sistem, fake yapay zeka | `frontend/e2e/` |
 | **RAG değerlendirme** | Getirme kalitesi (Hit@5, MRR), "bulamadım" doğruluğu, prompt injection | Kendi betiğimiz | **Gerçek** embedding ve dil modeli (ücretli, elle çalıştırılır) | `eval/` |
 
 ## 2. Fake'ler (testler internete çıkmaz, para harcamaz)
@@ -38,16 +36,23 @@ Bu fake'ler aynı zamanda uygulamanın **`fake` çalışma modudur** (ADR-006): 
 
 ## 3. Test yazım kuralları
 
-- İsimlendirme: `test_<ne>_<koşul>_<beklenen>` → `test_move_page_under_own_descendant_raises_cycle_error`
+- İsimlendirme: `test_<ne>_<koşul>_<beklenen>` → `test_update_with_stale_version_returns_409_and_keeps_content`
 - Yapı **Arrange – Act – Assert**, test başına tek davranış.
 - Bir kabul kriterini doğrulayan her test o kriteri işaretler (`pyproject.toml`'da `ac` işareti kayıtlı); altyapı testleri (ör. sağlık, adaptör ayrıntıları) işaretsiz olabilir:
 
 ```python
-@pytest.mark.ac("AC-05.5")
-def test_move_page_under_own_descendant_raises_cycle_error(page_service, tree):
-    with pytest.raises(DomainRuleError) as err:
-        page_service.move(owner_id=tree.owner, page_id=tree.root, new_parent_id=tree.grandchild)
-    assert err.value.rule_code == "R-05"
+@pytest.mark.ac("AC-04.3")
+def test_update_with_stale_version_returns_409_and_keeps_content(ayse: TestClient) -> None:
+    page = create(ayse, title="Taslak")
+    url = f"{PAGES_URL}/{page['id']}"
+    ayse.put(url, json={"title": "Sekme 1", "content": PARAGRAPH, "version": 1})
+
+    response = ayse.put(url, json={"title": "Sekme 2", "content": [], "version": 1})
+
+    assert response.status_code == 409
+    error = response.json()["error"]
+    assert (error["code"], error["rule"]) == ("VERSION_CONFLICT", "R-07")
+    assert ayse.get(url).json()["title"] == "Sekme 1"
 ```
 
 - Hata yolları da test edilir: geçersiz girdi, yetkisiz erişim, servis kapalı, sürüm çakışması.
@@ -134,5 +139,4 @@ pytest (unit + integration + acceptance) --cov
 değerlendirme betikleri fake modda (eval/compare_embeddings.py, eval/check_chat.py)
 vitest · eslint · prettier · tsc --noEmit · vite build
 SonarQube Cloud analizi + quality gate
-(Could: Playwright duman testleri, main'e merge sonrası)
 ```
