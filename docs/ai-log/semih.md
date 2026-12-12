@@ -278,3 +278,14 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Yeni import kurallarının mevcut kodu bozmadığı lint-imports ile, davranışın değişmediği testlerle doğrulandı.
 - **Bizim müdahalemiz:** Hangi bulguların bu PR'a gireceğine biz karar verdik ve e-posta adreslerini repoya yazmamayı seçtik.
 - **Ders çıkarımı:** Mimari kurallar yalnızca belgede değil, araçla denetlendiğinde gerçekten korunur. Kural listesi kodla birlikte büyümeli.
+
+### 2026-12-11 — Docker olmadan da yüksek test kapsamı (Ortak)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Hoca, projeyi kendi değerlendirme aracında Docker olmadan çalıştırıyor. Orada 57 entegrasyon testi hata veriyor ve bu testlerin sınadığı kod kapsam dışında kalıyor. Hoca yeni gelen kodun kapsamının düşük göründüğünü söyledi.
+- **Prompt (özet):** Kapsamın ekip üyesi ve dosya bazında, hem CI'daki gibi (Docker ile) hem Docker olmadan ölçülmesi, düşüşün nedeninin bulunması ve kapsamın yükseltilmesi istendi.
+- **Sonuç:** Ölçümde CI'daki backend kapsamı %99,1, Docker olmadan ise %93 çıktı. En büyük fark sayfa servisi ve sayfa API'sindeydi, bunlar yalnızca gerçek PostgreSQL ile sınanıyordu (Docker'sız %47 ve %69). Sayfa API'sinin kabul testleri artık iki depoyla çalışıyor: gerçek PostgreSQL ve bellek içi depo (`InMemoryPageTransactions`). Docker olmadan backend kapsamı %95'e çıktı, sayfa servisi ve router %100. Entegrasyon testleri Docker olmayan bir ortamda hata yerine atlanıyor; bizim CI'ımızda `KOVAN_REQUIRE_DOCKER=1` ile hâlâ zorunlu. Frontend kapsamı ilk kez ölçüldü: %93 satır. API sarmalayıcıları, `main.tsx`, `App.tsx` ve ekranlardaki hata mesajları için 28 test eklendi; kapsam %100 satır, %97,7 dal oldu. Frontend kapsamı artık Sonar'a gidiyor ve CI'da eşikle (satır %95, dal %90) korunuyor.
+- **Kararlar:** Kapsamı yükseltmek için dosya hariç tutmadık (KURALLAR § 5). Daha önce Sonar'da frontend kapsam dışı bırakılmıştı (ADR-010, 22 Kasım); bu karar değişti ve ADR'ye tarihli not düşüldü. Frontend kapsamını ölçmek için tek bir geliştirme bağımlılığı eklendi (`@vitest/coverage-v8`, Vitest'in resmi kapsam paketi). SQL deposu dosyaları Docker olmadan kapsanamıyor; bunlar entegrasyon testlerinde kalıyor. Kabul testlerini kopyalamak yerine aynı testleri iki depoyla çalıştırmayı seçtik.
+- **Yapay zekanın hataları / eksikleri:** Docker gerekliliği önce genel `CI` değişkenine bağlanmıştı. Bu, başka bir otomatik ortamda testlerin hata vermesine yol açıyordu ve bunu ancak hocanın aracının çıktısı gösterdi.
+- **Bizim müdahalemiz:** Hocanın aracındaki sayıları (57 hata, yerel kapsam) kendi ölçümümüzle karşılaştırıp nedeni bulduk ve çözümün kapsam hariç tutma olmamasına karar verdik.
+- **Ders çıkarımı:** Kapsam tek bir sayı değil, testlerin hangi ortamda çalıştığına bağlıdır. Altyapı isteyen testlerin yanında, aynı senaryoları bellek içi depolarla çalıştıran testler olmalı.

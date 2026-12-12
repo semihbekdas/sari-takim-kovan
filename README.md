@@ -207,13 +207,14 @@ Strateji: **[docs/test-strategy.md](docs/test-strategy.md)** · Hikayeler ve kab
 
 ```bash
 cd backend
-uv run pytest --cov                    # testler + kapsam (Docker kapalıysa entegrasyon testleri yerelde atlanır, CI'da zorunlu)
+uv run pytest --cov                    # testler + kapsam (Docker kapalıysa entegrasyon testleri atlanır, CI'da zorunlu)
 uv run ruff check . && uv run ruff format --check .   # lint + biçim
 uv run mypy                            # tip kontrolü (strict)
 uv run lint-imports                    # mimari katman kuralları
 
 cd ../frontend
 npm test                               # Vitest
+npm run test:coverage                  # Vitest + kapsam raporu (frontend/coverage/)
 npm run lint                           # eslint + prettier
 npm run typecheck                      # tsc --noEmit (strict)
 ```

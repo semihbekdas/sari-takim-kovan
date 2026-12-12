@@ -77,6 +77,26 @@ describe("PageTree", () => {
     expect(createPage).toHaveBeenCalledWith("z", expect.anything());
   });
 
+  it("says the pages could not be loaded for an error other than 401", async () => {
+    vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
+    vi.mocked(getPageTree).mockRejectedValue(new ApiError(500, "INTERNAL_ERROR", "Hata."));
+
+    renderApp("/");
+
+    expect(await screen.findByText("Sayfalar yüklenemedi.")).toBeInTheDocument();
+  });
+
+  it("says so when a new page cannot be created", async () => {
+    vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
+    vi.mocked(getPageTree).mockResolvedValue([]);
+    vi.mocked(createPage).mockRejectedValue(new ApiError(500, "INTERNAL_ERROR", "Hata."));
+    renderApp("/");
+
+    await userEvent.click(await screen.findByRole("button", { name: "+ Yeni sayfa" }));
+
+    expect(await screen.findByText("Sayfa oluşturulamadı.")).toBeInTheDocument();
+  });
+
   it("asks the user to log in when the session is missing", async () => {
     vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
     vi.mocked(getPageTree).mockRejectedValue(new ApiError(401, "UNAUTHORIZED", "Oturum yok."));
