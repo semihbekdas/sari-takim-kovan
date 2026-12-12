@@ -289,3 +289,19 @@
 - **Yapay zekanın hataları / eksikleri:** Docker gerekliliği önce genel `CI` değişkenine bağlanmıştı. Bu, başka bir otomatik ortamda testlerin hata vermesine yol açıyordu ve bunu ancak hocanın aracının çıktısı gösterdi.
 - **Bizim müdahalemiz:** Hocanın aracındaki sayıları (57 hata, yerel kapsam) kendi ölçümümüzle karşılaştırıp nedeni bulduk ve çözümün kapsam hariç tutma olmamasına karar verdik.
 - **Ders çıkarımı:** Kapsam tek bir sayı değil, testlerin hangi ortamda çalıştığına bağlıdır. Altyapı isteyen testlerin yanında, aynı senaryoları bellek içi depolarla çalıştıran testler olmalı.
+
+### 2026-12-12 — Sprint 5: kararlılık haftasının planlanması (Ortak)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Kod dondurma (13 Aralık) ile teslim (25 Aralık) arasındaki süreyi plana bağlamak. Yeni özellik eklemeden, uygulamanın gerçek kullanımda ve sunumda sorunsuz çalıştığından emin olmak.
+- **Prompt (özet):** Teslimden önce bir hata düzeltme haftası önerildi. Yapay zekadan bu haftanın ne içermesi gerektiği, işlerin ekibe eşit dağılımı ve issue metinleri istendi.
+- **Sonuç:** PLAN § 4 ve § 7'ye Sprint 5 (14 – 20 Aralık) eklendi. Sprint 5 ve Teslim milestone'ları ile #100 – #106 açıldı:
+  - herkes kendi alanının ekranlarını elle uçtan uca dener;
+  - repo bağımsız bir son incelemeden geçer;
+  - "Sayfalarına Sor" gerçek modellerle prova edilir;
+  - Sprint 4 kapanışı ve sunum hazırlığı yapılır;
+  - teslim edilen commit `v1.0` etiketiyle işaretlenir.
+- **Kararlar:** Sprint 5'te yeni özellik yok, yalnızca gerçekten bulunan hatalar düzeltilir. Her issue'nun "bitti sayılır" maddesi somut bir çıktı istiyor: denenen senaryoların listesi, önce kırmızı olan bir test, prova süresi. Böylece hafta gösteriş için yapılan değişikliklerle dolmaz. `v1.0` etiketinin nedeni, hocanın değerlendirme raporunda teslim edilen commit'in CI sonucunun repodan doğrulanamadığının yazması.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Issue metinleri PLAN'daki tarihlerle ve açık işlerle (#87, #94, #96) karşılaştırıldı. README'deki test sayıları iki issue'da tekrarlanmasın diye #87'de bırakıldı.
+- **Bizim müdahalemiz:** Bir haftalık hata düzeltme süresi fikri bizden geldi. Sprint 4 kapanışını sırayla Umut'a önerdik, çünkü Sprint 3'ünkünü Özlem yapmıştı.
+- **Ders çıkarımı:** Kod dondurmadan sonraki süre de planlanmalı. Planlanmazsa ya hiçbir şey yapılmaz ya da son gün aceleyle değişiklik yapılır.
