@@ -305,6 +305,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | 12 | Claude'un sohbet modeli için önerip denediği `gpt-5-mini`'nin, sağlayıcının resmî sayfasına göre 11 Aralık 2026'da, yani sunumdan önce kapatılacağı anlaşıldı | Model `gpt-6-luna` yapıldı; aynı 21 soruda yeniden ölçüldü | PR #64, ADR-006 |
 | 13 | Sonar'ın frontend testlerini test dosyası sayması için eklenen `sonar.test.inclusions` ayarı etkisizdi. PR analizinde yalnızca değişen dosyalar göründüğü için bu ancak `main`'deki analizde (tarayıcı logundaki "etkisi yok" uyarısıyla) anlaşıldı | Etkisiz ayar kaldırıldı, açıklama gerçek duruma göre yazıldı. Kapsam koşulu frontend için zaten kapalı olduğundan kalite kapısı etkilenmiyor | PR #73, #78, ai-log |
 | 14 | Dependabot'un ilk güvenlik PR'ı (#77) merge edilemedi: Dependabot PR'larına normal secret'lar verilmediği için CI'da Sonar adımı atlanıyor, dal korumasındaki zorunlu Sonar kontrolü hiç gelmiyordu | Sonar token'ı Dependabot secret'ı olarak da tanımlandı ve CI'daki istisna kaldırıldı; Dependabot PR'ları da dal korumasını atlamadan aynı kontrollerden geçiyor | PR #78 |
+| 15 | Yapay zeka aynı klasörde yalnızca büyük/küçük harfle ayrılan iki dosya oluşturdu (`PageTree.tsx` bileşeni ve `pageTree.ts` yardımcısı). Linux'ta çalışan CI'da sorun yoktu; Windows dosya adlarında büyük/küçük harf ayırmadığı için iki dosyayı aynı saydı ve testler geliştiricinin bilgisayarında 7 hatayla düştü | Yardımcı dosya `groupPages.ts` olarak yeniden adlandırıldı; testler Windows'ta da geçti | PR #46, ai-log |
 
 ## 12. Ders Kriterlerinin Karşılanması
 
