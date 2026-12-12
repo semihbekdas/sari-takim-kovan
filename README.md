@@ -77,6 +77,10 @@ Görüntülerdeki sayfalar kurgusal örnek notlardır; gerçek kişisel veri iç
 
 ![Anlamsal arama sonuçları](docs/img/arama.png)
 
+**"Sayfalarına Sor":** Soru yalnızca kullanıcının kendi sayfalarından cevaplanır; cevaptaki `[1]`, `[4]` gibi işaretler altta listelenen kaynak sayfalara ve bölümlere bağlanır. *(Bu görüntü gerçek dil modeliyle alındı.)*
+
+![Sayfalarına Sor cevabı ve kaynakları](docs/img/sor.png)
+
 ## 4. Mimari Tasarım
 
 Ayrıntı: **[docs/architecture.md](docs/architecture.md)** · Neden bu mimari: **[docs/mimari-secimi.md](docs/mimari-secimi.md)** · Kararlar: **[docs/adr/](docs/adr/)**
