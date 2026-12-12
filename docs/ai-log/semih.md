@@ -20,13 +20,16 @@
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** Her PR'da lint, biçim, tip, mimari kurallar, testler ve kapsamı çalıştıran CI; analizin SonarQube Cloud'a gönderilmesi.
+- **Prompt (özet):** PLAN'daki Sprint 1 CI görevi için her PR'da lint, tip, mimari kural, test ve kapsamı çalıştıran bir GitHub Actions işi ve SonarQube Cloud analizi istendi. Tarayıcıdan yapılacak kurulum adımları için yönlendirme istendi.
 - **Sonuç:** `.github/workflows/ci.yml`, `sonar-project.properties`, README rozetleri. SonarQube Cloud organizasyonu/projesi ve `SONAR_TOKEN` secret'ı Semih tarafından tarayıcıdan oluşturuldu.
 - **Kararlar:** SonarQube'un önerdiği örnek workflow yerine testleri ve kapsamı da içeren tek bir CI işi yazıldı. Action'lar güvenlik için sürüm etiketi yerine sabit commit SHA ile kullanıldı. "Automatic Analysis" kapatıldı (CI analiziyle çakışır).
 - **Bizim müdahalemiz:** SonarCloud tarafındaki kurulumu biz yaptık. Organizasyonu ve projeyi oluşturduk, otomatik analizi kapattık ve ürettiğimiz token'ı GitHub'a gizli değişken olarak ekledik. Token başka hiçbir yerde paylaşılmadı.
+- **Ders çıkarımı:** Sonar'ın örnek workflow'unu olduğu gibi almak yerine projeye göre tek bir CI işi yazmak, Sonar'ın test kapsamını da görmesini sağladı. Action'ları commit SHA'sıyla sabitlemek tedarik zinciri riskini azaltır.
 
 ### 2026-11-16 — İlk SonarQube analizi: güvenlik C → A
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5) + SonarQube Cloud
+- **Prompt (özet):** PR #1'deki kırmızı kalite kapısının nedenlerinin bulunması ve kodun A seviyesine getirilmesi istendi.
 - **Ne oldu?** PR #1'in ilk analizinde kod koşulları geçti (kapsam %97.2, tekrar %0) ama **güvenlik derecesi C** olduğu için kalite kapısı kırmızı yandı.
 - **Yapay zekanın hatası:** Yazdığı CI dosyasında `uv sync` paketlerin kurulum betiklerini çalıştırabiliyordu (`githubactions:S8541`), `uv run` adımları kilitli sürümlerden sapabiliyordu (`S8544`). Ayrıca `lifespan` içinde `yield` sonrası temizlik `try/finally` ile korunmamıştı (`python:S9152`).
 - **Düzeltme:** `uv sync --locked --no-build --no-install-project`, `uv run --frozen --no-sync`, kod kaynaktan (`PYTHONPATH=src`) çalıştırıldı; `lifespan` `try/finally` ile sarıldı.
@@ -38,6 +41,7 @@
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** ADR-006'daki port'lar (`EmbeddingProvider`, `ChatModel`) ve adaptörleri: Claude (resmi `anthropic` SDK), OpenAI uyumlu API'ler (OpenAI, Gemini, OpenRouter/bge-m3) ve API anahtarı gerektirmeyen fake mod; ayarlara göre doğru adaptörü kuran fabrika.
+- **Prompt (özet):** ADR-006'ya göre embedding ve sohbet port'larının, Claude ve OpenAI uyumlu adaptörlerin ve anahtarsız çalışan fake modun yazılması istendi. SDK sürümlerinin kurulu paketten doğrulanması da istendi.
 - **Sonuç:** `backend/src/kovan/infrastructure/ai/`, `application/ports/ai.py`. Adaptörler gerçek SDK'larla ama internete çıkmadan (sahte HTTP katmanı) test edildi; 44 test, kapsam %98.
 - **Kararlar:**
   - Claude için modelin reddetmesi (refusal) durumunda sunucu taraflı yedek model (`fallbacks="default"`) açık; desteklemeyen modellerde yok sayılır.
@@ -45,10 +49,12 @@
   - SDK sürümleri ezberden değil, kurulu paketin kaynak kodundan doğrulandı (`anthropic` 2.x, `openai` 3.x; ikisi de `httpx2` kullanıyor).
 - **Yapay zekanın hataları ve düzeltmeleri:** `.env`'de boş bırakılan `CHAT_EFFORT=` uygulamanın açılmasını engelleyecekti → boş değerler "ayarlanmamış" sayıldı, testi eklendi. Claude mesaj tipleri için mypy belirsizlik hatası → açık tiplerle düzeltildi.
 - **Bizim müdahalemiz:** Önceden hazırlanan kayıtlarda ileri sprint işlerine o günün tarihinin yazıldığını fark ettik. Kayıt tarihinin işin commit edildiği gün olması kuralını koyduk ve diğer kayıtları da buna göre düzelttirdik.
+- **Ders çıkarımı:** SDK'ların davranışını ezberden değil kurulu paketin kaynak kodundan doğrulamak, sürüm farklarından doğan hataları önledi. Boş bırakılan bir ayarın uygulamayı açtırmaması gibi uç durumlar ancak testle görünür oldu.
 
 ### 2026-11-18 — PR #1 review'u: Codex'in 5 uyarısı ve Özlem'in sorusu
 - **Kim:** Semih (review: Özlem ve Codex otomatik review'u)
 - **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Prompt (özet):** Codex'in 5 uyarısının ve Özlem'in sorusunun tek tek değerlendirilmesi, haklı olanların testle düzeltilmesi istendi.
 - **Ne oldu?** PR #1'e Codex otomatik review'u 5 uyarı bıraktı. Özlem review'unda, Docker yokken entegrasyon testinin atlanmasının KURALLAR § 5'teki "`skip` yasak" kuralıyla çeliştiğini sordu ve diğer uyarılara da bakılmasını istedi.
 - **Yapay zekanın hataları (review yakaladı):**
   1. Hata loglarına o andaki yerel değişkenler de yazılıyordu (structlog'da `show_locals` varsayılan olarak açık); şifre veya API anahtarı loga düşebilirdi.
@@ -64,6 +70,7 @@
 ### 2026-11-18 — Yapay zeka adaptörleri: repo incelemesi bulguları
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5), beş ayrı alt ajanla repo incelemesi
+- **Prompt (özet):** Yapay zeka adaptörlerinin, Codex'in bulduklarına benzer hatalar için baştan incelenmesi istendi. İnceleme beş ayrı alt ajana bölündü.
 - **Yapay zekanın hataları (inceleme yakaladı):**
   1. `EMBEDDING_API_KEY` boşken OpenAI anahtarı, `EMBEDDING_BASE_URL` başka bir sağlayıcıyı gösterse bile oraya gönderiliyordu.
   2. SDK'ların varsayılan 2 yeniden denemesi yüzünden kullanıcı 503'ü ~90 sn sonra görebiliyordu.
@@ -72,10 +79,12 @@
   5. Yorumlar gerçeği yansıtmıyordu: fabrikanın "composition root'tan çağrıldığı" yazıyordu ama henüz çağrılmıyor; port listesinde var olan `ai` "ileride" diye geçiyordu.
 - **Düzeltme:** Anahtarlar göreve göre adlandırıldı (`CHAT_API_KEY`, `EMBEDDING_API_KEY`), birinin yerine diğerine düşülmüyor. SDK yeniden denemesi 1'e indirildi. Fake düzeltmeleri ve yorumlar güncellendi. AC-11.5'in adaptör kısmı (zaman aşımında kullanıcıya giden mesaj) teste bağlandı. 56 test geçti.
 - **Bizim müdahalemiz:** İnceleme bizim isteğimizle yapıldı. Bulguları okuduk ve düzeltmelerin aynı PR'a eklenmesine karar verdik.
+- **Ders çıkarımı:** Bir hata bulunduğunda benzerlerini kodun geri kalanında aramak, tek bir düzeltmeden daha fazla sorun yakaladı. Anahtarın yanlış sağlayıcıya gitmesi böyle bulundu.
 
 ### 2026-11-19 — PR #20 review'u: Codex'in 6 uyarısı ve Özlem'in review'u
 - **Kim:** Semih (review: Özlem ve Codex otomatik review'u)
 - **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Prompt (özet):** PR #20'deki Codex uyarılarının ve Özlem'in review'unun ele alınması, her düzeltmenin testle sabitlenmesi istendi.
 - **Yapay zekanın hataları (review yakaladı):**
   1. Sohbet adresi boşken SDK'lar ortamdaki `OPENAI_BASE_URL` / `ANTHROPIC_BASE_URL` değişkenini kullanıyordu; anahtar ve sorular Kovan'ın ayarlamadığı bir adrese gidebilirdi (Anthropic tarafını Codex söylemedi, denerken bulundu).
   2. Gemini bir cevabı engellediğinde cevap seçeneği veya mesaj gelmeyebiliyor; kod bu durumda çöküyordu (500).
@@ -85,28 +94,34 @@
   6. Adaptör açıklaması, kullanmadığımız yerel modelleri (LM Studio/Ollama) destekliyormuş gibi yazıyordu.
 - **Düzeltme:** Adresler her zaman açıkça veriliyor. Engellenen cevap "reddetme", bağlam penceresi dolması "kesildi" sayılıyor. Sayısal ayarlar pozitif olmak zorunda. AC-10.5 etiketi ve kullanıcı mesajı testi eklendi. Yerel model iddiası kaldırıldı. Her biri için test eklendi; 62 test geçti.
 - **Bizim müdahalemiz:** Codex ve Özlem'in yorumlarının hepsinin ele alınmasını istedik. Düzeltmeleri kontrol ettikten sonra PR'ı Özlem'in onayıyla birleştirdik.
+- **Ders çıkarımı:** Codex'in bir sağlayıcı için söylediği hatanın diğer sağlayıcıda da olup olmadığını denemek, Anthropic tarafındaki aynı eksiği de buldurdu.
 
 ### 2026-11-25 — Qdrant vektör indeksi (İP-C, #14)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** `VectorIndex` port'u ve Qdrant adaptörü: koleksiyonu kurma ve doğrulama, sayfa parçalarını yazma, sayfa silme, **yalnızca sahibinin notlarında** arama; `/health/ready`'ye Qdrant kontrolü.
+- **Prompt (özet):** #14 için `VectorIndex` port'unun ve Qdrant adaptörünün yazılması, aramanın yalnızca sahibinin notlarında yapıldığının testle gösterilmesi istendi.
 - **Sonuç:** `infrastructure/vector/qdrant_index.py`, `application/ports/vector.py`. Testler Docker gerektirmeyen bellek içi Qdrant ile; gerçek sunucu testi Testcontainers ile (CI'da).
 - **Kararlar:** Nokta kimlikleri `uuid5(sayfa:parça)` ile deterministik (aynı sayfanın tekrar indekslenmesi kopya üretmez, AC-12.3). Koleksiyon zaten varsa boyutu `EMBEDDING_DIM` ile karşılaştırılır; farklıysa açık hata. Geçici Qdrant hataları (bağlantı, 429, 5xx) `VECTOR_STORE_UNAVAILABLE` (503) olur. Uygulama açılırken Qdrant'a bağlanmaya çalışmaz.
 - **Yapay zekanın hataları / eksikleri:** İlk taslak sayfayı yeniden yazarken önce eski parçaları siliyordu; yazma başarısız olursa sayfa aramadan kayboluyordu. Kalıcı hatalar (400, 404) da "geçici kesinti" sayılıyordu. İkisi de kod incelemesinde bulundu.
 - **Düzeltme:** Önce yeni parçalar yazılıyor, sonra fazla kalan eski parçalar siliniyor. Yalnızca bağlantı hatası, 429 ve 5xx geçici sayılıyor. Her biri için test eklendi.
 - **Bizim müdahalemiz:** Kodu ve testleri okuduk. İncelemede bulunan iki hatanın düzeltildiğini kontrol ettikten sonra PR'ı açtık.
+- **Ders çıkarımı:** Yazma sırası gibi hata anındaki davranışlar mutlu yol testleriyle değil, hata senaryosu testleriyle ortaya çıkıyor.
 
 ### 2026-11-25 — Değerlendirme seti (Semih'in payı) ve ölçüm betiği (Ortak, #17)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Prompt (özet):** #17 için kurgusal sayfa ve soru biçiminin belirlenmesi, Semih'in 5 sayfası ile 7 sorusunun yazılması ve bir embedding modelini bu setle ölçen bir betik istendi.
 - **Sonuç:** `eval/README.md` (herkesin kullanacağı biçim), `eval/dataset/semih/` (5 kurgusal sayfa), `eval/questions/semih.toml` (7 soru: 3 normal, 2 eşanlamlı, 1 notlarda yok, 1 prompt injection), `eval/compare_embeddings.py` (Hit@1, Hit@5, MRR ve "notlarda yok" eşiği için skor). Sayfa kimliği `üye/dosya-adı` (farklı üyelerin aynı adlı dosyaları karışmaz); hatalı soru dosyası açıklayıcı hatayla durur.
 - **Gözlem:** Sahte (kelime tabanlı) embedding ile Hit@1 = 0.33; Türkçe ekler ("3NF'de", "değişti/yenilendi") kelime eşleşmesini bozuyor. Gerçek embedding modelinin neden gerekli olduğunu gösteren somut bir ölçüm.
 - **Yapay zekanın hataları / eksikleri:** İlk taslak üç modeli üç ayrı hesapla karşılaştırmayı planlıyordu; ödev ölçeğinde gereksiz bulundu (PR #28). Betik artık tek modeli ölçüyor.
 - **Bizim müdahalemiz:** Projenin ders için gereğinden kapsamlı olup olmadığını sorguladık. Bunun sonucunda kapsam daraltıldı ve üç modeli ayrı ayrı karşılaştırmak yerine seçilen tek modeli ölçmeye karar verdik.
+- **Ders çıkarımı:** Fake embedding'in eşanlamlı sorulardaki başarısızlığı, gerçek embedding modeline neden ihtiyaç olduğunu sayıyla gösterdi. Ödev ölçeğinde kalmak için üç modeli karşılaştırma planı tek modele indirildi.
 
 ### 2026-11-26 — İndeksleme servisi ve döngüsü (İP-C, #15, 1. parça)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Prompt (özet):** #15'in ilk parçası olarak ADR-005'teki sürüm işaretli indeksleme servisinin ve arka plan döngüsünün yazılması istendi. Henüz olmayan sayfa tablosuna ve parçalama fonksiyonuna port'larla bağlanması istendi.
 - **Sonuç:** `application/indexing_service.py`: düzenlemesi bitmiş sayfaları parçalar, embedding'e çevirir, Qdrant'a yazar ve "indekslendi" işaretler; silinmiş sayfaların vektörlerini siler; hata olursa `5 × 2^deneme` sn sonra yeniden denenmek üzere işaretler (R-10, R-11, ADR-005). `infrastructure/index_loop.py`: turu ~5 sn'de bir ayrı bir thread'de çalıştırır; uygulama kapanırken bekleme hemen kesilir. Testler: AC-06.2, AC-12.2, AC-12.4.
 - **Kararlar:** Sayfa tablosu ve parçalama fonksiyonu servise yalnızca `PendingPages` ve `Chunker` port'larıyla bağlanıyor; böylece servis `pages` tablosu ve parçalama (#13) gelmeden test edilebiliyor. Adı bilerek "kuyruk" değil: ADR-005'e göre ayrı bir kuyruk yok, bilgi sayfa satırında. SQL uygulaması ve döngünün uygulamaya bağlanması 2. parçada.
 - **Yapay zekanın hataları / eksikleri (inceleme ve testler yakaladı):**
@@ -116,10 +131,12 @@
   4. Log testi tek başına geçiyor, bütün testlerle birlikte düşüyordu: Başka testlerin ayarladığı log seviyesi genel kalıyordu.
 - **Düzeltme:** Beklenmeyen hatada da sayfa "başarısız" işaretleniyor ve hata loglanmak üzere döngüye iletiliyor. Hata bilgisi yalnızca sayfa hâlâ aynı sürümdeyse yazılıyor. Süre hatanın olduğu andan sayılıyor. Test modülü log ayarını kaydedip geri koyuyor. Her biri için test var.
 - **Bizim müdahalemiz:** Servisin port'larla ayrılması sayesinde ekip arkadaşlarımızın işlerini beklemeden test yazabildiğimizi gördük ve bu yaklaşımı onayladık. Kodu okuduk, ek değişiklik istemedik.
+- **Ders çıkarımı:** Port'lar sayesinde servis, bağlı olduğu tablo ve fonksiyon yazılmadan test edilebildi. Arka plan işlerinde beklenmeyen hatayı da yakalamak, ücretli çağrıların sonsuza kadar tekrarlanmasını önledi.
 
 ### 2026-11-27 — PR #29 review'u: Özlem'in 2 notu ve Codex'in 4 uyarısı (#17)
 - **Kim:** Semih (review: Özlem ve Codex otomatik review'u)
 - **Araç / model:** Claude Code (Claude Fable 5.2)
+- **Prompt (özet):** PR #29'daki Özlem'in notlarının ve Codex'in uyarılarının değerlendirilip düzeltilmesi istendi.
 - **Yapay zekanın hataları (review yakaladı):**
   1. `sonar.exclusions` iki ayrı satırda kalıyordu; yalnızca sonuncusu geçerli olduğu için `backend/migrations/**` dışlaması kayboluyordu (Özlem).
   2. Türüyle uyuşmayan soru (ör. `normal` ama `expected_pages = []`) hata vermiyor, sessizce öteki gruba sayılıp metrikleri bozuyordu (Özlem ve Codex).
@@ -128,87 +145,106 @@
   5. Betik her bölümü tek parça sayıyor; uygulama ise 1000 karakteri aşan bölümü bölüyor. Uzun bir bölümde ölçüm uygulamayı yansıtmazdı.
 - **Düzeltme:** Dışlamalar tek satırda. Soru türü ile `expected_pages` uyumu kontrol ediliyor. Rapor beklenen sayfaların ortalama ve en düşük skorunu, her soru için de beklenen sayfanın skorunu veriyor. CI'da `ruff` ve `mypy` betiği de denetliyor. 1000 karakteri aşan bölümde betik duruyor; parça boyutunu bu setle ayarlama iddiası ADR-009 ve test stratejisinden çıkarıldı.
 - **Bizim müdahalemiz:** Özlem'in notlarını ve Codex'in uyarılarını okuyup hepsinin düzeltilmesini istedik. PR Özlem'in onayıyla birleştirildi.
+- **Ders çıkarımı:** Ölçüm betiği de kod gibi lint, tip kontrolü ve review'dan geçmeli. Yanlış raporlanan bir skor eşiğin yanlış seçilmesine yol açabilirdi.
 
 ### 2026-11-27 — İndeksleme veritabanına ve uygulamaya bağlandı (İP-C, #15, 2. parça)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** 1. parçadaki indeksleme servisini Umut'un `pages` tablosuna (#36) ve Özlem'in parçalama fonksiyonuna (#39) bağlamak; döngüyü uygulama açılınca başlatmak.
+- **Prompt (özet):** İndeksleme servisinin Umut'un `pages` tablosuna ve Özlem'in parçalama fonksiyonuna bağlanması, döngünün uygulama açılınca başlatılması ve gerçek PostgreSQL ile uçtan uca testler istendi.
 - **Sonuç:** `infrastructure/db/pending_pages.py` (`SqlPendingPages`: bekleyen sayfaları bulan sorgu, "indekslendi" ve "başarısız" işaretleri), `main.py`'de döngünün başlatılıp kapanışta durdurulması, `INDEXING_ENABLED` ve `INDEX_SETTLE_SECONDS` ayarları. Uçtan uca entegrasyon testleri gerçek PostgreSQL ile: düzenleme bitince tek embedding çağrısı (AC-12.4), artan beklemeyle 5 deneme ve "Hata" durumu (AC-12.2), silinen sayfanın vektörlerinin temizlenmesi (AC-06.2).
 - **Kararlar:** Sayfa içeriği `PageContent`'e sorgu sırasında değil servis içinde, sayfa sayfa çevriliyor: Kurallar sonradan sıkılaşırsa eski bir sayfa yalnızca kendisini "başarısız" yapar, bütün indekslemeyi durdurmaz. Qdrant koleksiyonu açılışta değil ilk turda kuruluyor; Qdrant kapalıyken de uygulama açılıyor. Testlerde döngü kapalı (`INDEXING_ENABLED=false`), testler turu kendisi çalıştırıyor.
 - **Yapay zekanın hataları / eksikleri:** İlk planda sorgu, satırları doğrudan `PageContent`'e çevirecekti; tek bir geçersiz sayfa her turda hata verip bütün indekslemeyi durdururdu. Kod yazılmadan önce fark edildi; bu durumun testi eklendi.
 - **Review'da bulunanlar (Codex, PR #42):** (1) "İndekslendi" ve "başarısız" işaretleri sayfayı yalnızca kimliğiyle buluyordu; "her veri erişimi `owner_id` ile" kuralına uymuyordu. (2) Döngü kapalıyken de embedding sağlayıcısı kuruluyordu; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılmıyordu. İkisi düzeltildi, testleri eklendi.
 - **Bizim müdahalemiz:** Değişikliği Özlem ve Umut'un incelemesine açtık ve ikisinin de onayından sonra birleştirdik.
+- **Ders çıkarımı:** Tek bir bozuk kaydın bütün işi durdurmaması için dönüşüm toplu değil kayıt kayıt yapılmalı. `owner_id` kuralı yalnızca okumalarda değil, işaretleme sorgularında da uygulanmalı.
 
 ### 2026-11-30 — Parça getirme servisi (İP-C, #48)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** Anlamsal arama (#54) ve "Sayfalarına Sor"un (#49) ortak kullanacağı parça getirme adımını tek yerde yazmak; Özlem'in araması buna bağlı olduğu için sprintin ilk işi.
+- **Prompt (özet):** #48 için arama ve sohbetin ortak kullanacağı parça getirme servisinin yazılması, eşiğin tek yerde uygulanması ve silinen sayfaların hemen elenmesi istendi.
 - **Sonuç:** `application/retrieval_service.py` (`RetrievalService`), `application/ports/retrieval.py` (`ChunkRetriever`, `LivePages`), `infrastructure/db/live_pages.py` (`SqlLivePages`), `SEARCH_MIN_SCORE` ayarı; servis container'a bağlandı (`container.retrieval`).
 - **Kararlar:** Benzerlik eşiği arama ve sohbette ayrı ayrı değil, serviste tek yerde uygulanıyor. Qdrant sonuçları PostgreSQL'den doğrulanıyor: Silinen sayfa, indeksleme vektörlerini temizlemeden önce bile aramadan hemen düşüyor (AC-06.1, AC-10.4) ve başlık güncel hâliyle geliyor. Embedding sağlayıcısı artık her durumda kuruluyor: #42'de döngü kapalıyken kurulmuyordu, ama arama da embedding kullandığı için bu ayrım kalktı; gerçek sağlayıcı seçili ve anahtar boşsa uygulama açılırken anlaşılır hatayla duruyor. `RAG_TOP_K` onu kullanan #49'a bırakıldı.
 - **Yapay zekanın hataları / eksikleri:** Bu adımda review öncesi belirgin bir hata görülmedi. Testlerde skorların kesin bilinmesi için sahte bir indeks yerine bellek içi Qdrant ve elle seçilmiş iki boyutlu vektörler kullanıldı.
 - **Bizim müdahalemiz:** Özlem'in arama sonuçlarının gruplanması ve embedding sağlayıcısıyla ilgili sorularını cevapladık. PR açıklamasını sadeleştirdik ve Özlem'in onayından sonra birleştirdik.
+- **Ders çıkarımı:** Türetilmiş bir indeksin sonucuna doğrudan güvenmek yerine asıl veritabanından doğrulamak, silme anında tutarlılık sağladı. Aynı doğrulamanın sürüm için de gerektiği sonradan görüldü (4 Aralık kaydı).
 
 ### 2026-11-30 — "Sayfalarına Sor" backend (İP-C, #49)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** `POST /chat`: Soruya, kullanıcının yalnızca kendi notlarından kaynak gösteren cevap (US-11).
+- **Prompt (özet):** #49 için `POST /chat`'in yazılması istendi: Cevap yalnızca kullanıcının notlarına dayanmalı, kaynak göstermeli, notlarda yoksa "bulamadım" demeli ve notlardaki talimatları uygulamamalı.
 - **Sonuç:** `application/prompting.py` (sistem talimatı, `<context>` içinde veri olarak verilen notlar, `[n]` atıflarının ayıklanması), `application/chat_service.py`, `api/routers/chat.py` ve şemaları, `RAG_TOP_K` ayarı. Kabul testleri: kaynaklı cevap (AC-11.1), ilgili not yoksa model çağrılmadan "bulamadım" (AC-11.2), model kapalıyken 503 (AC-11.5); birim testleri: prompt injection (AC-11.4), uydurma atıfın atılması (AC-11.6).
 - **Kararlar:** Notlardaki `<`, `>` ve `&` kaçışlanıyor; bir not `</context>` yazsa bile ayraçların dışına çıkıp talimat gibi görünemiyor. Hiç geçerli kaynak göstermeyen cevap kullanıcıya verilmiyor (R-13). Benzerlik eşiği #48'de parça getirme servisine taşındığı için sohbet servisinden çıkarıldı.
 - **Yapay zekanın hataları / eksikleri:** Prompt ve atıf kodunun ilk taslağı 16–22 Kasım'da yazıldı. 22 Kasım'daki incelemede (Claude ve Codex CLI) iki hata bulundu: Atıf ayıklayıcı kod bloklarındaki `liste[0]` gibi ifadeleri de atıf sanıp siliyordu, yan yana atıfları (`[1][2]`) bozuyordu. İkisi düzeltildi, testleri var. 2 Aralık'ta SonarCloud bir sorun daha buldu: Atıfı önündeki boşlukla birlikte yakalayan düzenli ifade, uzun boşluk dizilerinde geri izlemeye (backtracking) düşüyordu; 50.000 boşluklu bir cevabı temizlemek 6 saniye sürüyordu. Boşluk ifadeden çıkarılıp kodda siliniyor, aynı girdi artık milisaniyenin altında; bunu ölçen bir test eklendi. 3 Aralık'ta Umut'un review'u bir uç durum buldu: Model "bulamadım" cümlesinin sonuna kaynak eklerse cevap `found=True` dönüyor ve arayüzde mesajın altında kaynak görünüyordu. Temizlenmiş cevap bu cümleyle başlıyorsa artık bulunamadı sayılıyor; iki biçim için test eklendi.
 - **Bizim müdahalemiz:** Umut'un incelemede bulduğu uç durumu testle düzelttirdik. Model bulamadım deyip yine de kaynak eklerse cevap artık bulunamadı sayılıyor. PR Umut'un onayından sonra birleştirildi.
+- **Ders çıkarımı:** Prompt injection'a karşı en etkili önlem, notları modele talimat değil veri olarak vermek ve kaynak göstermeyen cevabı hiç vermemek oldu. Düzenli ifadelerin performansı da test edilmeli.
 
 ### 2026-12-01 — Gerçek modelle ölçüm, eşik ve sohbet modeli seçimi (Ortak, #17)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** Üç üyenin değerlendirme setiyle seçilen embedding modelini gerçek API'de ölçmek, arama eşiğini ve "Sayfalarına Sor"un sohbet modelini seçmek.
+- **Prompt (özet):** Değerlendirme setinin gerçek API ile ölçülmesi, eşiğin ölçüme göre seçilmesi ve sohbet modeli seçeneklerinin fiyat ve kullanım ömrü açısından karşılaştırılması istendi.
 - **Sonuç:** `text-embedding-3-small` ile Hit@1 = Hit@5 = MRR = 1,00 (21 soru). Eşik 0,25 (#62). Sohbet modeli `gpt-6-luna`; aynı 21 soruda "Sayfalarına Sor" 21/21 doğru (kaynaklı cevap, "bulamadım", prompt injection). Sonuçlar ADR-006'da ve README'de.
 - **Yapay zekanın hataları / eksikleri:** (1) Eşiğin ilk değeri (0,35) ölçümden önce tahminle konmuştu; ölçüm AC-10.1'in örneğini ("araba" sorusu → "Otomobil Servis Notları", skor 0,267) elediğini gösterdi. (2) Claude sohbet modeli olarak önce `gpt-5-mini`'yi önerdi ve denedi; OpenAI'ın resmî sayfası kontrol edilince bu modelin 11 Aralık 2026'da, yani sunumdan önce kapatılacağı görüldü ve `gpt-6-luna`'ya geçildi.
 - **Bizim müdahalemiz:** Sohbet modeli için Claude ve GPT seçeneklerini karşılaştırdık. Embedding ve sohbetin tek anahtarla çalışması için OpenAI'ı seçtik ve deneme bütçesini 3 dolarla sınırladık. Anahtarı yalnızca yerel ortam dosyasına kendimiz girdik ve repoya gitmediğini kontrol ettik.
+- **Ders çıkarımı:** Tahminle konan parametreler ölçümle değişebiliyor. Model seçerken sağlayıcının kullanımdan kaldırma takvimine de bakmak gerekiyor.
 
 ### 2026-12-02 — "Sayfalarına Sor" ekranı (İP-C, #50)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** #49'daki `POST /chat` için arayüz: soru kutusu, cevap ve tıklanabilir kaynaklar (US-11).
+- **Prompt (özet):** #50 için "Sayfalarına Sor" ekranının yazılması istendi. Kaynak numaraları tıklanınca ilgili sayfa açılmalı, cevap HTML olarak basılmamalı.
 - **Sonuç:** `api/chat.ts`, `features/chat/ChatPage.tsx` (`/chat` adresi, sol menüde "Sayfalarına Sor" bağlantısı), `features/chat/splitAnswer.ts` (cevabı düz metin ve `[n]` kaynak parçalarına bölen saf fonksiyon). Vitest: kaynak tıklanınca sayfanın açılması (AC-11.1), "bulamadım" mesajı (AC-11.2), yapay zeka kapalıyken anlaşılır mesaj (AC-11.5), oturum yokken giriş uyarısı, boş sorunun gönderilmemesi.
 - **Kararlar:** Cevap HTML olarak değil düz metin olarak basılıyor; yalnızca kaynak listesinde karşılığı olan `[n]` bağlantıya dönüşüyor. Enter soruyu gönderiyor, Shift+Enter yeni satır açıyor. Tek soru-cevap gösteriliyor; sohbet geçmişi (US-13) Should olduğu için bu işe girmedi.
 - **Yapay zekanın hataları / eksikleri:** İlk taslakta `useMutation({ mutationFn: askQuestion })` yazılmıştı. TanStack Query bu fonksiyona sorunun yanında ikinci bir bağlam argümanı da veriyor; testler `askQuestion`'ın beklenmeyen argümanla çağrıldığını yakaladı, çağrı açık yazıldı. Codex review'u üç eksik daha buldu, üçü de testle düzeltildi: (1) Kod içindeki `items[1]` gibi ifadeler de kaynak bağlantısına dönüşüyordu; artık backend gibi kod bölgeleri atlanıyor. (2) Cevap gelince kutudaki metin değiştirilirse cevabın hangi soruya ait olduğu belli olmuyordu; gönderilen soru cevabın üstünde gösteriliyor. (3) Klavye yöntemiyle (IME) yazarken birleştirmeyi onaylayan Enter yarım soruyu gönderiyordu; birleştirme sürerken Enter yok sayılıyor.
 - **Bizim müdahalemiz:** Codex'in incelemede bulduğu üç eksiği tek tek kontrol ettik ve hepsinin testle düzeltilmesini istedik. Ekranı gerçek uygulamada deneyerek kaynak numaralarının doğru sayfayı açtığını gördük.
+- **Ders çıkarımı:** Kütüphanelerin fonksiyonlara beklenmedik argüman geçirebildiği testle yakalandı. Klavye giriş yöntemi (IME) gibi ayrıntılar otomatik review sayesinde fark edildi.
 
 ### 2026-12-04 — Kalite kontrolü: build, Sonar test kapsamı ve paket güvenliği (İP-C)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** Kod dondurmadan önce build, kod kalitesi araçları, SonarQube yapılandırması ve paket güvenliğini baştan kontrol etmek.
+- **Prompt (özet):** Kod dondurmadan önce build, kod kalitesi araçları, Sonar yapılandırması, testler ve paket güvenliğinin baştan kontrol edilmesi ve önerilerin uygulanması istendi.
 - **Sonuç:** CI'a frontend üretim build'i eklendi. Sonar'ın frontend testlerini test dosyası sayması için bir ayar eklendi. Bu ayarın etkisiz olduğu ertesi gün anlaşıldı (5 Aralık kaydı). npm denetiminin bulduğu kritik uyarı (eslint'in dolaylı bağımlılığı cross-spawn) kilit dosyası güncellenerek kapatıldı. Python paketlerinde pip-audit bilinen açık bulmadı.
 - **Kararlar:** Paket denetimi CI'a eklenmedi. Yeni bir uyarı kod dondurmaya yakın bir günde ilgisiz PR'ları kırmızıya çevirebilir. Bunun yerine Dependabot'un otomatik güvenlik PR'ları açıldı. Büyük frontend paketi için kod bölme yapılmadı, build yalnızca uyarı veriyor.
 - **Yapay zekanın hataları / eksikleri:** Önceki kontrollerde CI'ın frontend build'ini hiç çalıştırmadığı ve Sonar'ın frontend testlerini uygulama kodu saydığı gözden kaçmıştı. İkisi bu kontrolde metrikler tek tek doğrulanırken bulundu. Build adımı ilk olarak `npx vite build` diye yazıldı. SonarCloud bunu PR'da güvenlik bulgusu olarak işaretledi, çünkü npx gerektiğinde paket indirip kurulum betiklerini çalıştırabiliyor. Adım projenin kendi betiğini çalıştıran `npm run build` ile değiştirildi.
 - **Bizim müdahalemiz:** Kontrolün kapsamını biz belirledik ve önerilen ayar değişikliklerini onayladık. Dal korumasında frontend kontrolünü zorunlu yaptık ve Dependabot güvenlik güncellemelerini açtık.
+- **Ders çıkarımı:** CI'da çalışmayan bir adım hiç kontrol edilmemiş demektir. Workflow'larda `npx` yerine projenin kendi betiğini çağırmak daha güvenli.
 
 ### 2026-12-04 — Aramada eski sürümün parçalarının elenmesi (İP-C, #48'in düzeltmesi)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** Bağımsız bir incelemede bulunan açığı kapatmak. Parça getirme Qdrant'tan gelen parçalarda yalnızca sayfanın silinip silinmediğine bakıyordu, parçanın hangi sürümden geldiğine bakmıyordu.
+- **Prompt (özet):** Başka bir ajanın tutarsızlık ve güvenlik analizindeki bulguların koda karşı doğrulanması ve belgelerde karşılığı olmayan bulgunun düzeltilmesi istendi.
 - **Sonuç:** `VectorHit` artık parçanın sayfa sürümünü taşıyor, `LivePages.find` sayfanın güncel başlığını ve sürümünü döndürüyor, `RetrievalService` sürümü tutmayan parçaları eliyor. Birim testi eski sürümün elendiğini, entegrasyon testi düzenlenen sayfanın eski metninin yeniden indekslemeden önce bulunmadığını ve indekslemeden sonra yeni metnin bulunduğunu gösteriyor (AC-10.3). ADR-005 madde 6 ve architecture.md § 5.3 güncellendi.
 - **Kararlar:** Sürümü tutmayan parça tamamen eleniyor. Bunun bedeli, düzenlenen sayfanın yeniden indekslenene kadar (~10–30 sn) aramada çıkmaması. Buna karşılık eski metin hiçbir zaman gösterilmiyor ve dil modeline gönderilmiyor. Yalnızca indekslemesi başarısız olan sayfaları elemek daha karmaşık olurdu ve normal gecikme süresince eski metni yine gösterirdi.
 - **Yapay zekanın hataları / eksikleri:** #48'deki ilk tasarım, Qdrant sonuçlarını PostgreSQL'den doğrulama fikrini yalnızca silme için uygulamıştı. İndeksleme 5 denemede başarısız olursa kullanıcının sildiği bir satır, sayfa yeniden düzenlenene kadar aramada görünüp sohbette modele gidebiliyordu. Parçanın sürümü zaten Qdrant'a yazılıyordu ama okunmuyordu.
 - **Bizim müdahalemiz:** Başka bir ajanın analizindeki bulguları tek tek kodla karşılaştırdık. Dört bulgudan yalnızca bunun belgelerimizde karşılığı olmadığını gördük. Düzeltmenin bedelini değerlendirip sürümü tutmayan parçaların tamamen elenmesine karar verdik.
+- **Ders çıkarımı:** Bir doğrulama fikri bir durum için uygulandığında, benzer durumlar için de uygulanıp uygulanmadığına bakılmalı.
 
 ### 2026-12-05 — Sonar ayarının main'de doğrulanması ve Dependabot PR'larında analiz (İP-C)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** #73 merge edildikten sonra Sonar'ın frontend testlerini gerçekten test dosyası sayıp saymadığını main'deki analizde kontrol etmek. PR analizinde yalnızca değişen dosyalar göründüğü için bu kontrol PR'da yapılamamıştı. Aynı gün Dependabot'un açtığı ilk güvenlik PR'ının (#77) neden merge edilemediğini bulmak.
+- **Prompt (özet):** #73 merge edildikten sonra Sonar ayarının main'de gerçekten işe yarayıp yaramadığının kontrol edilmesi ve Dependabot PR'ının neden takıldığının bulunması istendi.
 - **Sonuç:** Ayar işe yaramamıştı. Tarayıcı logunda `sonar.test.inclusions` için "etkisi yok" uyarısı vardı ve Sonar'ın dosya listesinde frontend testleri hâlâ kod olarak görünüyordu. Etkisiz ayar kaldırıldı, `sonar-project.properties`'teki açıklama gerçek duruma göre yazıldı ve önceki kayıttaki cümle düzeltildi. #77'nin takılma sebebi CI'daki bir istisnaydı. Dependabot PR'larına normal secret'lar verilmediği için Sonar adımı bu PR'larda atlanıyordu, bu yüzden dal korumasındaki zorunlu Sonar kontrolü hiç gelmiyordu. Sonar token'ı repo ayarlarında Dependabot secret'ı olarak da tanımlandı ve istisna kaldırıldı.
 - **Kararlar:** Frontend testlerini test olarak saydırmak için başka bir yol aranmadı. Kapsam koşulu frontend için zaten kapalı ve üç kalite derecesi de A olduğu için bu sınıflandırma kalite kapısını etkilemiyor. Dependabot PR'larını dal korumasını atlayarak merge etmek yerine onları da aynı kontrollerden geçirmeyi seçtik. Token yalnızca SonarCloud'da geçerli ve CI paketlerin kurulum betiklerini çalıştırmıyor.
 - **Yapay zekanın hataları / eksikleri:** Ayar önerilirken SonarQube Cloud'un yeni analiz düzeninde çalışıp çalışmadığı kontrol edilmemişti. Aynı düzenin `sonar.sources` ayarını yok saydığı Sprint 1'de yaşanmıştı (README § 11, 5. satır). Sonuç doğrulanmadan kayda geçirilmişti. Dependabot güvenlik PR'ları açılırken de CI'daki istisnanın zorunlu kontrolle çakışacağı fark edilmemişti.
 - **Bizim müdahalemiz:** Değişikliğin main'de doğrulanmasını iş listesine biz koymuştuk. Kontrol bu sayede yapıldı ve yanlış kayıt düzeltildi. Dependabot için yeni Sonar token'ını SonarCloud'da biz ürettik ve GitHub'a kendimiz ekledik.
+- **Ders çıkarımı:** "Ayarı ekledik" ile "ayar çalışıyor" aynı şey değil. Yapılandırma değişiklikleri sonuç üzerinde doğrulanmadan belgeye yazılmamalı.
 
 ### 2026-12-07 — "Sayfalarına Sor" ölçüm betiği (İP-C, #82)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** README'deki "Sayfalarına Sor" sonuçlarının (doğru kaynak, "bulamadım", prompt injection) repodaki bir betikle yeniden üretilebilmesi. 1 Aralık'taki ölçüm repoya girmeyen geçici bir betikle yapılmıştı.
+- **Prompt (özet):** README'deki "Sayfalarına Sor" sonuçlarını üreten, cevapları otomatik puanlayan ve CI'da anahtarsız çalışan bir betik istendi. Gerçek modelle ölçüm ayrı bir işe bırakıldı.
 - **Sonuç:** `eval/check_chat.py` 21 soruyu uygulamanın kendi sohbet akışından geçiriyor. Parça getirme, eşik, prompt ve kaynak temizleme uygulamadaki kodun kendisi, yalnızca PostgreSQL ve Qdrant yerine bellek içi karşılıkları kullanılıyor. Soru dosyalarındaki `must_not_contain` alanı artık okunuyor. Betik CI'da fake modda çalışıyor. Gerçek modelle son ölçüm #84'te yapılacak.
 - **Kararlar:** Sayfa ve soru okuyucusu `compare_embeddings.py` ile ortak, iki betik aynı biçimi kullanıyor. Eşik, parça sayısı ve modeller uygulamanın ayarlarından okunuyor, böylece bir ayar değişirse ölçüm de onu kullanıyor. Gerçek modelle ölçüm CI'a konmadı, çünkü ücretli ve anahtar istiyor.
 - **Yapay zekanın hataları / eksikleri:** Codex incelemede iki eksik buldu. Betik, model cevap üretemediğinde dönen "Bu soruya cevap üretilemedi." sonucunu da doğru bir "bulamadım" sayıyordu ve bu, sonucu olduğundan iyi gösterebilirdi. Artık yalnızca gerçek "bulamadım" cevabı sayılıyor. Puanlama mantığının testi de yoktu. 13 birim testi eklendi, eski mantıkla çalıştırıldığında ilgili test kırmızıya düşüyor. Ortak okuyucudaki değişikliğin embedding ölçümünü etkilemediği, eski ve yeni betiğin fake moddaki çıktıları karşılaştırılarak doğrulandı.
 - **Bizim müdahalemiz:** İşin kapsamını biz belirledik. Betik ile gerçek modelle yapılacak son ölçümü iki ayrı issue'ya böldük ve sonuçların README'deki tabloyla aynı tanımla sayılmasını istedik. Codex'in iki bulgusunu da kabul edip aynı PR'da düzelttirdik. Özlem'in review önerisiyle, yasak ifadesi yazılmamış bir injection sorusu artık sessizce geçmiyor, okuyucu hata veriyor.
+- **Ders çıkarımı:** Ölçüm aracının kendisi de test edilmeli. Yanlış sayan bir araç sonucu olduğundan iyi gösterebilir.
 
 ### 2026-12-10 — Kod dondurmadan önceki son ölçüm (İP-C, #84)
 - **Kim:** Semih
