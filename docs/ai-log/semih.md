@@ -302,6 +302,6 @@
   - Sprint 4 kapanışı ve sunum hazırlığı yapılır;
   - teslim edilen commit `v1.0` etiketiyle işaretlenir.
 - **Kararlar:** Sprint 5'te yeni özellik yok, yalnızca gerçekten bulunan hatalar düzeltilir. Her issue'nun "bitti sayılır" maddesi somut bir çıktı istiyor: denenen senaryoların listesi, önce kırmızı olan bir test, prova süresi. Böylece hafta gösteriş için yapılan değişikliklerle dolmaz. `v1.0` etiketinin nedeni, hocanın değerlendirme raporunda teslim edilen commit'in CI sonucunun repodan doğrulanamadığının yazması.
-- **Yapay zekanın hataları / eksikleri:** İlk öneride sunum provaları da Sprint 5'in bitişine (20 Aralık) bağlanmıştı. Sunum tarihi belli olmadığı için son kontrol ayrı bir "Teslim" milestone'una alındı.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Issue metinleri PLAN'daki tarihlerle ve açık işlerle (#87, #94, #96) karşılaştırıldı. README'deki test sayıları iki issue'da tekrarlanmasın diye #87'de bırakıldı.
 - **Bizim müdahalemiz:** Bir haftalık hata düzeltme süresi fikri bizden geldi. Sprint 4 kapanışını sırayla Umut'a önerdik, çünkü Sprint 3'ünkünü Özlem yapmıştı.
 - **Ders çıkarımı:** Kod dondurmadan sonraki süre de planlanmalı. Planlanmazsa ya hiçbir şey yapılmaz ya da son gün aceleyle değişiklik yapılır.
