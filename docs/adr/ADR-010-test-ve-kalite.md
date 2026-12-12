@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul Edildi *(Accepted)* — 2026-11-13
+Kabul Edildi *(Accepted)* — 2026-11-13. **2026-12-11:** Frontend kapsamı da ölçülüyor (Vitest, `@vitest/coverage-v8`) ve Sonar'a gönderiliyor; `frontend/**` kapsam hariç tutması kaldırıldı. CI'da eşikler: satır ve fonksiyon %95, dal %90. Aşağıdaki "Kod kalitesi" maddesinin frontend kapsamıyla ilgili kısmı bununla değişti.
 
 ## Bağlam
 

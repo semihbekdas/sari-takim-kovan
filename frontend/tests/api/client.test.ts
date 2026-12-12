@@ -125,4 +125,11 @@ describe("apiRequest", () => {
     expect(error.status).toBe(0);
     expect(error.code).toBe(NETWORK_ERROR);
   });
+
+  it("passes a cancelled request through unchanged instead of calling it a network error", async () => {
+    const aborted = new DOMException("İstek iptal edildi.", "AbortError");
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockRejectedValue(aborted));
+
+    await expect(apiRequest("/health")).rejects.toBe(aborted);
+  });
 });

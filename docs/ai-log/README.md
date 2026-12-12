@@ -7,6 +7,8 @@
 
 Herkes **kendi dosyasına** yazar; böylece aynı anda açılan PR'lar bu dosyalarda çakışmaz. Yeni kayıt dosyanın **en altına** eklenir.
 
+**Tarih:** Kaydın başındaki tarih, işin commit edildiği gündür. Bazı işlerin ilk taslağı daha önce yapay zekayla hazırlanıp ilgili sprintte incelenerek commit edildi. Gerekirse taslağın tarihi kaydın içinde ayrıca belirtilir (README § 7.2, "Çalışma düzeni").
+
 Eski `docs/ai-log.md` yalnızca buraya yönlendiren kısa bir not olarak duruyor; ona kayıt eklenmez.
 
 | Dosya | İçerik |

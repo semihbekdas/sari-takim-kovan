@@ -74,4 +74,14 @@ describe("session", () => {
     expect(router.state.location.pathname).toBe("/giris");
     expect(router.state.location.search).toBe("?donus=%2Fpages%2Fabc");
   });
+
+  it("says the server cannot be reached when the session check fails for another reason", async () => {
+    vi.mocked(getMe).mockRejectedValue(new ApiError(500, "INTERNAL_ERROR", "Hata."));
+
+    renderApp("/", null);
+
+    expect(
+      await screen.findByText("Sunucuya ulaşılamadı. Sayfayı yenileyip tekrar dene."),
+    ).toBeInTheDocument();
+  });
 });

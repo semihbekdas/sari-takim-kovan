@@ -52,12 +52,29 @@ jobs:
         run: uv run --frozen --no-sync lint-imports
 
       - name: Testler + kapsam
+        # Docker'a ulaşılamazsa entegrasyon testleri atlanmasın, hata versin.
+        env:
+          KOVAN_REQUIRE_DOCKER: "1"
         run: uv run --frozen --no-sync pytest --cov --cov-report=xml:coverage.xml --cov-report=term
 
       - name: Değerlendirme betikleri çalışıyor mu (fake mod)
         run: |
           uv run --frozen --no-sync python ../eval/compare_embeddings.py --provider fake
           uv run --frozen --no-sync python ../eval/check_chat.py --provider fake
+
+      # Sonar frontend kapsamını da görsün: Analiz bu işte çalıştığı için Vitest'in lcov raporu
+      # burada da üretilir (frontend işi ayrı bir makinede çalışır, raporu buraya gelmez).
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Frontend kapsam raporu (Sonar için)
+        working-directory: frontend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run test:coverage
 
       # Fork'tan açılan PR'larda GitHub secret'ları paylaşmaz ve token olmadan analiz yapılamaz.
       # Bu yüzden analiz main'e push'ta ve repo içinden açılan PR'larda çalışır. Dependabot PR'ları
@@ -94,8 +111,9 @@ jobs:
       - name: Lint ve biçim (eslint, prettier)
         run: npm run lint
 
-      - name: Testler (Vitest)
-        run: npm test
+      # Kapsam eşiklerin altına düşerse (vite.config.ts) adım kırmızı olur.
+      - name: Testler + kapsam (Vitest)
+        run: npm run test:coverage
 
       # Tip kontrolü ve üretim paketi tek adımda: `npm run build` = `tsc --noEmit && vite build`.
       # Projenin kendi betiği kullanılır; npx gerektiğinde paket indirip çalıştırabildiği için yok.

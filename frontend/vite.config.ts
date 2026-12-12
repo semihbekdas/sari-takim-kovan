@@ -16,5 +16,13 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx}"],
+    // `npm run test:coverage`: Kaynak kodun tamamı ölçülür (hiçbir dosya hariç tutulmaz).
+    // lcov raporu SonarQube'a gönderilir; eşiklerin altına düşen kapsam CI'ı kırmızı yapar.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      reporter: ["text", "lcov"],
+      thresholds: { lines: 95, branches: 90, functions: 95, statements: 95 },
+    },
   },
 });

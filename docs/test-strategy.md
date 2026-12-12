@@ -56,7 +56,7 @@ def test_update_with_stale_version_returns_409_and_keeps_content(ayse: TestClien
 ```
 
 - Hata yolları da test edilir: geçersiz girdi, yetkisiz erişim, servis kapalı, sürüm çakışması.
-- **Yasak:** assert'siz test, `skip` ile kapatma, test silme, coverage'ı şişirmek için dosya hariç tutma. Tek istisna: Docker gerektiren entegrasyon testleri yerelde Docker kapalıysa atlanır; CI'da Docker zorunludur ve yoksa test hata verir (`tests/integration/containers.py`).
+- **Yasak:** assert'siz test, `skip` ile kapatma, test silme, coverage'ı şişirmek için dosya hariç tutma. Tek istisna: Docker gerektiren entegrasyon testleri Docker kapalı bir makinede atlanır; CI'da Docker zorunludur (`KOVAN_REQUIRE_DOCKER=1`) ve yoksa test hata verir (`tests/integration/containers.py`).
 - Testler birbirinden bağımsızdır; her entegrasyon testi temiz veriyle başlar.
 
 ## 4. Kapsam hedefleri
@@ -135,6 +135,6 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 ruff check · ruff format --check · mypy · lint-imports
 pytest (unit + integration + acceptance) --cov
 değerlendirme betikleri fake modda (eval/compare_embeddings.py, eval/check_chat.py)
-vitest · eslint · prettier · tsc --noEmit · vite build
+vitest --coverage (satır %95, dal %90 eşikli) · eslint · prettier · tsc --noEmit · vite build
 SonarQube Cloud analizi + quality gate
 ```

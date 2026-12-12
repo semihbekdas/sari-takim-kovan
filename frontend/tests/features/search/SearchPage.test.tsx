@@ -108,6 +108,15 @@ describe("SearchPage", () => {
     expect(await screen.findByText("Bu aramayla ilgili bir sayfa bulunamadı.")).toBeInTheDocument();
   });
 
+  it("says the search failed for any other error", async () => {
+    setUp();
+    vi.mocked(searchPages).mockRejectedValue(new ApiError(500, "INTERNAL_ERROR", "Hata."));
+
+    renderApp("/search?q=uzay");
+
+    expect(await screen.findByText("Arama yapılamadı.")).toBeInTheDocument();
+  });
+
   it("explains when the search service is down (AC-10.5)", async () => {
     setUp();
     vi.mocked(searchPages).mockRejectedValue(
