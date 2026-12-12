@@ -18,7 +18,7 @@ _test_router = APIRouter(prefix="/_test")
 
 @_test_router.get("/rule")
 def _rule() -> None:
-    raise DomainRuleError("Döngü oluşur.", rule_code="R-05", code="PAGE_MOVE_CYCLE")
+    raise DomainRuleError("Başlık çok uzun.", rule_code="R-03", code="TITLE_TOO_LONG")
 
 
 @_test_router.get("/not-found")
@@ -76,7 +76,7 @@ def _error_of(response: Any) -> dict[str, Any]:
 @pytest.mark.parametrize(
     ("path", "status", "code", "rule"),
     [
-        ("/_test/rule", 422, "PAGE_MOVE_CYCLE", "R-05"),
+        ("/_test/rule", 422, "TITLE_TOO_LONG", "R-03"),
         ("/_test/not-found", 404, "PAGE_NOT_FOUND", None),
         ("/_test/conflict", 409, "VERSION_CONFLICT", "R-07"),
         ("/_test/auth", 401, "UNAUTHENTICATED", None),

@@ -289,3 +289,14 @@
 - **Yapay zekanın hataları / eksikleri:** Docker gerekliliği önce genel `CI` değişkenine bağlanmıştı. Bu, başka bir otomatik ortamda testlerin hata vermesine yol açıyordu ve bunu ancak hocanın aracının çıktısı gösterdi.
 - **Bizim müdahalemiz:** Hocanın aracındaki sayıları (57 hata, yerel kapsam) kendi ölçümümüzle karşılaştırıp nedeni bulduk ve çözümün kapsam hariç tutma olmamasına karar verdik.
 - **Ders çıkarımı:** Kapsam tek bir sayı değil, testlerin hangi ortamda çalıştığına bağlıdır. Altyapı isteyen testlerin yanında, aynı senaryoları bellek içi depolarla çalıştıran testler olmalı.
+
+### 2026-12-11 — Yapılmayan özelliklerin belgelerden çıkarılması (Ortak, #86)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Kod dondurmadan önce belgelerin yalnızca gerçekten yapılanı anlatmasını sağlamak. Hoca "X kararı aldınız ama Y uyguladınız" türü tutarsızlıklara puan kıracağını ve yapılmayan özelliklerin belgelerden çıkarılabileceğini söylemişti.
+- **Prompt (özet):** Kriterlere göre yapılan bağımsız incelemenin bulduğu yerlerin tek tek düzeltilmesi, yapılmayan Should ve Could özelliklerin tasarım belgelerinden çıkarılıp tek bir "Yapılmayanlar" notunda toplanması istendi.
+- **Sonuç:** api-contract'tan 8 uç nokta, 429, `mode=keyword` ve `session_id` çıkarıldı, sonuna "Yapılmayanlar" tablosu eklendi. architecture, domain-design, ADR-003/005/006/007/008/010, KURALLAR, test-strategy ve README gerçek yapıya göre düzeltildi. OZELLIKLER ve user-stories'te yapılmayan maddeler silinmedi, "yapılmadı" diye işaretlendi. Kodda hep boş dönen `session_id` alanı kaldırıldı, hata biçimi örneği yapılmayan taşıma kuralı (R-05) yerine başlık kuralına (R-03) çevrildi. Test belgelerindeki fazla iddialar da düzeltildi: Entegrasyon testlerinde Qdrant çoğunlukla bellek içi, kabul testleri arama ve sohbette sahte parça getirici kullanıyor.
+- **Kararlar:** İhtiyaç belgelerinde (OZELLIKLER, user-stories) Should ve Could maddelerin durması normal olduğu için bunlar silinmedi, durumları yazıldı. Tasarım belgeleri ise yalnızca var olanı anlatıyor. Tehdit modelindeki iki satır, aynı bölümü değiştiren açık PR (#92) merge edilince düzeltilecek.
+- **Yapay zekanın hataları / eksikleri:** Belgelerin ilk sürümleri yapay zekayla planlama aşamasında yazılmıştı ve planlanan her şeyi "olacakmış" gibi anlatıyordu. Kod ilerledikçe bu kısımlar güncellenmemişti. Bazı test belgelerinde de testlerin olduğundan daha gerçekçi ortamda çalıştığı yazıyordu.
+- **Bizim müdahalemiz:** Yapılmayan maddelerin ihtiyaç belgelerinde silinmeyip işaretlenmesine, tasarım belgelerinden ise çıkarılmasına biz karar verdik. Bulguları önce koda karşı doğruladık.
+- **Ders çıkarımı:** Belgeler de kod gibi eskir. Planlama belgesi ile "şu an ne var" belgesi ayrı tutulmalı ya da her sprint sonunda koda karşı kontrol edilmeli.

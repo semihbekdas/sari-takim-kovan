@@ -66,7 +66,6 @@ def test_answer_cites_the_page_it_came_from(app: FastAPI) -> None:
             }
         ],
         "found": True,
-        "session_id": None,
     }
 
 

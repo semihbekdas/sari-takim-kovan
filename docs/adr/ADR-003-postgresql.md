@@ -2,21 +2,21 @@
 
 ## Durum
 
-Kabul Edildi *(Accepted)* — 2026-11-13
+Kabul Edildi *(Accepted)* — 2026-11-13. **2026-12-11:** Sayfalar arası bağlantılar ayrı bir tabloda tutulmuyor, `@` bağlantıları sayfa içeriğinde (`pageMention`) duruyor. Kelime araması (F-18) ve geri bağlantılar (F-16) Should'du, yapılmadı.
 
 ## Bağlam
 
 - Ders şartı: en az bir veritabanı.
 - Veri hem **ilişkisel** (kullanıcı → sayfa, sayfa hiyerarşisi, sayfa → sayfa bağlantıları) hem de **belge benzeri** (BlockNote blok dizisi).
 - Sayfa kaydı ve bağlantıların yeniden yazılması **tek transaction**'da olmalı; indeksleme durumu da aynı satırda tutulacak (ADR-005).
-- Kelime araması planlanıyor (F-18, Should).
+- Kelime araması planlanıyordu (F-18, Should; yapılmadı).
 - Hocanın lesson05 örneğinde EF Core yerine **Dapper** (mikro-ORM) seçilmişti; gerekçe SQL üzerinde kontrol ve sadelikti.
 
 ## Karar
 
 - Ana veritabanı **PostgreSQL**.
-- Sayfa içeriği tek bir **`jsonb`** kolonunda (BlockNote blok dizisi) saklanır; blok başına satır tutulmaz. *(Should)* Kelime araması yapılırsa içerikten türetilen `plain_text` kolonu da saklanır (parçalama başlık yapısına ihtiyaç duyduğu için `content`'ten yapılır).
-- *(Should)* Kelime araması PostgreSQL **full-text search** ile (`tsvector` + GIN indeks, `simple` sözlük).
+- Sayfa içeriği tek bir **`jsonb`** kolonunda (BlockNote blok dizisi) saklanır; blok başına satır tutulmaz. *(Should, yapılmadı)* Kelime araması yapılırsa içerikten türetilen `plain_text` kolonu da saklanır (parçalama başlık yapısına ihtiyaç duyduğu için `content`'ten yapılır).
+- *(Should, yapılmadı)* Kelime araması PostgreSQL **full-text search** ile (`tsvector` + GIN indeks, `simple` sözlük).
 - Hiyerarşi `parent_id` ile; alt ağaç ve breadcrumb sorguları **recursive CTE** ile.
 - Veri erişimi **SQLAlchemy 2.x Core** ile: tablo tanımları + açık `select`/`insert`/`update` ifadeleri, repository'lerde domain nesnelerine elle eşleme. **ORM (Session, lazy loading) kullanılmaz.** Şema değişiklikleri **Alembic** migration'larıyla.
 - Birincil anahtarlar **UUID** (uygulama tarafında üretilir).
@@ -35,7 +35,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13
 
 **Avantajlar:**
 - Tek veritabanında hem ilişkisel bütünlük (FK, unique) hem esnek içerik.
-- Sayfa + bağlantılar + indeks durumu atomik yazılır (tutarlılığın temeli).
+- Sayfa içeriği (`@` bağlantılarıyla birlikte) ve indeks durumu aynı satırda, atomik yazılır (tutarlılığın temeli).
 - SQL açık ve okunabilir; sunumda "bu sorgu ne yapıyor?" sorusuna doğrudan cevap verilebilir.
 - Testcontainers ile gerçek PostgreSQL üzerinde entegrasyon testi.
 

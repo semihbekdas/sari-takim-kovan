@@ -38,6 +38,8 @@ Kullanıcı notlarını sayfa sayfa yazar. Kovan bu sayfaları arka planda yapay
 Öncelikler **MoSCoW** yöntemine göre:
 **🟥 Must** (teslimde kesin olacak) · **🟧 Should** (planlandı, Must'lar bitince) · **🟨 Could** (zaman kalırsa) · **⬜ Won't** (bu dönem yok).
 
+> **Durum:** Kod dondurma (13 Aralık 2026) itibarıyla **Must'ların hepsi yapıldı, Should ve Could'ların hiçbiri yapılmadı.** Süre Must özelliklerin testlerine, değerlendirmeye ve belgelere ayrıldı. Yapılmayan maddeler ihtiyaç listesinde kalıyor ama "yapılmadı" diye işaretli; tasarım belgeleri (api-contract, architecture) yalnızca var olanı anlatır.
+
 > **Kapsam güncellemesi (22 Kasım):** Must listesi, ders rehberindeki P0007 tanımının istediği dört şeye göre daraltıldı: blok tabanlı sayfalar, sayfalar arası bağlantı, anlamsal arama ve RAG. Geri bağlantılar (F-16) ve kelime araması (F-18) Must'tan Should'a, MCP server (F-26) Should'tan Could'a alındı. Gerekçe ve yeni takvim: [docs/PLAN.md § 7](docs/PLAN.md).
 
 ### 3.1 Hesap ve güvenlik
@@ -47,7 +49,7 @@ Kullanıcı notlarını sayfa sayfa yazar. Kovan bu sayfaları arka planda yapay
 | F-01 | E-posta + şifre ile **kayıt olma** | 🟥 Must |
 | F-02 | **Giriş / çıkış**; oturum güvenli çerezde (httpOnly) | 🟥 Must |
 | F-03 | Her kullanıcı **sadece kendi sayfalarını** görür, arar ve sorar | 🟥 Must |
-| F-04 | Çok sayıda hatalı girişte geçici engelleme (rate limit) | 🟧 Should |
+| F-04 | Çok sayıda hatalı girişte geçici engelleme (rate limit) | 🟧 Should · yapılmadı |
 
 ### 3.2 Sayfalar ve editör
 
@@ -57,12 +59,12 @@ Kullanıcı notlarını sayfa sayfa yazar. Kovan bu sayfaları arka planda yapay
 | F-06 | **Blok tabanlı editör** (Notion tarzı): başlık (H1–H3), paragraf, madde/numaralı liste, yapılacaklar listesi, kod bloğu, alıntı; `/` menüsü, sürükle-bırak ile blok taşıma | 🟥 Must |
 | F-07 | **Otomatik kaydetme** (yazmayı bırakınca ~1 sn sonra), "Kaydedildi" göstergesi | 🟥 Must |
 | F-08 | İki sekmede aynı sayfa düzenlenirse **veri kaybını önleme** (çakışma uyarısı) | 🟥 Must |
-| F-09 | **Alt sayfalar**: sol menüde açılır-kapanır sayfa ağacı, üstte "Dersler › Veritabanı" yolu (breadcrumb) | 🟥 Must |
+| F-09 | **Alt sayfalar**: sol menüde sayfa ağacı (alt sayfalar üst sayfanın altında), üstte "Dersler › Veritabanı" yolu (breadcrumb) | 🟥 Must |
 | F-10 | Sayfa **silme**: sayfa ve alt sayfaları her yerden kaybolur (onay penceresiyle) | 🟥 Must |
-| F-11 | Sayfayı başka bir sayfanın altına **taşıma** | 🟧 Should |
-| F-12 | **Çöp kutusu ekranı**: silinenleri listeleme, **geri alma**, **kalıcı silme** | 🟧 Should |
-| F-13 | **Son düzenlenen sayfalar** listesi (ana ekran) | 🟧 Should |
-| F-14 | Sayfayı **Markdown olarak dışa aktarma** | 🟨 Could |
+| F-11 | Sayfayı başka bir sayfanın altına **taşıma** | 🟧 Should · yapılmadı |
+| F-12 | **Çöp kutusu ekranı**: silinenleri listeleme, **geri alma**, **kalıcı silme** | 🟧 Should · yapılmadı |
+| F-13 | **Son düzenlenen sayfalar** listesi (ana ekran) | 🟧 Should · yapılmadı |
+| F-14 | Sayfayı **Markdown olarak dışa aktarma** | 🟨 Could · yapılmadı |
 
 > **Not (F-10 / F-12):** Silinen sayfa veritabanında "silindi" olarak işaretlenir (yumuşak silme). Çöp kutusu **ekranı** Should olsa da bu işaretleme Must'ta yapılır, çünkü yapay zeka indeksinden temizlemeyi basitleştirir (ADR-005) ve çöp kutusu sonradan eklendiğinde veri modeli değişmez.
 
@@ -71,24 +73,24 @@ Kullanıcı notlarını sayfa sayfa yazar. Kovan bu sayfaları arka planda yapay
 | # | Özellik | Öncelik |
 | --- | --- | --- |
 | F-15 | Editörde `@` yazınca sayfa seçip **bağlantı** ekleme, tıklayınca o sayfaya gitme | 🟥 Must |
-| F-16 | **Geri bağlantılar** (backlinks): "Bu sayfaya bağlantı verenler" paneli | 🟧 Should |
+| F-16 | **Geri bağlantılar** (backlinks): "Bu sayfaya bağlantı verenler" paneli | 🟧 Should · yapılmadı |
 | F-17 | Silinmiş sayfaya giden bağlantının "silinmiş sayfa" olarak gösterilmesi | 🟥 Must |
 
 ### 3.4 Arama ve yapay zeka (projenin kalbi)
 
 | # | Özellik | Öncelik |
 | --- | --- | --- |
-| F-18 | **Kelime araması**: başlık ve içerikte geçen kelimeyi bulma, sonuçta özet | 🟧 Should |
+| F-18 | **Kelime araması**: başlık ve içerikte geçen kelimeyi bulma, sonuçta özet | 🟧 Should · yapılmadı |
 | F-19 | **Anlamsal arama**: kelimeler birebir geçmese de anlamca yakın içerikleri bulma (embedding + Qdrant) | 🟥 Must |
 | F-20 | **Arka planda indeksleme**: Sayfa düzenlemesi bitince otomatik olarak yapay zeka indeksine işlenir; sayfada "İndeksleniyor / Güncel / Hata" durumu görünür | 🟥 Must |
 | F-21 | **"Sayfalarına Sor" sohbeti** (RAG): soruya kullanıcının kendi notlarından cevap ve **tıklanabilir kaynak** | 🟥 Must |
 | F-22 | Notlarda bilgi yoksa **uydurmama**: "bulamadım" cevabı | 🟥 Must |
 | F-23 | Yapay zeka servisi kapalıysa çökmeme: anlaşılır hata mesajı, indekslemenin sonra yeniden denenmesi | 🟥 Must |
-| F-24 | Yapay zeka **token kullanımının** loglanması ve maliyet özeti (ders Bölüm 17) | 🟧 Should |
-| F-25 | **Sohbet geçmişi**: önceki soru-cevapların saklanması ve tekrar açılması | 🟧 Should |
-| F-26 | **MCP Server**: Claude Code / Copilot gibi bir asistanın Kovan'daki sayfalarda arama yapabilmesi (sadece okuma) | 🟨 Could |
-| F-27 | **Hibrit arama**: kelime + anlamsal sonuçların birleştirilmesi | 🟨 Could |
-| F-28 | Sohbet cevabının kelime kelime akarak gelmesi (streaming) | 🟨 Could |
+| F-24 | Yapay zeka **token kullanımının** loglanması ve maliyet özeti (ders Bölüm 17) | 🟧 Should · yapılmadı |
+| F-25 | **Sohbet geçmişi**: önceki soru-cevapların saklanması ve tekrar açılması | 🟧 Should · yapılmadı |
+| F-26 | **MCP Server**: Claude Code / Copilot gibi bir asistanın Kovan'daki sayfalarda arama yapabilmesi (sadece okuma) | 🟨 Could · yapılmadı |
+| F-27 | **Hibrit arama**: kelime + anlamsal sonuçların birleştirilmesi | 🟨 Could · yapılmadı |
+| F-28 | Sohbet cevabının kelime kelime akarak gelmesi (streaming) | 🟨 Could · yapılmadı |
 
 ### 3.5 Bu dönem yapılmayacaklar (⬜ Won't)
 
@@ -108,12 +110,11 @@ Kapsamın şişmemesi için bilinçli olarak dışarıda bırakıldı:
 | Ekran | İçerik |
 | --- | --- |
 | **Giriş / Kayıt** | E-posta, şifre, (kayıtta) görünen ad |
-| **Ana yerleşim** | Solda sayfa ağacı + "Yeni sayfa" + Arama + Sayfalarına Sor (+ Should: Çöp kutusu); sağda içerik |
-| **Ana sayfa** | Karşılama; (Should) son düzenlenen sayfalar |
-| **Sayfa** | Başlık, breadcrumb, blok editör, kaydetme ve indeks durumu; (Should) altta geri bağlantılar paneli |
-| **Arama** | Arama kutusu, anlamsal arama sonuç listesi (başlık + özet + skor); (Should) "Kelime / Anlamsal" seçimi |
-| **Sayfalarına Sor** | Soru kutusu, cevap, her cevabın altında kaynak sayfa bağlantıları; (Should) solda sohbet geçmişi |
-| **Çöp kutusu** (Should) | Silinen sayfalar, geri al / kalıcı sil |
+| **Ana yerleşim** | Solda sayfa ağacı + "Yeni sayfa" + Arama + Sayfalarına Sor; sağda içerik |
+| **Ana sayfa** | Karşılama |
+| **Sayfa** | Başlık, breadcrumb, blok editör (`@` sayfa bağlantısıyla), kaydetme ve indeks durumu |
+| **Arama** | Arama kutusu, anlamsal arama sonuç listesi (başlık + özet + skor) |
+| **Sayfalarına Sor** | Soru kutusu, cevap, her cevabın altında kaynak sayfa bağlantıları |
 
 ---
 
@@ -158,7 +159,7 @@ Ders şartı: *"En az bir yapay zeka aracı; geliştirmede, üründe veya ikisin
 
 ### Hâlâ açık olanlar ❓
 
-- [ ] **Sohbet modeli ve sağlayıcı**: Claude mı, GPT mi, Gemini mi? Fiyat karşılaştırması [ADR-006](docs/adr/ADR-006-llm-saglayici.md)'da. Kod hepsini destekleyecek; yalnızca `.env` değişir.
+- [x] **Sohbet modeli ve sağlayıcı**: OpenAI `gpt-6-luna` seçildi (1 Aralık, [ADR-006](docs/adr/ADR-006-llm-saglayici.md)). Kod Claude ve diğer OpenAI uyumlu sağlayıcıları da destekliyor; yalnızca `.env` değişir.
 - [x] **Embedding sağlayıcısı**: OpenAI `text-embedding-3-small` seçildi (yukarıdaki tablo, ADR-006).
 - [x] API anahtarlarının yönetimi: Sağlayıcı panelinde ortak bir organizasyon/proje, harcama limiti, herkesin kendi anahtarı (KURALLAR § 8). *Panel kurulumu, sağlayıcı seçilince yapılır.*
 - [x] İş paketlerinin kişilere dağıtımı: eşit dağıtıldı ([docs/PLAN.md](docs/PLAN.md) § 3).

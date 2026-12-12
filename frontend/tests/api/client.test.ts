@@ -63,20 +63,20 @@ describe("apiRequest", () => {
     mockFetch(
       jsonResponse(422, {
         error: {
-          code: "PAGE_MOVE_CYCLE",
-          message: "Bir sayfa kendi alt sayfasının altına taşınamaz.",
-          rule: "R-05",
+          code: "TITLE_TOO_LONG",
+          message: "Başlık en fazla 200 karakter olabilir.",
+          rule: "R-03",
           request_id: "8f2c1a7e",
         },
       }),
     );
 
-    const error = await catchApiError(apiRequest("/pages/1/move", { method: "PATCH", body: {} }));
+    const error = await catchApiError(apiRequest("/pages/1", { method: "PUT", body: {} }));
 
     expect(error.status).toBe(422);
-    expect(error.code).toBe("PAGE_MOVE_CYCLE");
-    expect(error.message).toBe("Bir sayfa kendi alt sayfasının altına taşınamaz.");
-    expect(error.rule).toBe("R-05");
+    expect(error.code).toBe("TITLE_TOO_LONG");
+    expect(error.message).toBe("Başlık en fazla 200 karakter olabilir.");
+    expect(error.rule).toBe("R-03");
     expect(error.requestId).toBe("8f2c1a7e");
     expect(error.details).toEqual([]);
   });

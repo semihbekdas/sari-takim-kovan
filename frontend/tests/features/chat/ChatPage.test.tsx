@@ -19,7 +19,6 @@ const answer: ChatAnswer = {
     { index: 2, page_id: "b", page_title: "BCNF Notları", heading_path: "BCNF Notları" },
   ],
   found: true,
-  session_id: null,
 };
 
 beforeEach(() => {
@@ -108,7 +107,6 @@ describe("ChatPage", () => {
       answer: "Sayfalarında bu konuda bilgi bulamadım.",
       citations: [],
       found: false,
-      session_id: null,
     });
     renderApp("/chat");
 

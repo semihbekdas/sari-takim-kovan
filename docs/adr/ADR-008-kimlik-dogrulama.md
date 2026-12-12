@@ -17,7 +17,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13
 - Başarılı girişte imzalı **JWT** (HS256, `sub = user_id`, 8 saat geçerli) üretilir ve **`HttpOnly; SameSite=Strict; Path=/api`** çerezinde gönderilir (prod'da `Secure`). JS token'a erişemez.
 - API yalnızca JSON kabul eder; `SameSite=Strict` + JSON-only istekler CSRF riskini pratikte ortadan kaldırır.
 - Her korumalı uç nokta `current_user` bağımlılığı ile kullanıcıyı çözer; **yetkilendirme repository seviyesinde** (`owner_id` filtresi) yapılır, başka kullanıcının kaynağı 404 döner.
-- Hatalı giriş mesajı geneldir ("E-posta veya şifre hatalı"). *(Should)* Giriş denemelerine rate limit.
+- Hatalı giriş mesajı geneldir ("E-posta veya şifre hatalı"). Giriş denemelerine rate limit Should'du (AC-02.5), yapılmadı.
 - `JWT_SECRET` yalnızca ortam değişkeninden okunur.
 
 ## Değerlendirilen alternatifler

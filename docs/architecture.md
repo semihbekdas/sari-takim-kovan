@@ -13,7 +13,7 @@
 | 2 | **Okunabilirlik / bakım kolaylığı** | Ders kriteri (Sonar A); 3 kişi ve 3 ajan aynı kod tabanında | Katman kuralları, kod kuralları, import-linter, Sonar |
 | 3 | **Güvenlik** | Kişisel notlar hassas; RAG ve bulut API yeni riskler getirir | `owner_id` izolasyonu, httpOnly JWT, prompt injection önlemleri, anahtar yönetimi |
 | 4 | **Basitlik** | 3 kişi, ~4 hafta; gereksiz karmaşıklık borçtur (ders Bölüm 8) | Modüler monolit, tek süreç |
-| 5 | **Maliyet kontrolü** | Bulut LLM/embedding API'leri ücretli | Düzenleme bitince indeksleme, sınırlı bağlam, token loglama |
+| 5 | **Maliyet kontrolü** | Bulut LLM/embedding API'leri ücretli | Düzenleme bitince indeksleme, sınırlı bağlam, ilgili not yoksa model çağrılmaz |
 | 6 | **Dayanıklılık** | Bulut API yavaş/kapalı olabilir | Yeniden deneme, 503 ile zarif hata |
 
 Ölçeklenebilirlik bilinçli olarak öncelik **değildir** (ders projesi, az kullanıcı).
@@ -27,13 +27,11 @@
 ```mermaid
 flowchart TB
     user([Kullanıcı])
-    agent([AI asistanı<br/>Claude Code / Copilot])
 
     subgraph kovan[Kovan]
         fe[Frontend SPA<br/>React + TS + BlockNote]
         api[Backend API<br/>FastAPI]
         worker[İndeksleme döngüsü<br/>aynı süreçte arka plan görevi]
-        mcp[MCP Server<br/>Could, salt-okunur]
         pg[(PostgreSQL)]
         qd[(Qdrant)]
     end
@@ -50,10 +48,6 @@ flowchart TB
     worker --> pg
     worker --> qd
     worker --> emb
-    agent -- "MCP (stdio)" --> mcp
-    mcp --> pg
-    mcp --> qd
-    mcp --> emb
 ```
 
 | Bileşen | Teknoloji | Sorumluluk |
@@ -65,7 +59,6 @@ flowchart TB
 | Qdrant | Qdrant | Vektör indeksi (PostgreSQL'den her zaman yeniden üretilebilir) |
 | Dil modeli API | Anthropic (Claude) veya OpenAI uyumlu (GPT, Gemini) | Kaynaklı cevap üretme |
 | Embedding API | OpenAI `text-embedding-3-small` (OpenAI uyumlu adaptörle; seçim: ADR-006) | Metin → vektör |
-| MCP Server *(Could)* | Python MCP SDK | AI asistanlarına `search_pages`, `get_page`; aynı `application` servislerini kullanır |
 
 > **İlke:** PostgreSQL kaynak veridir; Qdrant **türetilmiş bir indekstir**. Qdrant tamamen silinse bile PostgreSQL'den yeniden oluşturulur (ADR-005, "Kurtarma").
 
@@ -73,35 +66,35 @@ flowchart TB
 
 | Katman | Sorumluluk | Bağımlı olabileceği | Yasak |
 | --- | --- | --- | --- |
-| `domain` | `User`, `Page`, `PageContent`, `PageLink`, kurallar (R-01…R-13), `DomainRuleError` | Sadece Python standart kütüphanesi | FastAPI, Pydantic, SQLAlchemy, Qdrant, OpenAI, Anthropic |
-| `application` | Servisler (`AuthService`, `PageService`, `RetrievalService`, `SearchService`, `ChatService`, `IndexingService`; Should: `LinkService`), saf fonksiyonlar (`chunking.py`, `prompting.py`), **port arayüzleri** | `domain` | `infrastructure`, `api`, framework'ler |
+| `domain` | `User`, `Page`, `PageContent` (`@` bağlantıları içeriğin içinde), kurallar (R-01…R-13), `DomainRuleError` | Sadece Python standart kütüphanesi | FastAPI, Pydantic, SQLAlchemy, Qdrant, OpenAI, Anthropic |
+| `application` | Servisler (`AuthService`, `PageService`, `RetrievalService`, `SearchService`, `ChatService`, `IndexingService`), saf fonksiyonlar (`chunking.py`, `prompting.py`), **port arayüzleri** | `domain` | `infrastructure`, `api`, framework'ler |
 | `infrastructure` | Port uygulamaları: SQL repository'leri, `QdrantVectorIndex`, `AnthropicChatModel`, `OpenAICompatibleChatModel`, `OpenAICompatibleEmbeddingProvider`, `Fake…` sağlayıcılar, `Argon2PasswordHasher`, `JwtTokenService`, indeksleme döngüsü | `application`, `domain`, dış kütüphaneler | `api` |
 | `api` | Router'lar, Pydantic şemaları, hata → HTTP eşlemesi, `current_user` | `application`, `domain` | `infrastructure` |
 | `main.py` | Composition root: yapılandırmaya göre adaptörleri seçip servislere bağlar | Hepsi | — |
 
 **Port arayüzleri** (`application/ports/` paketi, alan başına bir modül, Python `Protocol`). Her port, onu ilk kullanan özellikle birlikte eklenir:
-`ReadinessProbe`, `UserRepository`, `PasswordHasher`, `SessionTokenService`, `PageRepository`, `PageTransactions`, `PendingPages`, `Chunker`, `VectorIndex`, `ChunkRetriever`, `LivePages`, `EmbeddingProvider`, `ChatModel` · *(Should)* `LinkRepository`, `ChatHistoryRepository`. Zaman, ona ihtiyaç duyan servise parametre olarak verilir (testte sabit bir an); ayrı bir `Clock` port'u yoktur.
+`ReadinessProbe`, `UserRepository`, `PasswordHasher`, `SessionTokenService`, `PageRepository`, `PageTransactions`, `PendingPages`, `Chunker`, `VectorIndex`, `ChunkRetriever`, `LivePages`, `EmbeddingProvider`, `ChatModel`. Zaman, ona ihtiyaç duyan servise parametre olarak verilir (testte sabit bir an); ayrı bir `Clock` port'u yoktur.
 
 **Denetim:** import-linter sözleşmeleri ([mimari-secimi.md § 7](mimari-secimi.md#7-uyumu-nasıl-kanıtlayacağız)), CI'da zorunlu.
 
 ### Klasör yapısı
 
-Ağaç **hedef** yapıyı gösterir; henüz yazılmamış dosyalar onları kullanan işle birlikte eklenir. Bugün var olanlar için repodaki klasörlere bakın.
+Ağaç kod dondurmadaki (13 Aralık 2026) gerçek yapıyı gösterir.
 
 ```
 kovan/
 ├── backend/
 │   ├── src/kovan/
-│   │   ├── domain/          users.py, pages.py, content.py, links.py, errors.py
+│   │   ├── domain/          users.py, pages.py, content.py, errors.py
 │   │   ├── application/
 │   │   │   ├── ports/         system.py (ReadinessProbe), ai.py (EmbeddingProvider, ChatModel), vector.py (VectorIndex), indexing.py (PendingPages, Chunker), retrieval.py (ChunkRetriever, LivePages), users.py, pages.py
 │   │   │   ├── health.py      ReadinessService
 │   │   │   ├── errors.py      uygulama hataları (ör. ExternalServiceError → 503)
 │   │   │   ├── auth_service.py, page_service.py, indexing_service.py,
-│   │   │   ├── retrieval_service.py, search_service.py, chat_service.py   (Should: link_service.py)
+│   │   │   ├── retrieval_service.py, search_service.py, chat_service.py
 │   │   │   └── chunking.py, prompting.py        (saf fonksiyonlar)
 │   │   ├── infrastructure/
-│   │   │   ├── db/          tablo tanımları (SQLAlchemy Core), repository'ler
+│   │   │   ├── db/          tablo tanımları (SQLAlchemy Core), repository'ler, PendingPages ve LivePages sorguları
 │   │   │   ├── vector/      Qdrant adaptörü
 │   │   │   ├── ai/          anthropic_chat.py, openai_compatible.py, fake.py, errors.py, factory.py
 │   │   │   ├── security/    jwt.py, argon2.py
@@ -110,18 +103,16 @@ kovan/
 │   │   ├── config.py        pydantic-settings
 │   │   ├── container.py     servislerin tutulduğu kap (API buradan okur)
 │   │   ├── logging_config.py JSON loglama (structlog)
-│   │   ├── cli.py           (Should) token raporu
 │   │   └── main.py          composition root
 │   ├── migrations/          Alembic
 │   ├── tests/  unit/ integration/ acceptance/
 │   └── pyproject.toml
 ├── frontend/
 │   ├── src/
-│   │   ├── features/  auth/ pages/ editor/ links/ search/ chat/ trash/
+│   │   ├── features/  auth/ pages/ editor/ search/ chat/   (`@` bağlantısı editor/ içinde)
 │   │   ├── api/       tipli API istemcisi
 │   │   └── components/
 │   ├── tests/          Vitest
-│   ├── e2e/            Playwright (Could)
 │   └── package.json
 ├── eval/               RAG değerlendirme seti + betik
 ├── docs/
@@ -147,7 +138,6 @@ sequenceDiagram
         S->>DB: ROLLBACK
         S-->>FE: 409 VERSION_CONFLICT (R-07) · sayfa yoksa 404
     else 1 satır güncellendi
-        S->>DB: (Should) page_links'i içerikten yeniden yaz (R-09)
         S->>DB: COMMIT
         S-->>FE: 200 Page (yeni version, index_status: "PENDING")
     end
@@ -186,7 +176,7 @@ sequenceDiagram
 - **Düzenleme bitince:** `updated_at ≤ now − 10 sn` koşulu, yazma sırasında her otomatik kayıtta embedding API'sinin çağrılmasını engeller (maliyet).
 - **Kilit tutulmaz:** Dış API çağrısı sırasında satır kilitlenmez; otomatik kayıt beklemez. İndeksleme sırasında yeni bir kayıt gelirse sayfa yine "bekliyor" kalır ve sonraki turda tekrar işlenir (nihai tutarlılık).
 - **İdempotent:** Nokta kimlikleri `uuid5(page_id:chunk_no)`; aynı sürümün iki kez işlenmesi aynı sonucu verir.
-- **Kalıcı silme** *(çöp kutusu, Should)*: Satır silinmeden önce sayfanın ve alt sayfalarının Qdrant noktaları silinir; Qdrant'a ulaşılamazsa satır silinmez ve istek 503 döner. Döngü yalnızca `pages` satırlarını gördüğü için, aksi halde vektörler Qdrant'ta öksüz kalırdı.
+- **Kalıcı silme yok:** Silme yumuşak silmedir (`deleted_at`). Silinen sayfanın vektörleri bir sonraki turda Qdrant'tan silinir; aramada ve sohbette ise PostgreSQL doğrulaması sayesinde hemen görünmez olur. Çöp kutusu ve kalıcı silme Should'du, yapılmadı.
 - **Başlatma ve durdurma:** Döngü uygulamayla birlikte başlar (`main.py`, `INDEXING_ENABLED`); bekleyen sayfaları `SqlPendingPages` (`infrastructure/db/pending_pages.py`) bulur. Qdrant koleksiyonu ilk turda kurulur; Qdrant o an kapalıysa uygulama yine açılır, kurulum sonraki turda denenir. Kapanırken süren tur bitirilir, sonra döngü durur.
 - **Tek döngü** varsayımı: Backend tek kopya çalışır. Birden çok kopya gerekirse satır kilitleme (`FOR UPDATE SKIP LOCKED`) eklenir (bilinen sınır).
 
@@ -241,7 +231,7 @@ Sistem talimatının ana kuralları (`application/prompting.py`, birim testli):
 
 Alanlar ve kurallar: [domain-design.md](domain-design.md)
 
-- **PostgreSQL:** `users`, `pages` (içerik `jsonb`, indeks durumu alanları). *(Should)* `page_links` (geri bağlantılar), `pages.plain_text` + `search_vector` ve GIN indeksi (kelime araması), `chat_sessions`, `chat_messages`. Erişim **SQLAlchemy Core** ile (ORM değil, ADR-003).
+- **PostgreSQL:** `users`, `pages` (içerik `jsonb`, indeks durumu alanları). `@` bağlantıları ayrı bir tabloda değil, sayfa içeriğinde (`pageMention`) durur. Erişim **SQLAlchemy Core** ile (ORM değil, ADR-003).
 - **Qdrant:** Tek koleksiyon `page_chunks`, mesafe **Cosine**, boyut `EMBEDDING_DIM`; `owner_id` ve `page_id` için payload indeksi.
 
 ## 7. Hata yönetimi ve loglama (ders Bölüm 3–4)
@@ -249,15 +239,15 @@ Alanlar ve kurallar: [domain-design.md](domain-design.md)
 | Hata türü | Örnek | Model | HTTP | Log |
 | --- | --- | --- | --- | --- |
 | Girdi doğrulama | Başlık 300 karakter | Pydantic / `DomainRuleError` | 422 | WARN |
-| İş kuralı | Döngüsel taşıma (R-05), sürüm çakışması (R-07) | `DomainRuleError`, `ConflictError` | 422 / 409 | WARN |
+| İş kuralı | Çok uzun başlık (R-03), sürüm çakışması (R-07) | `DomainRuleError`, `ConflictError` | 422 / 409 | WARN |
 | Bulunamadı | Başka kullanıcının sayfası | `NotFoundError` | 404 | WARN |
 | Kimlik doğrulama | Eksik/geçersiz oturum | `AuthenticationError` | 401 | INFO |
 | Geçici altyapı | LLM/embedding zaman aşımı, 429, Qdrant kapalı | `ExternalServiceError` | 503 | ERROR |
 | Programlama hatası | Beklenmeyen exception | — | 500 (genel mesaj) | ERROR + stack trace (sadece log) |
 
-- Tek hata formatı: `{"error": {"code": "...", "message": "...", "rule": "R-05", "request_id": "..."}}`
+- Tek hata formatı: `{"error": {"code": "...", "message": "...", "rule": "R-03", "request_id": "..."}}`
 - Her isteğe `X-Request-ID`; loglar **tek satır JSON** (structlog) ve `request_id` içerir.
-- Stack trace, SQL, dosya yolu, API anahtarı istemciye ve loglara **asla** yazılmaz.
+- Stack trace, SQL ve dosya yolu istemciye **asla** gönderilmez; stack trace yalnızca sunucu loguna yazılır (yukarıdaki tablo). API anahtarı ve şifre ne istemciye ne loga yazılır.
 - Dış kütüphane hataları sınırda çevrilir (*translate at boundaries*): `anthropic`/`openai`/`qdrant_client` exception'ları `application` katmanına sızmaz.
 
 ## 8. Yapılandırma
@@ -295,26 +285,24 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | Oturum çalma (XSS ile token) | JWT `HttpOnly; SameSite=Strict` çerezde | AC-02.1 |
 | XSS | İçerik BlockNote ile render edilir, `dangerouslySetInnerHTML` yok; sohbet cevabı düz metin/güvenli Markdown; bağlantılarda yalnızca http/https | R-06, review |
 | SQL injection | Parametreli SQLAlchemy Core sorguları | Sonar + review |
-| Kaba kuvvet girişi | *(Should)* rate limit | AC-02.5 |
+| Kaba kuvvet girişi | Giriş denemesi sınırı (rate limit) **yok**; Should'du (AC-02.5), yapılmadı. Hatalı girişte hangi bilginin yanlış olduğu söylenmez ve şifreler Argon2id ile doğrulanır; bu, denemeyi yavaşlatır ama engellemez (bilinen risk) | AC-02.2 |
 | **Prompt injection** | İçerik ayraçlı veri olarak verilir; sistem talimatı içerikteki talimatları yok sayar; dil modelinin **hiçbir aracı/yetkisi yok** (yalnızca metin üretir) → enjeksiyon aksiyona dönüşemez | AC-11.4 |
 | **API anahtarı sızıntısı** (repo public!) | Anahtarlar yalnızca `.env`; GitHub secret scanning + push protection açık; CI'da gerçek anahtar yok (testler fake); sağlayıcı panelinde harcama limiti | KURALLAR § 8 |
 | **Kişisel verinin bulut sağlayıcıya gitmesi** | Sağlayıcıya yalnızca soru + ilgili parçalar gider; demo ve değerlendirme verisi **kurgusal**; README'de kullanıcıya açıkça belirtilir | README § 7 |
 | **Yapay zeka maliyetinin kötüye kullanılması** (çok sayıda `/chat` / `/search` isteği) | İstek sınırı (rate limit) **yok**; bilinen ve kabul edilmiş risk. Sınırlayan önlemler: uç noktalar yalnızca giriş yapmış kullanıcıya açık; soru en fazla 1000, arama en fazla 200 karakter; sohbette en fazla `RAG_TOP_K` parça ve `CHAT_MAX_TOKENS` çıktı, ilgili parça yoksa model hiç çağrılmaz; sağlayıcı panelinde aylık harcama limiti (§ 10). *(Should)* rate limit (F-04) | § 10, AC-11.2; AC-02.5 *(Should, yalnızca giriş için tanımlı, henüz yok)* |
 | **Çalınan oturum çerezi** | Çerez `HttpOnly` (JS okuyamaz), `SameSite=Strict`, prod'da `Secure`; JWT 8 saat sonra geçersiz olur. Çıkış yalnızca çerezi siler, token sunucuda iptal edilmez: kopyalanmış bir token süresi dolana kadar geçerli kalır. Bilinçli tercih, sunucu taraflı oturum tablosu yerine ([ADR-008](adr/ADR-008-kimlik-dogrulama.md), "Değiş tokuşlar") | ADR-008, AC-02.1 |
 | **Silinen içeriğin veritabanında kalması** | Silme yumuşak silmedir (`deleted_at`): sayfa ve alt sayfalarının içeriği PostgreSQL'de kalır, ama ağaçta, aramada ve sohbette görünmez. Arama/sohbet sonuçları veritabanından yeniden doğrulanır (vektörler henüz silinmemiş olsa bile elenir), vektörler indeksleme döngüsünde Qdrant'tan silinir ([ADR-005](adr/ADR-005-surum-isaretli-indeksleme.md)). Kalıcı silme *(Should, çöp kutusu)* henüz yok | R-08, AC-06.1 (`test_deleted_page_disappears_from_search_before_reindexing`) |
-| MCP üzerinden kötüye kullanım *(Could)* | Salt-okunur araçlar; yalnızca stdio ile yerelde çalışır (ağa açık değil); yapılandırılan tek kullanıcının verisine erişir | US-15 |
 
 ## 10. Maliyet kontrolü
 
 - Kayıt sırasında API çağrısı yok; indeksleme düzenleme **bittikten** sonra ve sayfa başına bir kez (AC-12.4).
 - Sohbette en fazla `RAG_TOP_K` parça ve `CHAT_MAX_TOKENS` çıktı; ilgili parça yoksa model hiç çağrılmaz (AC-11.2).
 - Testler ve CI **fake** sağlayıcıyla çalışır, para harcamaz.
-- *(Should)* Token kullanımı yapay zeka adaptörlerinde (`infrastructure/ai`) loglanır ve raporlanır (US-16). `application` katmanı structlog kullanamaz (import-linter).
 - Sağlayıcı panellerinde aylık harcama limiti tanımlanır.
 
 ## 11. Dağıtım (yerel)
 
-`docker-compose.yml`: `postgres`, `qdrant`. Geliştirmede backend (`uvicorn`) ve frontend (`vite`) yerelde çalışır; Vite proxy `/api` isteklerini backend'e yönlendirir. Sunum için `backend` ve `frontend` (nginx) servisleri de compose'a eklenir; nginx `/api`'yi backend'e yönlendirir (aynı origin → çerez ve CORS sorunsuz).
+`docker-compose.yml`: `postgres`, `qdrant`. Backend (`uvicorn`) ve frontend (`vite`) yerelde çalışır; Vite proxy `/api` isteklerini backend'e yönlendirir (aynı origin, çerez ve CORS sorunsuz). Sunum da bu düzenle yapılır; backend ve frontend için ayrıca container yazılmadı.
 
 ## 12. Mimari karar kayıtları
 
