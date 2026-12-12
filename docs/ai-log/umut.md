@@ -201,3 +201,13 @@
 - **Yapay zekanın hataları / eksikleri:** Arama için önce tek kelimelik "kazanç" sorgusunu önerdi; sonuç gelmedi. Sebebi: Fake embedding kelime örtüşmesine bakıyor, tek kelime uzun bir sayfaya karşı 0,23 puan alıyor ve `SEARCH_MIN_SCORE` eşiği 0,25. Puanları fake embedding koduyla hesaplayıp daha uzun bir sorgu ("eviren yükselteçte kazanç nasıl bulunur", 0,31) önerdi ve sonuç geldi. Görüntüleri kopyalamak için yazdığı komut dosyaların yeniden adlandırıldığını varsaydı, üçü bulunamadı; bunun yerine sohbete gönderdiğim tam çözünürlüklü görüntüleri kırpıp kullandı.
 - **Bizim müdahalemiz:** Görüntüleri kendim aldım; "Windows'u Etkinleştir" yazısı giren giriş ekranı görüntüsünü yeniden çektim. Kırpılmış görüntülere ve README metnine baktım; görüntülerde gerçek kişisel veri olmadığını kontrol ettim.
 - **Ders çıkarımı:** Fake modda arama gerçek anlamsal arama gibi davranmıyor; README'de bu görüntünün fake modda alındığını açıkça yazmak gerekiyor.
+
+### 2026-12-12 — Umut: README § 11'e zorluk satırı (#87)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** #87'deki kendi payım: README § 11 "Karşılaşılan Zorluklar" tablosuna yaşadığım bir zorluğu eklemek ve ai-log'umda boş alan kalmadığını kontrol etmek.
+- **Prompt (özet):** "#87'de bana düşeni hazırla; ai-log'umdaki kayıtlara dayan."
+- **Sonuç:** § 11'e 15. satır eklendi: Aynı klasörde yalnızca büyük/küçük harfle ayrılan `PageTree.tsx` ve `pageTree.ts` dosyaları Windows'ta çakıştı, yardımcı dosya `groupPages.ts` yapıldı (PR #46). ai-log'umdaki 20 kayıtta boş alan yok.
+- **Yapay zekanın hataları / eksikleri:** Bu satırda anlatılan hatayı da yapay zeka yapmıştı (#46 kaydında yazıyor). İlk taslağı #94 merge edilmeden, README'nin eski hâli üzerine hazırladı; bu hâliyle verilseydi #94'teki ekran görüntüleri bölümü silinirdi. Fark edip dosyayı #94 merge edildikten sonra güncel `main`'den yeniden hazırladı.
+- **Bizim müdahalemiz:** Satırın #46'daki ai-log kaydıyla ve PR numarasıyla uyuştuğunu kontrol ettim.
+- **Ders çıkarımı:** CI Linux'ta çalıştığı için Windows'a özgü sorunları yakalamıyor; ekipte farklı işletim sistemleri olması bu yüzden faydalı.
