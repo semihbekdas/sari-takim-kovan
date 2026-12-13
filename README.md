@@ -252,18 +252,19 @@ npm run typecheck                      # tsc --noEmit (strict)
 | "Sayfalarına Sor": notlarda olmayan soruda "bulamadım" | 3 / 3 |
 | Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 |
 
-**Test sayıları** (`main`, 11 Aralık 2026, CI):
+**Test sayıları** (`main`, kod dondurma, 13 Aralık 2026, CI):
 
 | | Sonuç | Not |
 | --- | --- | --- |
-| Backend testleri (pytest: birim, entegrasyon, kabul) | **361** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır |
-| Frontend testleri (Vitest) | **111** geçti (18 dosya) | |
-| Backend kapsamı | **%99,1** | SonarQube Cloud. Kapsam koşulu yalnızca backend için (ADR-010) |
+| Backend testleri (pytest: birim, entegrasyon, kabul) | **376** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa 57 entegrasyon testi atlanır, kalan 319 test geçer |
+| Frontend testleri (Vitest) | **139** geçti (21 dosya) | |
+| Kapsam (backend + frontend) | **%99,1** (satır %99,6, dal %97,2) | SonarQube Cloud. Frontend de dahil; hiçbir kaynak dosyası kapsam dışı değil (ADR-010, 11 Aralık notu) |
+| Frontend kapsamı | **%100** satır, **%97,7** dal | Vitest; CI'da eşik satır %95, dal %90 |
 | Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
 
 ## 10. Kod Kalitesi ve Güvenlik
 
-- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (11 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı, kod kokusu ve güvenlik hotspot'u 0; backend kapsamı %99,1; tekrar eden satır %0. Güncel değerler rozetlerde:
+- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (13 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı, kod kokusu ve güvenlik hotspot'u 0; kapsam %99,1 (backend ve frontend birlikte); tekrar eden satır %0. Güncel değerler rozetlerde:
 
   [![Güvenilirlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=reliability_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Güvenlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=security_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Bakım kolaylığı](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Kapsam](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=coverage)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Tekrar](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=duplicated_lines_density)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan)
 - **CI (GitHub Actions):** Her PR'da lint, biçim, tip kontrolü, mimari kurallar, testler, kapsam ve frontend'in üretim build'i ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
@@ -281,8 +282,8 @@ npm run typecheck                      # tsc --noEmit (strict)
 | SQL injection | Bütün sorgular SQLAlchemy Core ile parametreli; elle yazılmış tek SQL sabit `SELECT 1` | ✅ |
 | Girilen değerin (ör. şifre) sızması | 422 yanıtları girilen değeri geri yazmıyor; hata loglarında yalnızca kod ve mesaj var | ✅ |
 | Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |
-| SonarQube Cloud (`main`, 2 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %99,1 | ✅ |
-| GitHub güvenlik uyarıları (2 Aralık) | Dependabot: 0 açık, 0 kapalı; kod taraması (`main`): 0 açık | ✅ |
+| SonarQube Cloud (`main`, 13 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %99,1 | ✅ |
+| GitHub güvenlik uyarıları (13 Aralık) | Dependabot: 0 açık, 1 düzeltildi (PR #77); secret scanning: 0; kod taraması (`main`): 0 açık | ✅ |
 | Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Açık: *Should* işi (F-04, AC-02.5) |
 
 ## 11. Karşılaşılan Zorluklar ve Çözümler
