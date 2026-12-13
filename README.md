@@ -283,7 +283,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | Girilen değerin (ör. şifre) sızması | 422 yanıtları girilen değeri geri yazmıyor; hata loglarında yalnızca kod ve mesaj var | ✅ |
 | Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |
 | SonarQube Cloud (`main`, 13 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %99,1 | ✅ |
-| GitHub güvenlik uyarıları (2 Aralık) | Dependabot: 0 açık, 0 kapalı; kod taraması (`main`): 0 açık | ✅ |
+| GitHub güvenlik uyarıları (13 Aralık) | Dependabot: 0 açık, 1 düzeltildi (PR #77); secret scanning: 0; kod taraması (`main`): 0 açık | ✅ |
 | Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Açık: *Should* işi (F-04, AC-02.5) |
 
 ## 11. Karşılaşılan Zorluklar ve Çözümler
