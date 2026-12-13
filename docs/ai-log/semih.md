@@ -300,3 +300,30 @@
 - **Yapay zekanın hataları / eksikleri:** Belgelerin ilk sürümleri yapay zekayla planlama aşamasında yazılmıştı ve planlanan her şeyi "olacakmış" gibi anlatıyordu. Kod ilerledikçe bu kısımlar güncellenmemişti. Bazı test belgelerinde de testlerin olduğundan daha gerçekçi ortamda çalıştığı yazıyordu.
 - **Bizim müdahalemiz:** Yapılmayan maddelerin ihtiyaç belgelerinde silinmeyip işaretlenmesine, tasarım belgelerinden ise çıkarılmasına biz karar verdik. Bulguları önce koda karşı doğruladık.
 - **Ders çıkarımı:** Belgeler de kod gibi eskir. Planlama belgesi ile "şu an ne var" belgesi ayrı tutulmalı ya da her sprint sonunda koda karşı kontrol edilmeli.
+
+### 2026-12-12 — Sprint 5: kararlılık haftasının planlanması (Ortak)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Kod dondurma (13 Aralık) ile teslim (25 Aralık) arasındaki süreyi plana bağlamak. Yeni özellik eklemeden, uygulamanın gerçek kullanımda ve sunumda sorunsuz çalıştığından emin olmak.
+- **Prompt (özet):** Teslimden önce bir hata düzeltme haftası önerildi. Yapay zekadan bu haftanın ne içermesi gerektiği, işlerin ekibe eşit dağılımı ve issue metinleri istendi.
+- **Sonuç:** PLAN § 4 ve § 7'ye Sprint 5 (14 – 20 Aralık) eklendi. Sprint 5 ve Teslim milestone'ları ile #100 – #106 açıldı:
+  - herkes kendi alanının ekranlarını elle uçtan uca dener;
+  - repo bağımsız bir son incelemeden geçer;
+  - "Sayfalarına Sor" gerçek modellerle prova edilir;
+  - Sprint 4 kapanışı ve sunum hazırlığı yapılır;
+  - teslim edilen commit `v1.0` etiketiyle işaretlenir.
+- **Kararlar:** Sprint 5'te yeni özellik yok, yalnızca gerçekten bulunan hatalar düzeltilir. Her issue'nun "bitti sayılır" maddesi somut bir çıktı istiyor: denenen senaryoların listesi, önce kırmızı olan bir test, prova süresi. Böylece hafta gösteriş için yapılan değişikliklerle dolmaz. `v1.0` etiketinin nedeni, hocanın değerlendirme raporunda teslim edilen commit'in CI sonucunun repodan doğrulanamadığının yazması.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Issue metinleri PLAN'daki tarihlerle ve açık işlerle (#87, #94, #96) karşılaştırıldı. README'deki test sayıları iki issue'da tekrarlanmasın diye #87'de bırakıldı.
+- **Bizim müdahalemiz:** Bir haftalık hata düzeltme süresi fikri bizden geldi. Sprint 4 kapanışını sırayla Umut'a önerdik, çünkü Sprint 3'ünkünü Özlem yapmıştı.
+- **Ders çıkarımı:** Kod dondurmadan sonraki süre de planlanmalı. Planlanmazsa ya hiçbir şey yapılmaz ya da son gün aceleyle değişiklik yapılır.
+
+### 2026-12-13 — README'de kod dondurmadaki test sayıları ve kapsam (Ortak, #87)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Kod dondurma gününde README'deki test sayılarını ve kapsam satırlarını `main`'in son hâline getirmek (#87'deki payım).
+- **Prompt (özet):** README'deki test sayılarının ve Sonar durumunun `main`'deki son CI çalışmasından ve Sonar API'sinden alınan değerlerle güncellenmesi istendi.
+- **Sonuç:** Backend 361 → 376 test, frontend 111 → 139 test (21 dosya). Kapsam satırı artık backend ve frontend'i birlikte gösteriyor: %99,1 (satır %99,6, dal %97,2). Ayrıca frontend kapsamı (%100 satır, %97,7 dal) ve Docker olmadan çalışan test sayısı (319) eklendi. § 10 ve § 12'deki Sonar tarihleri güncellendi.
+- **Kararlar:** Sayılar elle sayılmadı; CI logundan ve Sonar API'sinden alındı. Docker'sız sayı, hocanın değerlendirme aracı gibi Docker'sız ortamda ne görüleceğini açıkça göstermek için yazıldı.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Eski "kapsam koşulu yalnızca backend için" notu #98'den sonra yanlış kalmıştı, bu güncellemede düzeltildi.
+- **Bizim müdahalemiz:** README'deki sayıların kod dondurma günündeki `main` ile aynı olmasını istedik.
+- **Ders çıkarımı:** README'deki sayılar her davranış değişikliğinden sonra eskir. Teslimden önce son bir kez CI'a karşı kontrol edilmeli (#106).
