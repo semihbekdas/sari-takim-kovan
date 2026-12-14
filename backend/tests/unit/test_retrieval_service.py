@@ -120,6 +120,22 @@ def test_chunk_of_an_older_page_version_is_dropped(index: QdrantVectorIndex) -> 
     assert [chunk.page_id for chunk in chunks] == [current]
 
 
+@pytest.mark.ac("AC-10.3")
+def test_stale_chunks_do_not_push_current_ones_out_of_the_limit(index: QdrantVectorIndex) -> None:
+    # Düzenlenen sayfalar yeniden indekslenemedi (R-11) ve eski parçaları soruya en yakın olanlar.
+    # Eski parçalar veritabanı doğrulamasında elenince limitin yeri güncel parçalarla dolmalı;
+    # yoksa "Sayfalarına Sor" ilgili not varken "bulamadım" der.
+    stale = [add_page(index, AYSE, CLOSE, f"eski sürümün parçası {i}") for i in range(3)]
+    current = add_page(index, AYSE, RELATED, "güncel sayfanın parçası")
+    live = FakeLivePages(
+        {**dict.fromkeys(stale, "Düzenlenen"), current: "Güncel"}, versions=dict.fromkeys(stale, 2)
+    )
+
+    chunks = service(index, live).retrieve(owner_id=AYSE, query="soru", limit=3)
+
+    assert [chunk.page_id for chunk in chunks] == [current]
+
+
 @pytest.mark.ac("AC-10.2")
 @pytest.mark.ac("AC-11.3")
 def test_other_users_chunks_are_never_returned(index: QdrantVectorIndex) -> None:
