@@ -283,7 +283,7 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | Arama/RAG ile başka kullanıcının içeriğine sızma | Qdrant sorgusunda zorunlu `owner_id` filtresi; `VectorIndex.search` `owner_id` olmadan çağrılamaz | AC-10.2, AC-11.3 |
 | Şifre sızıntısı | Argon2id; şifre hiçbir yanıtta/logda yok | AC-01.4 |
 | Oturum çalma (XSS ile token) | JWT `HttpOnly; SameSite=Strict` çerezde | AC-02.1 |
-| XSS | İçerik BlockNote ile render edilir, `dangerouslySetInnerHTML` yok; sohbet cevabı düz metin/güvenli Markdown; bağlantılarda yalnızca http/https | R-06, review |
+| XSS | İçerik BlockNote ile render edilir, `dangerouslySetInnerHTML` yok; sohbet cevabı düz metin olarak gösterilir; bağlantılarda yalnızca http/https | R-06, review |
 | SQL injection | Parametreli SQLAlchemy Core sorguları | Sonar + review |
 | Kaba kuvvet girişi | Giriş denemesi sınırı (rate limit) **yok**; Should'du (AC-02.5), yapılmadı. Hatalı girişte hangi bilginin yanlış olduğu söylenmez ve şifreler Argon2id ile doğrulanır; bu, denemeyi yavaşlatır ama engellemez (bilinen risk) | AC-02.2 |
 | **Prompt injection** | İçerik ayraçlı veri olarak verilir; sistem talimatı içerikteki talimatları yok sayar; dil modelinin **hiçbir aracı/yetkisi yok** (yalnızca metin üretir) → enjeksiyon aksiyona dönüşemez | AC-11.4 |

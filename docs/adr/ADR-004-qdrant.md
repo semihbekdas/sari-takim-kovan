@@ -7,7 +7,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13
 ## Bağlam
 
 - Anlamsal arama ve RAG için sayfa parçalarının embedding vektörlerini saklayıp **kosinüs benzerliği** ile sorgulamamız gerekiyor (ders Bölüm 9).
-- Ders rehberi P0007 için "Qdrant/Vektör Veritabanı" öneriyor; derste Qdrant kullanıldı (ders reposunun kökündeki `docker-compose.yml`). Projede de PostgreSQL ile birlikte kendi `docker-compose.yml`'mizle çalıştırılır *(planlanan)*.
+- Ders rehberi P0007 için "Qdrant/Vektör Veritabanı" öneriyor; derste Qdrant kullanıldı (ders reposunun kökündeki `docker-compose.yml`). Projede de PostgreSQL ile birlikte kendi `docker-compose.yml`'mizle çalıştırılır.
 - Çok kullanıcılı sistemde her arama **kullanıcıya göre filtrelenmeli** (güvenlik, R-12).
 
 ## Karar

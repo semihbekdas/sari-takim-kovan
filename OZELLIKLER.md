@@ -113,7 +113,7 @@ Kapsamın şişmemesi için bilinçli olarak dışarıda bırakıldı:
 | **Ana yerleşim** | Solda sayfa ağacı + "Yeni sayfa" + Arama + Sayfalarına Sor; sağda içerik |
 | **Ana sayfa** | Karşılama |
 | **Sayfa** | Başlık, breadcrumb, blok editör (`@` sayfa bağlantısıyla), kaydetme ve indeks durumu |
-| **Arama** | Arama kutusu, anlamsal arama sonuç listesi (başlık + özet + skor) |
+| **Arama** | Arama kutusu, anlamsal arama sonuç listesi (başlık + bölüm yolu + vurgulu özet) |
 | **Sayfalarına Sor** | Soru kutusu, cevap, her cevabın altında kaynak sayfa bağlantıları |
 
 ---
@@ -124,7 +124,7 @@ Ders şartı: *"En az bir yapay zeka aracı; geliştirmede, üründe veya ikisin
 
 | Nerede | Nasıl |
 | --- | --- |
-| **Ürünün içinde** | Bulut **embedding API**'si ile sayfaların vektörlere çevrilmesi, Qdrant'ta anlamsal arama, bulut **dil modeli** (Claude / GPT / Gemini) ile kaynaklı cevap (RAG), (Could) MCP server |
+| **Ürünün içinde** | Bulut **embedding API**'si ile sayfaların vektörlere çevrilmesi, Qdrant'ta anlamsal arama, bulut **dil modeli** (Claude / GPT / Gemini) ile kaynaklı cevap (RAG), (Could, yapılmadı) MCP server |
 | **Geliştirirken** | Claude Code ve claude.ai ile kod, test ve doküman üretimi; Codex ile otomatik PR incelemesi. Kurallar `AGENTS.md`'de; prompt'lar ve yapay zekanın hataları `docs/ai-log/`'da |
 
 **Yerelde model çalıştırmak gerekmiyor.** Güçlü bilgisayarı olmayan ekip üyesi uygulamayı API anahtarı olmadan da **"fake" modda** çalıştırabilir (testler ve günlük geliştirme bu modda). Gerçek yapay zeka sadece `.env`'ye anahtar girilince devreye girer (ADR-006).
@@ -157,10 +157,10 @@ Ders şartı: *"En az bir yapay zeka aracı; geliştirmede, üründe veya ikisin
 | Embedding modeli | ✅ OpenAI **`text-embedding-3-small`** (22 Kasım). Yayımlanmış Türkçe karşılaştırmada arama puanı en yüksek model; kalite kendi değerlendirme setimizle ölçülecek ([ADR-006](docs/adr/ADR-006-llm-saglayici.md)) |
 | Kapsam | ✅ 22 Kasım'da daraltıldı (§ 3'teki not) |
 
-### Hâlâ açık olanlar ❓
+### Kapanan açık sorular ✅
 
 - [x] **Sohbet modeli ve sağlayıcı**: OpenAI `gpt-6-luna` seçildi (1 Aralık, [ADR-006](docs/adr/ADR-006-llm-saglayici.md)). Kod Claude ve diğer OpenAI uyumlu sağlayıcıları da destekliyor; yalnızca `.env` değişir.
 - [x] **Embedding sağlayıcısı**: OpenAI `text-embedding-3-small` seçildi (yukarıdaki tablo, ADR-006).
-- [x] API anahtarlarının yönetimi: Sağlayıcı panelinde ortak bir organizasyon/proje, harcama limiti, herkesin kendi anahtarı (KURALLAR § 8). *Panel kurulumu, sağlayıcı seçilince yapılır.*
+- [x] API anahtarlarının yönetimi: Sağlayıcı panelinde ortak bir organizasyon/proje, harcama limiti, herkesin kendi anahtarı (KURALLAR § 8).
 - [x] İş paketlerinin kişilere dağıtımı: eşit dağıtıldı ([docs/PLAN.md](docs/PLAN.md) § 3).
 - [x] İsim: **Kovan** (kesinleşti; repo `sari-takim-kovan`, Python paketi `kovan`).
