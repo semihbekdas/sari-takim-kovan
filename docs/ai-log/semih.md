@@ -335,3 +335,18 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Eski "kapsam koşulu yalnızca backend için" notu #98'den sonra yanlış kalmıştı, bu güncellemede düzeltildi.
 - **Bizim müdahalemiz:** README'deki sayıların kod dondurma günündeki `main` ile aynı olmasını istedik.
 - **Ders çıkarımı:** README'deki sayılar her davranış değişikliğinden sonra eskir. Teslimden önce son bir kez CI'a karşı kontrol edilmeli (#106).
+
+### 2026-12-14 — Bağımsız son inceleme (Ortak, #100)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5), üç ayrı alt ajanla inceleme
+- **Amaç:** Kod dondurmadan sonra repoyu, kodu yazmamış bir gözle baştan sona incelemek ve gerçek hataları teslimden önce bulmak.
+- **Prompt (özet):** `main`'in temiz bir kopyası üç ajana verildi: backend, frontend, belge ile kod tutarlılığı. Ajanlara bizim değerlendirmemiz değil, yalnızca kod, belgeler ve ders kriterleri verildi. Her bulgunun dosya, satır ve somut bir hata senaryosuyla gösterilmesi istendi.
+- **Sonuç:** Backend'de 10, frontend'de 12, belgelerde 20 bulgu çıktı. Yüksek önemde iki bulgu frontend'de:
+  - editörün backend'in reddettiği bağlantı ve başlıklara izin vermesi;
+  - otomatik kayıt 401 aldığında giriş ekranına gidilmemesi.
+
+  Belgelerdeki 19 bulgu bu PR'da düzeltildi. Parça getirmede eski parçaların güncel sonuçları itmesi #110'da düzeltildi. Diğer bulgular alan sahiplerine dağıtıldı (#102 Umut, #103 Özlem).
+- **Kararlar:** Bulgular kendi alanının sahibine verildi; Sprint 5'in planı da her üyenin kendi alanındaki hataları düzeltmesiydi. 17 Aralık'a kadar alınmayanları Semih düzeltecek. Geçmişte kalan biçim sorunları (birkaç commit mesajı, aynı saniyeye düşen commit'ler) geçmiş yeniden yazılmadan bırakıldı.
+- **Yapay zekanın hataları / eksikleri:** Ajanların bulguları kodla karşılaştırıldı ve yanlış alarm çıkmadı. Bir ajan çalışırken inceleme kopyasında `.venv` ve `node_modules` oluşturdu; kopya geçici olduğu için sorun olmadı.
+- **Bizim müdahalemiz:** İncelemenin bağımsız olması için ajanlara kendi sonuçlarımızı vermedik. Bulguları önem sırasına koyup kimin düzelteceğine biz karar verdik. Yüksek ve orta önemdekiler önceliklendirildi.
+- **Ders çıkarımı:** Testlerin hepsi geçse de gerçek kullanımdaki hatalar kalabiliyor. Bu turdakilerin çoğu yapıştırılan içerik, oturumun düşmesi ve önbellekteki eski veri gibi uç durumlardı. Kodu yazmamış bir göz, testlerin sınamadığı bu yolları buldu.
