@@ -30,7 +30,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13: port'lar, fake mod ve hata yönetimi. 
 3. **Varsayılan mod `fake`** (`CHAT_PROVIDER=fake`, `EMBEDDING_PROVIDER=fake`): Anahtarsız çalışır; testler, CI ve günlük geliştirme bu modda. Gerçek yapay zeka `.env`'ye anahtar ve sağlayıcı girilince devreye girer.
 4. Dış servis hataları (zaman aşımı `AI_TIMEOUT_SECONDS` = 30 sn, 429, 5xx, bağlantı hatası) SDK'nın tek yeniden denemesinden sonra (en kötü durumda ~60 sn) `ExternalServiceError`'a çevrilir → API'de **503**, indeksleme döngüsünde yeniden deneme (ADR-005). Model güvenlik nedeniyle cevap vermeyi reddederse (`stop_reason == "refusal"`) kullanıcıya "Bu soruya cevap üretilemedi" mesajı döner.
 5. Embedding modeli değişirse vektör boyutu değişebilir → `EMBEDDING_DIM` güncellenir ve indeks yeniden üretilir (ADR-005, "Kurtarma").
-6. Token kullanımı her çağrıda yapay zeka adaptörlerinde loglanır (Should, US-16).
+6. Token kullanımının loglanması ve raporlanması Should'du (US-16), yapılmadı. Adaptörler token sayılarını `ChatCompletion` içinde döndürüyor ama loglamıyor.
 
 ## Seçenekler ve maliyet
 

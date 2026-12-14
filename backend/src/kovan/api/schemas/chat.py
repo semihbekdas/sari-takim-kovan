@@ -23,7 +23,6 @@ class ChatAnswerResponse(BaseModel):
     answer: str
     citations: list[CitationResponse]
     found: bool  # false → `answer` sabit bir bilgi mesajıdır ("bulamadım" / "üretilemedi")
-    session_id: UUID | None = None  # Should: sohbet geçmişi (US-13) gelince dolar
 
     @classmethod
     def from_answer(cls, answer: ChatAnswer) -> "ChatAnswerResponse":

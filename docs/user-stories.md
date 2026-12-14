@@ -3,6 +3,7 @@
 > Her hikaye **US-xx**, her kabul kriteri **AC-xx.y** kimliği taşır. Her Must AC (ve yapılan Should'ların AC'leri) en az bir otomatik teste bağlanır (`@pytest.mark.ac("AC-xx.y")` veya frontend test adı); gerçek anlam ölçümü gerektirenler (AC-10.1) RAG değerlendirme setiyle ölçülür. Eşleşme tablosu: [test-strategy.md § 5](test-strategy.md#5-ac-izlenebilirlik-matrisi).
 > Kabul kriterleri **Diyelim ki / Eğer / O zaman** (Given / When / Then) biçimindedir.
 > Öncelik: 🟥 Must · 🟧 Should · 🟨 Could. Özellik kodları (F-xx) için bkz. [OZELLIKLER.md](../OZELLIKLER.md); kural kodları (R-xx) için bkz. [domain-design.md](domain-design.md#8-domain-kuralları).
+> **Durum (kod dondurma, 13 Aralık 2026):** Must hikayelerin ve kabul kriterlerinin hepsi yapıldı ve testlere bağlı ([test-strategy.md § 5](test-strategy.md#5-ac-izlenebilirlik-matrisi)). Should ve Could olanların hiçbiri yapılmadı; ihtiyaç listesinde "yapılmadı" işaretiyle duruyorlar.
 
 ---
 
@@ -27,7 +28,7 @@
 | AC-02.2 | **Eğer** e-posta veya şifre yanlışsa, **o zaman** hangisinin yanlış olduğunu söylemeyen genel bir 401 alırım. |
 | AC-02.3 | **Eğer** çıkış yaparsam, **o zaman** çerez silinir ve korumalı uç noktalar 401 döner. |
 | AC-02.4 | **Eğer** oturumsuz veya süresi dolmuş oturumla korumalı bir uç noktaya istek atarsam, **o zaman** 401 alırım ve arayüz beni giriş ekranına yönlendirir. |
-| AC-02.5 🟧 | **Eğer** aynı e-postayla 1 dakikada 5'ten fazla hatalı giriş yapılırsa, **o zaman** sonraki denemeler geçici olarak 429 döner. |
+| AC-02.5 🟧 yapılmadı | **Eğer** aynı e-postayla 1 dakikada 5'ten fazla hatalı giriş yapılırsa, **o zaman** sonraki denemeler geçici olarak 429 döner. |
 
 ---
 
@@ -62,8 +63,8 @@
 | AC-05.1 🟥 | **Eğer** bir sayfanın altına alt sayfa eklersem, **o zaman** sol menüde üst sayfanın altında görünür; kardeşler başlığa göre alfabetik sıralanır. |
 | AC-05.2 🟥 | **Eğer** alt sayfayı açarsam, **o zaman** üstte `Dersler › Veritabanı` gibi breadcrumb görürüm. |
 | AC-05.3 🟥 | **Eğer** başka kullanıcının sayfasını üst sayfa olarak vermeye çalışırsam, **o zaman** 404 alırım (R-04). |
-| AC-05.4 🟧 | **Eğer** bir sayfayı başka bir sayfanın altına taşırsam, **o zaman** alt sayfalarıyla birlikte taşınır. |
-| AC-05.5 🟧 | **Eğer** bir sayfayı kendi alt sayfalarından birinin altına taşımaya çalışırsam, **o zaman** 422 alırım (R-05) ve ağaç değişmez. |
+| AC-05.4 🟧 yapılmadı | **Eğer** bir sayfayı başka bir sayfanın altına taşırsam, **o zaman** alt sayfalarıyla birlikte taşınır. |
+| AC-05.5 🟧 yapılmadı | **Eğer** bir sayfayı kendi alt sayfalarından birinin altına taşımaya çalışırsam, **o zaman** 422 alırım (R-05) ve ağaç değişmez. |
 
 ### US-06 Silme ve çöp kutusu 🟥/🟧 (F-10, F-12)
 **Bir kullanıcı olarak** sayfa silebilmek, yanlışlıkla sildiysem geri alabilmek istiyorum.
@@ -72,11 +73,11 @@
 | --- | --- |
 | AC-06.1 🟥 | **Eğer** onay penceresinde onaylayıp bir sayfayı silersem, **o zaman** sayfa ve tüm alt sayfaları sol menüde, aramada ve sohbette **hemen** görünmez olur (R-08). |
 | AC-06.2 🟥 | **Diyelim ki** bir sayfayı sildim, **o zaman** indeksleme sonrasında Qdrant'ta o sayfaya ait hiç vektör kalmaz. |
-| AC-06.3 🟧 | **Eğer** çöp kutusunu açarsam, **o zaman** silinen sayfalarımı silinme zamanına göre görürüm. |
-| AC-06.4 🟧 | **Eğer** çöpteki bir sayfayı geri alırsam, **o zaman** alt sayfalarıyla eski yerine döner ve yeniden aranabilir olur. |
-| AC-06.5 🟧 | **Eğer** çöpteki bir sayfayı kalıcı silersem, **o zaman** veritabanından da tamamen silinir. |
+| AC-06.3 🟧 yapılmadı | **Eğer** çöp kutusunu açarsam, **o zaman** silinen sayfalarımı silinme zamanına göre görürüm. |
+| AC-06.4 🟧 yapılmadı | **Eğer** çöpteki bir sayfayı geri alırsam, **o zaman** alt sayfalarıyla eski yerine döner ve yeniden aranabilir olur. |
+| AC-06.5 🟧 yapılmadı | **Eğer** çöpteki bir sayfayı kalıcı silersem, **o zaman** veritabanından da tamamen silinir. |
 
-### US-14 Son düzenlenenler 🟧 (F-13)
+### US-14 Son düzenlenenler 🟧 (F-13) · yapılmadı
 | AC | Kriter |
 | --- | --- |
 | AC-14.1 | **Eğer** ana sayfayı açarsam, **o zaman** son düzenlenen sayfalarım, düzenlenme zamanına göre sıralı ve sayfalı olarak listelenir. |
@@ -94,7 +95,7 @@
 | AC-07.2 | **Eğer** bağlantıya tıklarsam, **o zaman** hedef sayfaya giderim. |
 | AC-07.3 | **Diyelim ki** hedef sayfa silindi, **o zaman** bağlantı üstü çizili "silinmiş sayfa" olarak görünür ve tıklanınca sayfa açılmaz. |
 
-### US-08 Geri bağlantılar 🟧 (F-16)
+### US-08 Geri bağlantılar 🟧 (F-16) · yapılmadı
 **Bir kullanıcı olarak** bir sayfaya hangi sayfaların bağlantı verdiğini görmek istiyorum.
 
 | AC | Kriter |
@@ -108,7 +109,7 @@
 
 ## Arama ve yapay zeka
 
-### US-09 Kelime araması 🟧 (F-18)
+### US-09 Kelime araması 🟧 (F-18) · yapılmadı
 | AC | Kriter |
 | --- | --- |
 | AC-09.1 | **Eğer** bir kelimeyle ararsam, **o zaman** başlığında veya içeriğinde geçen sayfalarım kısa bir özetle listelenir. |
@@ -149,7 +150,7 @@
 | AC-12.4 | **Diyelim ki** bir sayfayı 1 dakika boyunca sürekli düzenliyorum (çok sayıda otomatik kayıt), **o zaman** düzenleme sırasında embedding API çağrılmaz; düzenleme 10 sn durduktan sonra yalnızca **son sürüm** bir kez indekslenir (R-10). |
 | AC-12.5 | **Eğer** bir sayfanın içeriği kısalıp parça sayısı 5'ten 2'ye düşerse, **o zaman** Qdrant'ta o sayfaya ait tam olarak 2 nokta kalır. |
 
-### US-16 Token kullanımı izleme 🟧 (F-24)
+### US-16 Token kullanımı izleme 🟧 (F-24) · yapılmadı
 **Geliştirici olarak** yapay zeka maliyetini görmek istiyorum (ders Bölüm 17).
 
 | AC | Kriter |
@@ -157,14 +158,14 @@
 | AC-16.1 | **Eğer** bir sohbet veya embedding isteği yapılırsa, **o zaman** model adı, girdi ve çıktı token sayıları yapısal log olarak yazılır. |
 | AC-16.2 | **O zaman** bir CLI komutu loglardan toplam token kullanımını ve tahmini maliyeti raporlar; sonuç README'ye eklenir. |
 
-### US-13 Sohbet geçmişi 🟧 (F-25)
+### US-13 Sohbet geçmişi 🟧 (F-25) · yapılmadı
 | AC | Kriter |
 | --- | --- |
 | AC-13.1 | **Eğer** soru sorarsam, **o zaman** soru ve cevap kaynaklarıyla birlikte bir oturuma kaydedilir. |
 | AC-13.2 | **Eğer** eski bir oturumu açarsam, **o zaman** mesajları sırasıyla ve kaynaklarıyla görürüm. |
 | AC-13.3 | **O zaman** başka kullanıcının oturumlarına erişemem (404). |
 
-### US-15 MCP Server 🟨 (F-26)
+### US-15 MCP Server 🟨 (F-26) · yapılmadı
 **Bir geliştirici olarak** Claude Code / Copilot'tan Kovan'daki notlarımda arama yapmak istiyorum (ders Bölüm 12–13).
 
 | AC | Kriter |
@@ -174,4 +175,4 @@
 | AC-15.3 | **O zaman** araçlar yalnızca MCP server yapılandırmasında belirtilen kullanıcının sayfalarını döner; silinmiş sayfalar dönmez. |
 
 ### Could (zaman kalırsa)
-US-17 Hibrit arama (F-27) · US-18 Markdown dışa aktarma (F-14) · US-19 Streaming cevap (F-28). Kabul kriterleri ancak Must ve Should'lar bitince yazılır.
+US-17 Hibrit arama (F-27) · US-18 Markdown dışa aktarma (F-14) · US-19 Streaming cevap (F-28). Hiçbiri yapılmadı, kabul kriterleri de yazılmadı.

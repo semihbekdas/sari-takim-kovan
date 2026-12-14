@@ -18,7 +18,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13
 - Sayfa bağlantısı için BlockNote'un özel satır içi içerik desteğiyle `pageMention` öğesi ve `@` tetikleyicili öneri menüsü. Bağlantıların güncel başlığı ve `@` menüsündeki sayfa listesi, frontend'de zaten yüklü olan sayfa ağacından (`/pages/tree`) bulunur; ağaçta olmayan sayfa "silinmiş sayfa" olarak gösterilir. Ayrı bir uç nokta yoktur.
 - Otomatik kaydetme: 1 sn debounce, `version` ile iyimser kilitleme (409 → uyarı).
 - Bileşenler `fetch` çağırmaz; tüm istekler tek bir tipli API istemcisinden (`src/api/`) geçer.
-- Test: Vitest + Testing Library (API istemcisi mock'lanır). *(Could)* Playwright duman testleri.
+- Test: Vitest + Testing Library (API istemcisi mock'lanır). Playwright duman testleri Could'du, yapılmadı.
 - Geliştirmede Vite proxy `/api` isteklerini backend'e yönlendirir (aynı origin → çerez ve CORS sade).
 
 ## Değerlendirilen alternatifler

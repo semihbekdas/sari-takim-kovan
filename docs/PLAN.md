@@ -35,6 +35,8 @@
 | **İP-C Yapay Zeka** | **Semih** | Backend iskeleti (uv, FastAPI, katman klasörleri, import-linter sözleşmeleri, yapılandırma, hata formatı, port düzeni) · CI (GitHub Actions: lint + test + import-linter) + SonarQube Cloud | Yapay zeka adaptörleri + fake mod (ADR-006), Qdrant adaptörü, indeksleme döngüsü (R-10, R-11) + indeks durumu, parça getirme servisi, "Sayfalarına Sor" + kaynaklar (R-13) · F-20–F-23 | F-25 sohbet geçmişi |
 | **Ortak** | Herkes | — | RAG değerlendirme seti (herkes ~5 kurgusal sayfa + 7 soru yazar) ve seçilen embedding modelinin bu setle ölçülmesi (ADR-006), güvenlik gözden geçirmesi, eksik testler, README, sunum | — |
 
+> **Kod dondurmada (13 Aralık 2026):** Must sütunundakilerin hepsi yapıldı. Should sütunundakilerin hiçbiri yapılmadı; süre Must'ların testlerine, değerlendirmeye ve belgelere ayrıldı.
+
 **Review düzeni:** Her PR'ı, PR'ı açan kişi dışındaki en az bir ekip üyesi inceler; review'lar dönüşümlü yapılır. Böylece herkes diğer modülleri de tanır ve sunumda onlarla ilgili sorulara da cevap verebilir.
 
 **Bağımlılıklar:** Backend iskeleti Sprint 1'in ilk günlerinde `main`'e girer, diğer backend işleri onun üzerine kurulur. Kimlik doğrulama bitene kadar sayfa API'si testlerde sabit bir test kullanıcısıyla geliştirilir. İskelet; katman yapısını, port düzenini (`application/ports/`), hata formatını ve sağlık uç noktalarını getirir. Her port, onu ilk kullanan özellikle birlikte eklenir (kullanılmayan kod commit'lenmez). Parça getirme (soruyu vektöre çevirme, Qdrant araması, silinmiş sayfaların elenmesi) tek yerde yazılır (Semih); anlamsal arama uç noktası (Özlem) ve "Sayfalarına Sor" aynı servisi kullanır. `users` tablosunun migration'ı Sprint 2'nin ilk PR'ıdır; `pages` migration'ı onun üzerine gelir.
