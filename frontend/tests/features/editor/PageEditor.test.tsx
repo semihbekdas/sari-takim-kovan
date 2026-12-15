@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { getPageTree } from "../../../src/api/pages";
 import { PageEditor } from "../../../src/features/editor/PageEditor";
-import { editorSchema } from "../../../src/features/editor/schema";
+import { editorSchema, type EditorBlocks } from "../../../src/features/editor/schema";
 
 vi.mock("../../../src/api/pages");
 
@@ -41,5 +41,84 @@ describe("PageEditor", () => {
     );
 
     expect(await screen.findByRole("heading", { name: "Normalizasyon" })).toBeInTheDocument();
+  });
+});
+
+/** Editörü boş açar ve `onChange`'e giden son içeriği okumayı sağlar. */
+async function renderEmptyEditor() {
+  vi.mocked(getPageTree).mockResolvedValue([]);
+  const onChange = vi.fn<(content: EditorBlocks) => void>();
+  const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <PageEditor initialContent={[]} onChange={onChange} />
+    </QueryClientProvider>,
+  );
+  const editable = await waitFor(() => {
+    const element = container.querySelector<HTMLElement>('[contenteditable="true"]');
+    if (!element) throw new Error("editör henüz açılmadı");
+    return element;
+  });
+  return { editable, onChange };
+}
+
+/** Kullanıcının başka bir yerden kopyaladığı içeriği editöre yapıştırır. */
+function paste(target: HTMLElement, html: string, text: string) {
+  const data: Record<string, string> = { "text/html": html, "text/plain": text };
+  target.focus();
+  fireEvent.paste(target, {
+    clipboardData: {
+      types: Object.keys(data).filter((type) => data[type] !== ""),
+      files: [],
+      items: [],
+      getData: (type: string) => data[type] ?? "",
+    },
+  });
+}
+
+async function lastContent(onChange: ReturnType<typeof vi.fn<(content: EditorBlocks) => void>>) {
+  await waitFor(() => expect(onChange).toHaveBeenCalled());
+  return JSON.stringify(onChange.mock.lastCall?.[0]);
+}
+
+describe("PageEditor yapıştırma (R-06)", () => {
+  it("4. ve 5. seviye başlıkları 3. seviyeye indirir", async () => {
+    const { editable, onChange } = await renderEmptyEditor();
+
+    paste(editable, "<h4>Dört</h4><h5>Beş</h5>", "Dört\nBeş");
+
+    await waitFor(() => {
+      const content = onChange.mock.lastCall?.[0] ?? [];
+      const levels = content.flatMap((block) =>
+        block.type === "heading" ? [block.props?.level] : [],
+      );
+      expect(levels).toEqual([3, 3]);
+    });
+  });
+
+  it("http ve https dışındaki bağlantıları düz metne çevirir", async () => {
+    const { editable, onChange } = await renderEmptyEditor();
+
+    paste(
+      editable,
+      "<p><a href='mailto:hoca@uni.edu.tr'>hoca</a> <a href='ftp://dosya.com'>ftp</a> " +
+        "<a href='https://ornek.com'>site</a></p>",
+      "hoca ftp site",
+    );
+
+    const content = await lastContent(onChange);
+    expect(content).not.toContain("mailto:");
+    expect(content).not.toContain("ftp:");
+    expect(content).toContain("https://ornek.com");
+    expect(content).toContain("hoca");
+  });
+
+  it("yapıştırılan e-posta adresini bağlantıya çevirmez", async () => {
+    const { editable, onChange } = await renderEmptyEditor();
+
+    paste(editable, "", "hoca@uni.edu.tr");
+
+    const content = await lastContent(onChange);
+    expect(content).toContain("hoca@uni.edu.tr");
+    expect(content).not.toContain("mailto:");
   });
 });
