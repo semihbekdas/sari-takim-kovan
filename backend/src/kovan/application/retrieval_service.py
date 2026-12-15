@@ -19,6 +19,11 @@ from kovan.application.ports.ai import EmbeddingProvider
 from kovan.application.ports.retrieval import LivePage, LivePages, RetrievedChunk
 from kovan.application.ports.vector import VectorHit, VectorIndex
 
+# Qdrant'tan istenen aday sayısı, istenen parça sayısının bu katıdır. Silinmiş sayfaların ve eski
+# sürümlerin parçaları ancak PostgreSQL doğrulamasında elenir; fazladan aday alınmazsa bunlar
+# güncel parçaların yerini kaplar ve sonuç boş kalabilir (ör. yeniden indekslenemeyen bir sayfa).
+CANDIDATES_PER_RESULT = 4
+
 
 class RetrievalService:
     def __init__(
@@ -35,14 +40,17 @@ class RetrievalService:
         self._min_score = min_score
 
     def retrieve(self, *, owner_id: UUID, query: str, limit: int) -> list[RetrievedChunk]:
-        """En yakın önce en fazla `limit` parça; eski parçalar elenince daha az olabilir."""
+        """En yakın önce en fazla `limit` parça. Eski parçaların yerini sıradaki güncel parçalar
+        alır; adaylar yetmezse sonuç `limit`'ten az olabilir."""
         [vector] = self._embeddings.embed([query])
-        hits = self._vector_index.search(owner_id=owner_id, vector=vector, limit=limit)
+        hits = self._vector_index.search(
+            owner_id=owner_id, vector=vector, limit=limit * CANDIDATES_PER_RESULT
+        )
         relevant = [hit for hit in hits if hit.score >= self._min_score]
         if not relevant:
             return []  # veritabanına sormaya gerek yok
         live = self._live_pages.find(owner_id=owner_id, page_ids={hit.page_id for hit in relevant})
-        return [
+        current = [
             RetrievedChunk(
                 page_id=hit.page_id,
                 page_title=live[hit.page_id].title,
@@ -53,6 +61,7 @@ class RetrievalService:
             for hit in relevant
             if _is_current(hit, live)
         ]
+        return current[:limit]
 
 
 def _is_current(hit: VectorHit, live: dict[UUID, LivePage]) -> bool:

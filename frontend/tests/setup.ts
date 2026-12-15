@@ -32,3 +32,9 @@ for (const target of [Element.prototype, Range.prototype]) {
     return Object.assign(rect, { toJSON: () => ({}) });
   };
 }
+
+// jsdom'da `ClipboardEvent` yok. Editör yapıştırmayı bu sınıfla tanır; testlerde yapıştırma
+// `fireEvent.paste` ile ve `clipboardData` elle verilerek denenir.
+globalThis.ClipboardEvent ??= class ClipboardEvent extends Event {
+  readonly clipboardData: DataTransfer | null = null;
+} as unknown as typeof globalThis.ClipboardEvent;

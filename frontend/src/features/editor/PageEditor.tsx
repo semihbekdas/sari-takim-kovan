@@ -9,6 +9,7 @@ import { useMemo } from "react";
 
 import { getPageTree } from "../../api/pages";
 import { PAGE_TREE_KEY } from "../pages/groupPages";
+import { isAllowedLink, MAX_HEADING_LEVEL, tooDeepHeadingIds } from "./contentRules";
 import { mentionItems, PageTitlesContext, pageTitles } from "./pageTitles";
 import { editorSchema, type EditorBlocks } from "./schema";
 
@@ -20,15 +21,28 @@ interface PageEditorProps {
 /**
  * BlockNote editörü. Her değişiklikte güncel blok dizisini `onChange` ile bildirir. `@` yazınca
  * kullanıcının sayfaları önerilir; liste ayrı istek atmadan sol menünün ağacından gelir.
+ * Yapıştırılan içerik de backend kurallarına uydurulur (R-06): http/https dışındaki bağlantılar
+ * düz metin kalır, 4–6. seviye başlıklar 3. seviyeye iner.
  */
 export function PageEditor({ initialContent, onChange }: Readonly<PageEditorProps>) {
   const editor = useCreateBlockNote({
     schema: editorSchema,
     // BlockNote boş dizi kabul etmez; boş sayfada editör tek boş paragrafla açılır.
     initialContent: initialContent.length > 0 ? initialContent : undefined,
+    links: { isValidLink: isAllowedLink },
   });
   const tree = useQuery({ queryKey: PAGE_TREE_KEY, queryFn: ({ signal }) => getPageTree(signal) });
   const titles = useMemo(() => (tree.data ? pageTitles(tree.data) : null), [tree.data]);
+
+  function handleChange() {
+    const tooDeep = tooDeepHeadingIds(editor.document);
+    if (tooDeep.length > 0) {
+      // Düzeltme yeni bir değişiklik olarak bu fonksiyonu tekrar çağırır; kaydedilen o olur.
+      for (const id of tooDeep) editor.updateBlock(id, { props: { level: MAX_HEADING_LEVEL } });
+      return;
+    }
+    onChange(editor.document);
+  }
 
   function insertMention(pageId: string) {
     editor.insertInlineContent([{ type: "pageMention", props: { pageId } }, " "]);
@@ -36,7 +50,7 @@ export function PageEditor({ initialContent, onChange }: Readonly<PageEditorProp
 
   return (
     <PageTitlesContext.Provider value={titles}>
-      <BlockNoteView editor={editor} theme="light" onChange={() => onChange(editor.document)}>
+      <BlockNoteView editor={editor} theme="light" onChange={handleChange}>
         <SuggestionMenuController
           triggerCharacter="@"
           getItems={(query) =>
