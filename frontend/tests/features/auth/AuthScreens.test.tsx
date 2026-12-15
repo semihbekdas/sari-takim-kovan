@@ -160,6 +160,25 @@ describe("register screen", () => {
       remember_me: true,
     });
   });
+
+  it("only logs in on retry when the account was already created (#103, F11)", async () => {
+    mockMenu();
+    vi.mocked(register).mockResolvedValue(TEST_USER);
+    vi.mocked(login)
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValue(undefined);
+    vi.mocked(getMe).mockResolvedValue(TEST_USER);
+    const router = renderApp("/kayit", null);
+    await fillRegisterForm("uzun-bir-sifre");
+    await screen.findByRole("alert");
+
+    await userEvent.click(screen.getByRole("button", { name: "Kayıt ol" }));
+
+    expect(await screen.findByText("Özlem")).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/");
+    expect(register).toHaveBeenCalledOnce();
+    expect(login).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("logout", () => {
