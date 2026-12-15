@@ -68,11 +68,17 @@ describe("session", () => {
     vi.mocked(getPageTree).mockResolvedValue([]);
     vi.mocked(getPage).mockRejectedValue(UNAUTHORIZED);
     vi.mocked(getMe).mockRejectedValue(UNAUTHORIZED);
-    const router = renderApp("/pages/abc", TEST_USER, createQueryClient());
+    const router = renderApp(
+      "/pages/5c6d7e8f-0000-4000-8000-000000000001",
+      TEST_USER,
+      createQueryClient(),
+    );
 
     expect(await screen.findByRole("heading", { name: "Tekrar hoş geldin" })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/giris");
-    expect(router.state.location.search).toBe("?donus=%2Fpages%2Fabc");
+    expect(router.state.location.search).toBe(
+      "?donus=%2Fpages%2F5c6d7e8f-0000-4000-8000-000000000001",
+    );
   });
 
   it("says the server cannot be reached when the session check fails for another reason", async () => {
