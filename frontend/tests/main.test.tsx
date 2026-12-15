@@ -22,7 +22,8 @@ describe("main", () => {
     await import("../src/main");
 
     expect(await screen.findByRole("button", { name: "Giriş yap" })).toBeInTheDocument();
-  });
+    // Uygulamanın tamamı ilk kez yüklendiği için yavaş makinelerde 5 sn'yi aşabiliyor (#102).
+  }, 15_000);
 
   it("stops with a clear error when index.html has no #root", async () => {
     await expect(import("../src/main")).rejects.toThrow("#root bulunamadı");
