@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from qdrant_client import QdrantClient
 from sqlalchemy import Engine
 
+from kovan.api.body_limit import register_body_limit
 from kovan.api.errors import register_error_handlers
 from kovan.api.middleware import register_middleware
 from kovan.api.routers import auth, chat, health, pages, search
@@ -124,6 +125,8 @@ def _build_app(container: Container, lifespan: Lifespan) -> FastAPI:
         redoc_url=None,
     )
     app.state.container = container
+    # Son eklenen ara katman en dıştadır: 413 yanıtı da `request_id` alır ve loglanır.
+    register_body_limit(app)
     register_middleware(app)
     register_error_handlers(app)
     app.include_router(health.router, prefix=API_PREFIX)

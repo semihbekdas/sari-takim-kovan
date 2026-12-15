@@ -99,7 +99,7 @@ kovan/
 │   │   │   ├── ai/          anthropic_chat.py, openai_compatible.py, fake.py, errors.py, factory.py
 │   │   │   ├── security/    jwt.py, argon2.py
 │   │   │   └── index_loop.py
-│   │   ├── api/             routers/, schemas/, errors.py, deps.py, middleware.py
+│   │   ├── api/             routers/, schemas/, errors.py, deps.py, middleware.py, body_limit.py
 │   │   ├── config.py        pydantic-settings
 │   │   ├── container.py     servislerin tutulduğu kap (API buradan okur)
 │   │   ├── logging_config.py JSON loglama (structlog)
@@ -285,6 +285,7 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | Oturum çalma (XSS ile token) | JWT `HttpOnly; SameSite=Strict` çerezde | AC-02.1 |
 | XSS | İçerik BlockNote ile render edilir, `dangerouslySetInnerHTML` yok; sohbet cevabı düz metin olarak gösterilir; bağlantılarda yalnızca http/https | R-06, review |
 | SQL injection | Parametreli SQLAlchemy Core sorguları | Sonar + review |
+| Çok büyük istek gövdesi (bellek) | Gövde 1 MB'ı geçerse okunup ayrıştırılmadan, oturum sorulmadan 413 (`Content-Length`). Boyutu bildirilmeyen parçalı gövde sınırlanmaz; uygulama yalnızca yerelde çalıştığı için kabul edildi | — |
 | Kaba kuvvet girişi | Giriş denemesi sınırı (rate limit) **yok**; Should'du (AC-02.5), yapılmadı. Hatalı girişte hangi bilginin yanlış olduğu söylenmez ve şifreler Argon2id ile doğrulanır; bu, denemeyi yavaşlatır ama engellemez (bilinen risk) | AC-02.2 |
 | **Prompt injection** | İçerik ayraçlı veri olarak verilir; sistem talimatı içerikteki talimatları yok sayar; dil modelinin **hiçbir aracı/yetkisi yok** (yalnızca metin üretir) → enjeksiyon aksiyona dönüşemez | AC-11.4 |
 | **API anahtarı sızıntısı** (repo public!) | Anahtarlar yalnızca `.env`; GitHub secret scanning + push protection açık; CI'da gerçek anahtar yok (testler fake); sağlayıcı panelinde harcama limiti | KURALLAR § 8 |
