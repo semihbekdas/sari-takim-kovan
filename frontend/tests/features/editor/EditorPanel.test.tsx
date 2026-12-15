@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -41,6 +41,24 @@ function renderPanel() {
     </QueryClientProvider>,
   );
   return { queryClient, unmount };
+}
+
+/** Sayfayı uygulamadaki gibi önbellekten okuyan panel; yenileme gerçekten `getPage` çağırır. */
+function LivePanel() {
+  const page = useQuery({ queryKey: ["pages", "p"], queryFn: () => getPage("p") });
+  return page.data ? <EditorPanel page={page.data} /> : null;
+}
+
+function renderLivePanel() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity } },
+  });
+  queryClient.setQueryData(["pages", "p"], PAGE);
+  render(
+    <QueryClientProvider client={queryClient}>
+      <LivePanel />
+    </QueryClientProvider>,
+  );
 }
 
 function rename(title: string) {
@@ -114,11 +132,13 @@ describe("EditorPanel", () => {
   });
 
   it("warns on 409, stops saving and reloads the page on request (AC-04.3)", async () => {
-    vi.mocked(updatePage).mockRejectedValue(
-      new ApiError(409, "VERSION_CONFLICT", "Sayfa başka bir yerde değiştirildi."),
-    );
+    vi.mocked(updatePage)
+      .mockRejectedValueOnce(
+        new ApiError(409, "VERSION_CONFLICT", "Sayfa başka bir yerde değiştirildi."),
+      )
+      .mockResolvedValueOnce(saved(6));
     vi.mocked(getPage).mockResolvedValue(saved(5));
-    renderPanel();
+    renderLivePanel();
 
     type();
     await wait(AUTOSAVE_DELAY_MS);
@@ -129,7 +149,16 @@ describe("EditorPanel", () => {
     expect(updatePage).toHaveBeenCalledTimes(1);
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Sayfayı yenile" })));
+    expect(getPage).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+
+    // Yenilemeden sonra kayıt sunucudaki güncel sürümle sürer.
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(vi.mocked(updatePage)).toHaveBeenLastCalledWith(
+      "p",
+      expect.objectContaining({ version: 5 }),
+    );
   });
 
   it("shows 'Kaydedilemedi' when a save fails for a reason other than 409", async () => {
@@ -141,6 +170,24 @@ describe("EditorPanel", () => {
 
     expect(screen.getByText("Kaydedilemedi")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("keeps a change that failed to save and sends it when leaving the page", async () => {
+    vi.mocked(updatePage)
+      .mockRejectedValueOnce(new TypeError("Failed to fetch"))
+      .mockResolvedValueOnce(saved(2));
+    const { unmount } = renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(screen.getByText("Kaydedilemedi")).toBeInTheDocument();
+
+    unmount();
+
+    expect(updatePage).toHaveBeenCalledTimes(2);
+    expect(vi.mocked(updatePage).mock.calls[1]?.[1]).toEqual(
+      vi.mocked(updatePage).mock.calls[0]?.[1],
+    );
   });
 
   it("shows the index status of the page (AC-12.1)", async () => {

@@ -16,6 +16,7 @@ export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "conflict" | 
  * değişiklik, kayıt bitince yeni sürümle gönderilir (yoksa kendi eski sürümümüzle 409 alırdık).
  * 409 gelirse kaydetme durur; içerik sessizce ezilmez (AC-04.3), kullanıcı sayfayı yenilemeye
  * karar verir. Sayfadan 1 sn dolmadan çıkılırsa bekleyen değişiklik hemen gönderilir (#61).
+ * Başka bir hatada değişiklik "gönderilmedi" sayılır ve sonraki fırsatta yeniden denenir.
  */
 export function useAutosave(page: Page) {
   const queryClient = useQueryClient();
@@ -51,6 +52,9 @@ export function useAutosave(page: Page) {
         setStatus(dirty.current ? "pending" : "saved");
       } catch (error) {
         stopped.current = error instanceof ApiError && error.status === 409;
+        // Ağ ya da sunucu hatasında değişiklik kaybolmaz: sonraki yazmada ya da sayfadan
+        // çıkarken yeniden gönderilir. 409'da kayıt bilerek durur (AC-04.3).
+        dirty.current = !stopped.current;
         setStatus(stopped.current ? "conflict" : "error");
         break;
       }
