@@ -211,3 +211,13 @@
 - **Yapay zekanın hataları / eksikleri:** Bu satırda anlatılan hatayı da yapay zeka yapmıştı (#46 kaydında yazıyor). İlk taslağı #94 merge edilmeden, README'nin eski hâli üzerine hazırladı; bu hâliyle verilseydi #94'teki ekran görüntüleri bölümü silinirdi. Fark edip dosyayı #94 merge edildikten sonra güncel `main`'den yeniden hazırladı.
 - **Bizim müdahalemiz:** Satırın #46'daki ai-log kaydıyla ve PR numarasıyla uyuştuğunu kontrol ettim.
 - **Ders çıkarımı:** CI Linux'ta çalıştığı için Windows'a özgü sorunları yakalamıyor; ekipte farklı işletim sistemleri olması bu yüzden faydalı.
+
+### 2026-12-15 — Umut: Yapıştırılan içerik backend kurallarına uyduruldu (#102, F1)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** #100'deki son incelemenin F1 bulgusu: Editöre e-posta adresi ya da `<h4>`/`<h5>` içeren bir web sayfası parçası yapıştırılınca `mailto:` bağlantısı veya 4–5. seviye başlık oluşuyor, backend bunları reddettiği için (R-06) sayfanın her kaydı 422 alıyordu.
+- **Prompt (özet):** "#102'deki F1'i önce kırmızı testle düzelt."
+- **Sonuç:** Önce gerçek yapıştırmayı (`fireEvent.paste`) deneyen üç test yazıldı ve üçü de beklenen sebeple kırmızı oldu (seviye 4/5, `mailto:` ve `ftp:` bağlantıları). Düzeltme: BlockNote'un `links.isValidLink` seçeneği yalnızca http/https'e izin veriyor (yapıştırma, HTML içe aktarma ve otomatik bağlantının hepsinde geçerli); 3'ten derin başlıklar değişiklik anında 3. seviyeye indiriliyor. Kurallar `contentRules.ts`'te, birim testleriyle.
+- **Yapay zekanın hataları / eksikleri:** Testin ilk hâlinde başlık seviyesine erişim TypeScript'te tip hatası verdi; Vitest bunu yakalamadığı için yalnızca `tsc -b` ile görüldü ve düzeltildi. jsdom'da `ClipboardEvent` olmadığı için yapıştırma testi önce hiç çalışmadı; `tests/setup.ts`'e yer tutucu eklendi.
+- **Bizim müdahalemiz:** Testlerin hatayı gerçekten yakaladığı, düzeltme tek tek geri alınarak denendi: `isValidLink` kaldırılınca 2, başlık düzeltmesi kaldırılınca 1 test kırmızı oluyor.
+- **Ders çıkarımı:** Şemada yalnızca 1–3. seviye başlık tanımlamak menüyü sınırlıyor ama yapıştırmayı sınırlamıyor; kurallar içeriğin editöre girdiği her yolda uygulanmalı.
