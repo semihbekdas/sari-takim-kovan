@@ -175,6 +175,28 @@ def test_update_with_disallowed_block_type_returns_422(ayse: TestClient) -> None
     assert response.json()["error"]["code"] == "CONTENT_INVALID"
 
 
+@pytest.mark.parametrize(
+    ("raw_body", "code"),
+    [
+        ('{"title": "\\ud800"}', "TITLE_INVALID"),
+        ('{"title": "Not\\u0000"}', "TITLE_INVALID"),
+        (
+            '{"content": [{"type": "quote", "content": [{"type": "text", "text": "\\u0000"}]}]}',
+            "CONTENT_INVALID",
+        ),
+        ('{"content": [{"type": "paragraph", "props": {"textColor": NaN}}]}', "CONTENT_INVALID"),
+    ],
+    ids=["baslikta-surrogate", "baslikta-nul", "metinde-nul", "props-nan"],
+)
+def test_create_page_with_unstorable_values_returns_422(
+    ayse: TestClient, raw_body: str, code: str
+) -> None:
+    response = ayse.post(PAGES_URL, content=raw_body, headers={"content-type": "application/json"})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == code
+
+
 def test_other_user_cannot_update_the_page(ayse: TestClient, mehmet: TestClient) -> None:
     page = create(ayse, title="Ayşe'nin")
 

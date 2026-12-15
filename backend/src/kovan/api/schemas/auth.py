@@ -1,16 +1,25 @@
 from datetime import datetime
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
+from kovan.domain.text import is_storable_text
 from kovan.domain.users import User
+
+
+def _storable(value: str) -> str:
+    if not is_storable_text(value):
+        raise ValueError("Geçersiz karakter var.")
+    return value
 
 
 class RegisterRequest(BaseModel):
     # E-posta biçimi (R-01) ve şifre uzunluğu (R-02) domain'de kontrol edilir.
     email: str
     password: str
-    display_name: str = Field(min_length=2, max_length=50)
+    # NUL ya da tek başına surrogate PostgreSQL'e yazılamaz; 500 yerine 422 (#103, B4).
+    display_name: Annotated[str, AfterValidator(_storable)] = Field(min_length=2, max_length=50)
 
 
 class LoginRequest(BaseModel):

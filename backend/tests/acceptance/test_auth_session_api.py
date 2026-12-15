@@ -167,3 +167,17 @@ def test_register_login_me_logout_with_real_database(db_client: TestClient) -> N
     assert db_client.get(ME_URL).json()["email"] == EMAIL
     assert db_client.post(LOGOUT_URL).status_code == 204
     assert db_client.get(ME_URL).status_code == 401
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "email", ["a\\u0000@ornek.com", "a\\ud800@ornek.com"], ids=["nul", "surrogate"]
+)
+def test_login_with_unstorable_email_returns_generic_401(db_client: TestClient, email: str) -> None:
+    # Böyle bir e-postayla kayıt olunamaz; 500 yerine yanlış bilgi hatası dönmeli (#103, B4).
+    body = f'{{"email": "{email}", "password": "{PASSWORD}"}}'
+
+    response = db_client.post(LOGIN_URL, content=body, headers={"content-type": "application/json"})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"

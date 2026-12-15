@@ -5,6 +5,7 @@ from datetime import datetime
 from uuid import UUID
 
 from kovan.domain.errors import DomainRuleError
+from kovan.domain.text import is_storable_text
 
 MAX_EMAIL_LENGTH = 254
 MIN_PASSWORD_LENGTH = 8
@@ -28,7 +29,7 @@ def canonical_email(raw: str) -> str:
 def normalize_email(raw: str) -> str:
     """R-01: E-postayı doğrular ve küçük harfe çevirir (benzersizlik harf duyarsız)."""
     email = canonical_email(raw)
-    if len(email) > MAX_EMAIL_LENGTH or not _looks_like_email(email):
+    if len(email) > MAX_EMAIL_LENGTH or not _looks_like_email(email) or not is_storable_text(email):
         raise DomainRuleError(
             "E-posta adresi geçerli değil.", rule_code="R-01", code="EMAIL_INVALID"
         )

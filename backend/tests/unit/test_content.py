@@ -244,3 +244,21 @@ def test_sections_include_nested_children_in_order() -> None:
 
 def test_sections_of_empty_content_are_empty() -> None:
     assert PageContent([]).to_sections() == []
+
+
+# --- PostgreSQL'in saklayamadığı değerler (#103, B4) -------------------------
+
+
+@pytest.mark.parametrize(
+    "blocks",
+    [
+        [{"type": "paragraph", "content": [text("a\x00b")]}],
+        [{"type": "paragraph", "content": [text("\ud800")]}],
+        [{"type": "paragraph", "props": {"textColor": float("nan")}}],
+        [{"type": "paragraph", "props": {"textColor": float("inf")}}],
+        [{"type": "paragraph", "props": {"\udfff": "default"}}],
+    ],
+    ids=["nul", "surrogate", "nan", "sonsuz", "anahtarda-surrogate"],
+)
+def test_values_that_cannot_be_stored_are_rejected(blocks: object) -> None:
+    assert_rejected(blocks)
