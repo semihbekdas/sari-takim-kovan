@@ -233,6 +233,7 @@ Alanlar ve kurallar: [domain-design.md](domain-design.md)
 
 - **PostgreSQL:** `users`, `pages` (içerik `jsonb`, indeks durumu alanları). `@` bağlantıları ayrı bir tabloda değil, sayfa içeriğinde (`pageMention`) durur. Erişim **SQLAlchemy Core** ile (ORM değil, ADR-003).
 - **Qdrant:** Tek koleksiyon `page_chunks`, mesafe **Cosine**, boyut `EMBEDDING_DIM`; `owner_id` ve `page_id` için payload indeksi.
+- **Silme ile alt sayfa açma yarışı (bilinen sınır):** Bir sayfa silinirken aynı anda başka bir sekmeden onun altına sayfa açılırsa, yeni alt sayfa silinmemiş kalabilir. İki işlem ayrı veritabanı işlemlerinde çalışır: Sayfa açma üst sayfanın varlığını silme işlenmeden önce kontrol eder, silme ise henüz kaydedilmemiş yeni alt sayfayı göremez (`PageService.create` / `delete`). Sonuçta üst sayfası silinmiş bir sayfa kalır; sol menüde görünmez ama aramada çıkabilir. Tek kullanıcının iki sekmeyle aynı anda yapması gereken bir durum olduğu için düzeltilmedi; gerekirse silmede üst sayfa satırı kilitlenir (`SELECT … FOR UPDATE`) (#100, B8).
 
 ## 7. Hata yönetimi ve loglama (ders Bölüm 3–4)
 
