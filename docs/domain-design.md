@@ -70,8 +70,6 @@ BlockNote editörünün ürettiği blok dizisi. Değişmezdir; doğrulama oluşt
 > Frontend'deki BlockNote şeması **aynı blok listesiyle** yapılandırılır (ADR-007). Böylece kullanıcı editörde backend'in reddedeceği bir blok (tablo, görsel vb.) ekleyemez.
 
 Davranışlar (saf fonksiyonlar, birim testli):
-- `to_plain_text()` → düz metin
-- `mentioned_page_ids()` → içerikteki `pageMention` hedefleri (geçersiz kimlikler yok sayılır)
 - `to_sections()` → başlık hiyerarşisine göre bölümler (parçalama, ADR-009)
 
 > **Not:** `to_sections()` parçalama (ADR-009) tarafından kullanılır ve onunla birlikte yazılır.
@@ -112,7 +110,7 @@ Sohbet **durumsuzdur**: Her soru bağımsız cevaplanır, soru ve cevaplar sakla
 | **R-06** | İçerik yalnızca izin verilen blok ve satır içi türleri içerir; JSON boyutu ≤ **512 KB**; bloklar en fazla **20** kat iç içe olabilir. | `PageContent` | 422 | Must |
 | **R-07** | Güncelleme, istemcinin gönderdiği `version` güncel sürüme eşitse yapılır (iyimser kilitleme). | `Page.update` | 409 | Must |
 | **R-08** | Silinen sayfa **alt sayfalarıyla birlikte** silinmiş işaretlenir; ağaçta, aramada ve sohbette görünmez. | `PageService.delete` | — | Must |
-| **R-09** | `@` bağlantısının hedefi içerikte durur. Hedef kullanıcının ağacında yoksa (silinmiş ya da başkasının sayfası) bağlantı "silinmiş sayfa" olarak gösterilir, başlığı gösterilmez ve açılmaz. Backend geçersiz kimlikleri yok sayar. | `PageMentionLink` (frontend), `PageContent` | — | Must |
+| **R-09** | `@` bağlantısının hedefi içerikte durur. Hedef kullanıcının ağacında yoksa (silinmiş ya da başkasının sayfası) bağlantı "silinmiş sayfa" olarak gösterilir, başlığı gösterilmez ve açılmaz. Backend bahsin içindeki kimliği yorumlamaz, içerikle birlikte saklar. | `PageMentionLink` (frontend), `PageContent` | — | Must |
 | **R-10** | İçeriği veya görünürlüğü değiştiren her işlem `version`'ı artırır ve sayfayı "indeksleme bekliyor" durumuna sokar (`indexed_version IS DISTINCT FROM version`; hiç indekslenmemiş sayfada `indexed_version` NULL'dır). İndeks, düzenleme **en az 10 sn durduktan sonra** güncellenir. | `PageService`, `IndexingService` | — | Must |
 | **R-11** | Başarısız indeksleme en fazla **5** kez denenir (bekleme: `5 × 2^n` sn, n = o ana kadarki başarısız deneme sayısı → 5, 10, 20, 40 sn). 5. başarısızlıkta durum `FAILED` olur; sayfa tekrar düzenlenince sayaç ve bekleme sıfırlanır. | `IndexingService` | — | Must |
 | **R-12** | Her arama ve vektör sorgusu kullanıcının `owner_id`'si ile filtrelenir. | `SearchService`, `VectorIndex` | — | Must |
