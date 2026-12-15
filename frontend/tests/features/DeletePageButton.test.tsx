@@ -97,4 +97,15 @@ describe("DeletePageButton", () => {
     expect(await screen.findByText("Sayfa silinemedi.")).toBeInTheDocument();
     expect(router.state.location.pathname).toBe("/pages/n");
   });
+
+  it("moves the focus into the confirmation and back when cancelled (F12)", async () => {
+    const user = userEvent.setup();
+    renderApp(`/pages/${child.id}`);
+
+    await user.click(await screen.findByRole("button", { name: "Sayfayı sil" }));
+    expect(screen.getByRole("button", { name: "Vazgeç" })).toHaveFocus();
+
+    await user.click(screen.getByRole("button", { name: "Vazgeç" }));
+    expect(screen.getByRole("button", { name: "Sayfayı sil" })).toHaveFocus();
+  });
 });
