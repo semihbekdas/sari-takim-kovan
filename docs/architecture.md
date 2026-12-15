@@ -185,9 +185,9 @@ sequenceDiagram
 **Parça getirme** anlamsal arama ile "Sayfalarına Sor"un ortak adımıdır ve tek yerde yazılır: `RetrievalService.retrieve(owner_id, query, limit)`.
 
 1. `EmbeddingProvider.embed([query])`
-2. `VectorIndex.search(vector, owner_id=…, limit)` → Qdrant, **`owner_id` filtresi zorunlu** (R-12)
+2. `VectorIndex.search(vector, owner_id=…, limit × 4)` → Qdrant, **`owner_id` filtresi zorunlu** (R-12). Fazladan aday alınır, çünkü 4. adımda elenen eski parçalar güncel parçaların yerini kaplamamalı
 3. Skor eşiğinin (`SEARCH_MIN_SCORE`) altındakiler atılır. Eşik tek yerde, burada uygulanır; arama ve sohbet aynı eşiği kullanır.
-4. Kalan parçalar PostgreSQL'den doğrulanır (`LivePages`): Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile). Sayfanın güncel sürümünden olmayan parçalar da çıkarılır; sayfa düzenlendiyse eski metin, yeniden indekslenene kadar aramada görünmez ve sohbette modele gitmez (AC-10.3, ADR-005 madde 6).
+4. Kalan parçalar PostgreSQL'den doğrulanır (`LivePages`): Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile). Sayfanın güncel sürümünden olmayan parçalar da çıkarılır; sayfa düzenlendiyse eski metin, yeniden indekslenene kadar aramada görünmez ve sohbette modele gitmez (AC-10.3, ADR-005 madde 6). Kalanlardan en yakın `limit` tanesi döner.
 
 `SearchService.semantic(owner_id, q)` bu adımı çağırır, sonra:
 
