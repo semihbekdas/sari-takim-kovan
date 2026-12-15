@@ -65,9 +65,9 @@ def test_update_with_stale_version_returns_409_and_keeps_content(ayse: TestClien
 | --- | --- |
 | `domain` + `application` | ≥ %90 |
 | Backend genel | ≥ %80 |
-| Frontend | Oran hedefi yok; mantık içeren kısımlar test edilir (otomatik kaydetme, 409 uyarısı, bağlantı gösterimi, API istemcisi) |
+| Frontend | Satır ve fonksiyon ≥ %95, dal ≥ %90 (`vite.config.ts`'deki eşik; altına düşerse CI kırmızı) |
 
-Kapsam bir araçtır, amaç değildir. Frontend kodu da Sonar'da analiz edilir (güvenilirlik, güvenlik ve bakım kolaylığı dereceleri); Sonar'ın kapsam koşulu ise yalnızca backend için geçerlidir (`sonar.coverage.exclusions=frontend/**`). Gerekçe: Ekran bileşenlerini %80 kapsama çıkarmak bu projede getirdiğinden fazla iş demektir; frontend'de mantık içeren kısımlar Vitest ile test edilir (ADR-010).
+Kapsam bir araçtır, amaç değildir. Backend ve frontend kapsamı birlikte ölçülür ve Sonar'a gönderilir; hiçbir kaynak dosyası kapsam dışı değildir, yalnızca frontend testleri ve araç yapılandırmaları hesaba girmez (`sonar-project.properties`). 11 Aralık'a kadar frontend kapsam dışıydı; bu karar ölçüm yapılınca değişti (ADR-010, 11 Aralık notu).
 
 ## 5. AC izlenebilirlik matrisi
 
@@ -119,7 +119,7 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 | AC-12.4 | Birim + Entegrasyon | `test_only_pages_whose_editing_settled_are_requested`<br>`test_rapid_saves_trigger_single_embedding_call_after_settle` |
 | AC-12.5 | Birim | `test_shrinking_content_removes_stale_chunks` |
 
-🟧 Should ve 🟨 Could kriterler: 7 Aralık itibarıyla bu özelliklerin hiçbiri yapılmadı (giriş denemesi sınırı AC-02.5, taşıma AC-05.4–05.5, çöp kutusu AC-06.3–06.5, geri bağlantılar AC-08.x, kelime araması AC-09.x, sohbet geçmişi AC-13.x, son düzenlenenler AC-14.1, MCP AC-15.x, token izleme AC-16.x). Biri yapılırsa kriterleri testleriyle birlikte bu tabloya eklenir.
+🟧 Should ve 🟨 Could kriterler: Kod dondurma (13 Aralık 2026) itibarıyla bu özelliklerin hiçbiri yapılmadı (giriş denemesi sınırı AC-02.5, taşıma AC-05.4–05.5, çöp kutusu AC-06.3–06.5, geri bağlantılar AC-08.x, kelime araması AC-09.x, sohbet geçmişi AC-13.x, son düzenlenenler AC-14.1, MCP AC-15.x, token izleme AC-16.x). Biri yapılırsa kriterleri testleriyle birlikte bu tabloya eklenir.
 
 ## 6. RAG değerlendirmesi
 

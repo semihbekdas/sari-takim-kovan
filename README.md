@@ -163,7 +163,7 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 | Dil modeli API (OpenAI `gpt-6-luna`; Claude ve Gemini `.env` ile seçilebilir) | Getirilen parçalardan **kaynaklı** cevap üretir (RAG) |
 
 - **Fake mod:** API anahtarı olmadan uygulama ve testler sahte (deterministik) yapay zeka ile çalışır. Güçlü bilgisayar veya yerel model gerekmez.
-- **Gizlilik:** Gerçek modda soru ve ilgili not parçaları seçilen bulut sağlayıcıya gönderilir. Demo ve değerlendirme verileri kurgusaldır.
+- **Gizlilik:** Gerçek modda soru ve ilgili not parçaları seçilen bulut sağlayıcıya gönderilir. Demo ve değerlendirme verileri kurgusaldır; yalnızca bir sayfada ekip üyelerinin adları ve rolleri geçer (bu bilgiler README'de de açık).
 - Seçim gerekçeleri, fiyatlar ve ölçüm: [ADR-006](docs/adr/ADR-006-llm-saglayici.md). Tahmini maliyet: "Sayfalarına Sor"da soru başına ~$0.0006; değerlendirme setinin tamamını embedding'e çevirmek $0.001'in altında.
 
 ### 7.2 Geliştirme sürecinde (araç olarak)
@@ -232,7 +232,7 @@ Strateji: **[docs/test-strategy.md](docs/test-strategy.md)** · Hikayeler ve kab
 ```bash
 cd backend
 uv run pytest --cov                    # testler + kapsam (Docker kapalıysa entegrasyon testleri atlanır, CI'da zorunlu)
-uv run ruff check . && uv run ruff format --check .   # lint + biçim
+uv run ruff check . ../eval && uv run ruff format --check . ../eval   # lint + biçim (CI gibi eval/ dahil)
 uv run mypy                            # tip kontrolü (strict)
 uv run lint-imports                    # mimari katman kuralları
 
@@ -276,7 +276,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 
 | Madde | Kontrol | Sonuç |
 | --- | --- | --- |
-| Başka kullanıcının verisi (IDOR) | `pages` tablosuna giden bütün sorgular (`page_repository`, `live_pages`, `pending_pages`) `owner_id` ile; alt sayfa açılırken üst sayfanın sahibi kontrol ediliyor; Qdrant araması `owner_id` filtreli | ✅ |
+| Başka kullanıcının verisi (IDOR) | Kullanıcı isteğiyle çalışan bütün sorgular (`page_repository`, `live_pages`) `owner_id` ile. İndeksleme döngüsü bekleyen sayfaları tasarım gereği bütün kullanıcılar için okur, ama sonucu yalnızca o sayfanın sahibine yazar (`pending_pages`, işaretlemeler `id` ve `owner_id` ile); alt sayfa açılırken üst sayfanın sahibi kontrol ediliyor; Qdrant araması `owner_id` filtreli | ✅ |
 | Oturum çerezi | `HttpOnly`, `SameSite=Strict`; `Secure` üretimde `SESSION_COOKIE_SECURE` ile | ✅ |
 | XSS | Frontend'de `dangerouslySetInnerHTML` / `innerHTML` yok; bağlantılar backend'de yalnızca http/https (R-06) | ✅ "Sayfalarına Sor" ekranı da cevabı düz metin olarak basıyor; kaynak bağlantıları yalnızca uygulama içindeki `/pages/<id>` adresine gidiyor |
 | SQL injection | Bütün sorgular SQLAlchemy Core ile parametreli; elle yazılmış tek SQL sabit `SELECT 1` | ✅ |
@@ -296,7 +296,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | 2 | Claude'un embedding modeli yok | Sohbet ve embedding sağlayıcıları ayrı port'lar; embedding için ayrı sağlayıcı | ADR-006 |
 | 3 | İlk doküman taslağı aşırı mühendislik içeriyordu (ayrı iş tablosu, ORM eşlemesi vb.) | Gözden geçirmede sadeleştirildi; gerekçeler ADR'lerde | ai-log |
 | 4 | İlk SonarQube analizinde güvenlik derecesi **C** çıktı: CI'daki bağımlılık kurulumu paketlerin kurulum betiklerini çalıştırabiliyor ve kilitli sürümlerden sapabiliyordu | Kurulum `--locked --no-build`, komutlar `--frozen --no-sync` yapıldı; kalite kapısı **A** ile geçti | PR #1 |
-| 5 | SonarQube Cloud'un yeni analiz düzeni `sonar.sources` ayarını yok sayıp bütün repoyu taradı; kapsamı henüz ölçülmeyen frontend dosyaları ve Alembic betikleri "test edilmemiş yeni kod" sayıldı, #23 ve #24'te kalite kapısı düştü | Analiz kapsamı `sonar.exclusions` ile düzeltildi; kapsam koşulu yalnızca backend için geçerli | PR #25, ADR-010 |
+| 5 | SonarQube Cloud'un yeni analiz düzeni `sonar.sources` ayarını yok sayıp bütün repoyu taradı; kapsamı henüz ölçülmeyen frontend dosyaları ve Alembic betikleri "test edilmemiş yeni kod" sayıldı, #23 ve #24'te kalite kapısı düştü | Analiz kapsamı `sonar.exclusions` ile düzeltildi; frontend o tarihte kapsam dışı bırakıldı (11 Aralık'tan beri o da ölçülüyor, #98) | PR #25, ADR-010 |
 | 6 | Yapay zekanın yazdığı, çalışan ama hatalı kod: Sohbet adresi boşken SDK'lar ortamdaki `OPENAI_BASE_URL`'yi kullanıyordu (anahtar ve sorular başka bir adrese gidebilirdi); indeksleme işaretleri sayfayı `owner_id` olmadan buluyordu | Codex'in otomatik review'u ve ekip review'ları yakaladı; düzeltmeler testlerle sabitlendi | PR #20, #42, ai-log |
 | 7 | Python'da `True == 1` olduğu için içerik doğrulamada `level: true` geçerli başlık seviyesi sayılıyordu | Değerin tipi kontrol edildi (`bool` ayrı tutuldu), testlerle sabitlendi | PR #35, ai-log |
 | 8 | Aynı dosyaya yazan ve birbirinin üstüne kurulu dallar: Ortak ai-log dosyası her PR'da çakışıyordu; sıralı PR'larda üstteki PR, alttaki merge edilmeden `main`'e alınamıyordu | ai-log kişi başına ayrıldı; sıralı PR'larda alttaki merge edilince üsttekinin hedefi `main`'e çevrilip sırayla merge edildi | PR #26, #57–#60 |
@@ -304,7 +304,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | 10 | Aramada sayfanın eski sürümünün parçaları kalabiliyordu: Parça getirme Qdrant sonuçlarında yalnızca sayfanın silinip silinmediğine bakıyordu. İndeksleme başarısız olursa kullanıcının sildiği bir satır aramada görünüp sohbette modele gidebiliyordu | Parçanın sayfa sürümü PostgreSQL'deki güncel sürümle karşılaştırılıyor, tutmayan parça eleniyor. Bedeli: Düzenlenen sayfa yeniden indekslenene kadar (~10–30 sn) aramada çıkmıyor | PR #76, ADR-005, AC-10.3 |
 | 11 | "Sayfalarına Sor"da atıf temizleyen düzenli ifade uzun boşluk dizilerinde geri izlemeye (backtracking) düşüyordu: 50.000 boşluklu bir cevap 6 saniye sürüyordu. SonarCloud yakaladı | Boşluk ifadeden çıkarılıp kodda siliniyor; aynı girdi milisaniyenin altında, bunu ölçen bir test var | PR #63, ai-log |
 | 12 | Claude'un sohbet modeli için önerip denediği `gpt-5-mini`'nin, sağlayıcının resmî sayfasına göre 11 Aralık 2026'da, yani sunumdan önce kapatılacağı anlaşıldı | Model `gpt-6-luna` yapıldı; aynı 21 soruda yeniden ölçüldü | PR #64, ADR-006 |
-| 13 | Sonar'ın frontend testlerini test dosyası sayması için eklenen `sonar.test.inclusions` ayarı etkisizdi. PR analizinde yalnızca değişen dosyalar göründüğü için bu ancak `main`'deki analizde (tarayıcı logundaki "etkisi yok" uyarısıyla) anlaşıldı | Etkisiz ayar kaldırıldı, açıklama gerçek duruma göre yazıldı. Kapsam koşulu frontend için zaten kapalı olduğundan kalite kapısı etkilenmiyor | PR #73, #78, ai-log |
+| 13 | Sonar'ın frontend testlerini test dosyası sayması için eklenen `sonar.test.inclusions` ayarı etkisizdi. PR analizinde yalnızca değişen dosyalar göründüğü için bu ancak `main`'deki analizde (tarayıcı logundaki "etkisi yok" uyarısıyla) anlaşıldı | Etkisiz ayar kaldırıldı, açıklama gerçek duruma göre yazıldı. Frontend o tarihte kapsam dışı olduğu için kalite kapısı etkilenmedi; 11 Aralık'tan beri test dosyaları kapsam hesabından ayrıca çıkarılıyor (#98) | PR #73, #78, ai-log |
 | 14 | Dependabot'un ilk güvenlik PR'ı (#77) merge edilemedi: Dependabot PR'larına normal secret'lar verilmediği için CI'da Sonar adımı atlanıyor, dal korumasındaki zorunlu Sonar kontrolü hiç gelmiyordu | Sonar token'ı Dependabot secret'ı olarak da tanımlandı ve CI'daki istisna kaldırıldı; Dependabot PR'ları da dal korumasını atlamadan aynı kontrollerden geçiyor | PR #78 |
 | 15 | Yapay zeka aynı klasörde yalnızca büyük/küçük harfle ayrılan iki dosya oluşturdu (`PageTree.tsx` bileşeni ve `pageTree.ts` yardımcısı). Linux'ta çalışan CI'da sorun yoktu; Windows dosya adlarında büyük/küçük harf ayırmadığı için iki dosyayı aynı saydı ve testler geliştiricinin bilgisayarında 7 hatayla düştü | Yardımcı dosya `groupPages.ts` olarak yeniden adlandırıldı; testler Windows'ta da geçti | PR #46, ai-log |
 

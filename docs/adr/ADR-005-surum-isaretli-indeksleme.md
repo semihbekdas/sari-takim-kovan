@@ -20,7 +20,7 @@ Sayfa değişince vektör indeksinin (Qdrant) de güncellenmesi gerekir. Saf yak
 2. Backend sürecinde çalışan **indeksleme döngüsü** ~5 sn'de bir şu sayfaları alır: indeksleme bekleyen, **en az 10 sn'dir düzenlenmeyen** (`INDEX_SETTLE_SECONDS`), deneme sayısı 5'in altında ve yeniden deneme zamanı gelmiş olanlar (en fazla 10 sayfa).
 3. Her sayfa için okunan sürüm `v` ile:
    - Sayfa silinmişse → Qdrant'ta `page_id`'ye ait noktaları sil.
-   - Değilse → parçala (ADR-009) → embedding al → `page_id`'nin eski noktalarını sil → yenilerini yaz.
+   - Değilse → parçala (ADR-009) → embedding al → yeni noktaları yaz (kimlikler deterministik olduğu için aynı numaralı parçanın üzerine yazılır) → artık olmayan eski parçaları sil.
    - Başarılıysa `indexed_version = v`, `index_attempts = 0`; `index_error` ve `index_retry_at` temizlenir.
    - Hata olursa `index_attempts + 1`, `index_error` (kısa özet) ve `index_retry_at = now + 5·2^n sn` (n: o ana kadarki başarısız deneme sayısı → 5, 10, 20, 40 sn). 5. başarısızlıkta durum `FAILED` (R-11). Sayfa tekrar düzenlenince sayaç ve bekleme sıfırlanır.
 4. **Dış API çağrısı sırasında satır kilitlenmez.** İndeksleme sırasında yeni bir kayıt gelirse `version` yine `indexed_version`'dan büyük kalır ve sayfa bir sonraki turda tekrar işlenir (nihai tutarlılık).

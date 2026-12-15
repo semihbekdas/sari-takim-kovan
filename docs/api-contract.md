@@ -7,7 +7,7 @@
 - Temel yol: **`/api/v1`**
 - Gövdeler **JSON**, alan adları `snake_case`. İstisna: `content` içindeki BlockNote blokları kendi biçiminde (camelCase alanlarla) olduğu gibi saklanır.
 - Kimlik doğrulama: `kovan_session` çerezi (`HttpOnly; SameSite=Strict; Path=/api`, prod'da `Secure`). Aksi belirtilmedikçe tüm uç noktalar oturum ister; yoksa **401**.
-- RESTful: oluşturma `POST`, tam güncelleme `PUT`, kısmi işlem `PATCH`, silme `DELETE` (hocanın lesson01 API standardı).
+- RESTful: oluşturma `POST`, tam güncelleme `PUT`, silme `DELETE` (hocanın lesson01 API standardı).
 - Listeleme uç noktaları **sayfalıdır**: `?limit=20&offset=0` (limit ≤ 100). Yanıt: `{ "items": [...], "total": 57, "limit": 20, "offset": 0 }`. İstisna: Boyutu üst sınırlı olan ağaç (≤ 1000) düz liste döner (`/pages/tree`).
 - Başka kullanıcının kaynağı **404** döner (403 değil).
 - Her yanıtta `X-Request-ID` başlığı vardır.
@@ -76,8 +76,6 @@
 }
 // TreeNode (kardeşler başlığa göre alfabetik)
 { "id": "…", "parent_id": "…", "title": "…", "has_children": true }
-// PageSummary
-{ "id": "…", "title": "…", "breadcrumbs": [ … ], "updated_at": "…" }
 ```
 
 > Sabit yollar (`/pages/tree`) router'da `/pages/{id}`'den **önce** tanımlanır; aksi halde FastAPI bunları sayfa kimliği sanıp 422 döner.
