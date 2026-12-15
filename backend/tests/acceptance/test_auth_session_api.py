@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
@@ -128,9 +128,13 @@ def test_protected_endpoint_without_session_returns_401(auth_client: TestClient)
 def test_protected_endpoint_with_expired_or_broken_session_returns_401(
     auth_client: TestClient, expired: bool
 ) -> None:
+    # Token kayıtlı kullanıcıya verilir; yoksa süre kontrolü olmasa da 401 dönerdi (#103, B3).
+    auth_client.post(LOGIN_URL, json=LOGIN_BODY)
+    user_id = UUID(auth_client.get(ME_URL).json()["id"])
     nine_hours_ago = datetime.now(UTC) - timedelta(hours=9)
     old_tokens = JwtTokenService(TEST_JWT_SECRET, SESSION_LIFETIME, clock=lambda: nine_hours_ago)
-    token = old_tokens.issue(uuid4()) if expired else "bozuk-token"
+    token = old_tokens.issue(user_id) if expired else "bozuk-token"
+    auth_client.cookies.clear()
     auth_client.cookies.set(COOKIE_NAME, token, path="/api")
 
     response = auth_client.get(ME_URL)
