@@ -361,3 +361,14 @@
 - **Yapay zekanın hataları / eksikleri:** Kullanılmayan fonksiyonları silen ilk betik, dosyadaki son fonksiyonda dosyanın içeriğini iki kez yazdı. Lint hatalarıyla fark edildi; dosya geri alınıp fonksiyonlar sözdizimi ağacıyla (AST) silindi.
 - **Bizim müdahalemiz:** Blok türleri testinin gerçekten koruduğu, izin listesinden `codeBlock` geçici olarak çıkarılarak denendi; test kırmızı yandı.
 - **Ders çıkarımı:** "Her ihtimale karşı" yazılan kod, o özellik yapılmazsa okuyanı yanıltıyor. Kapsam kesildiğinde ilgili kod da temizlenmeli.
+
+### 2026-12-16 — Gerçek modellerle demo provası (İP-C, #101)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Sunumda gösterilecek akışı gerçek modellerle baştan sona denemek ve demo hesabının nasıl hazırlanacağını yazmak.
+- **Prompt (özet):** Kurgusal sayfaların uygulamanın API'si üzerinden yüklenmesi, bütün değerlendirme sorularının sorulması, düzenleme, silme, ikinci kullanıcı ve servis kesintisinin denenmesi istendi.
+- **Sonuç:** `eval/seed_demo.py` ve `eval/README.md`'de demo akışı. 21 sorunun 18'i doğru kaynakla cevaplandı, 3 "notlarda yok" sorusuna "bulamadım" dendi, gömülü talimatlar uygulanmadı. Cevaplar 1–3 saniyede geldi; ekrandan yapılan denemede de tarayıcı hatası çıkmadı. Düzeltme gerektiren hata bulunmadı.
+- **Kararlar:** Betik uygulamanın parçası değil, `eval/` altında. Veritabanına doğrudan yazmak yerine API kullanıldı; böylece demo verisi gerçek kullanıcıyla aynı doğrulamadan geçiyor. Demo şifresi repoya yazılmadı.
+- **Yapay zekanın hataları / eksikleri:** Ekran denemesinde "Sayfalarına Sor" sayfasının adresini koda bakmadan `/sor` diye tahmin etti, deneme zaman aşımına uğradı; doğru adres `/chat`.
+- **Bizim müdahalemiz:** Kısa "araba yağ değişimi" sorgusunda doğru sayfanın ikinci sırada çıktığı görüldü. Eşik sunum için değiştirilmedi; durum belgeye yazıldı, demo için ayırt edici sorgular seçildi.
+- **Ders çıkarımı:** Skorları birbirine yakın sonuçlar ancak gerçek modelle deneyince görünüyor; sahte modelli testler yalnızca akışı doğruluyor.

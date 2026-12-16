@@ -215,6 +215,8 @@ npm install
 npm run dev                          # http://localhost:5173 (/api istekleri backend'e yönlenir)
 ```
 
+Uygulamayı dolu bir hesapla denemek için `eval/seed_demo.py` 15 kurgusal sayfayı yükler; komut ve örnek sorular [eval/README.md](eval/README.md#demo-hesabı) içinde.
+
 Gerçek yapay zeka için `.env` içinde `CHAT_PROVIDER`, `EMBEDDING_PROVIDER`, model adları ve API anahtarları doldurulur ([architecture.md § 8](docs/architecture.md#8-yapılandırma)). **`.env` asla commit'lenmez.**
 
 ## 9. Testler
