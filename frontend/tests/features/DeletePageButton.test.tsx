@@ -10,8 +10,11 @@ import { renderApp } from "./renderApp";
 vi.mock("../../src/api/health");
 vi.mock("../../src/api/pages");
 
+const V = "1a2b3c4d-0000-4000-8000-00000000000a";
+const N = "1a2b3c4d-0000-4000-8000-00000000000b";
+
 const parent: Page = {
-  id: "v",
+  id: V,
   parent_id: null,
   title: "Veritabanı",
   content: [],
@@ -21,18 +24,18 @@ const parent: Page = {
 };
 const child: Page = {
   ...parent,
-  id: "n",
-  parent_id: "v",
+  id: N,
+  parent_id: V,
   title: "Normalizasyon",
-  breadcrumbs: [{ id: "v", title: "Veritabanı" }],
+  breadcrumbs: [{ id: V, title: "Veritabanı" }],
 };
 
 beforeEach(() => {
   vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
-  vi.mocked(getPage).mockImplementation((id) => Promise.resolve(id === "v" ? parent : child));
+  vi.mocked(getPage).mockImplementation((id) => Promise.resolve(id === V ? parent : child));
   vi.mocked(getPageTree).mockResolvedValue([
-    { id: "v", parent_id: null, title: "Veritabanı", has_children: true },
-    { id: "n", parent_id: "v", title: "Normalizasyon", has_children: false },
+    { id: V, parent_id: null, title: "Veritabanı", has_children: true },
+    { id: N, parent_id: V, title: "Normalizasyon", has_children: false },
   ]);
 });
 
@@ -44,7 +47,7 @@ describe("DeletePageButton", () => {
   it("deletes after confirmation, removes the page from the menu and opens the parent (AC-06.1)", async () => {
     const user = userEvent.setup();
     vi.mocked(deletePage).mockResolvedValue(undefined);
-    const router = renderApp("/pages/n");
+    const router = renderApp(`/pages/${N}`);
     const menu = await screen.findByRole("navigation", { name: "Sayfalar" });
     expect(await screen.findByRole("link", { name: "Normalizasyon" })).toBeInTheDocument();
 
@@ -53,19 +56,19 @@ describe("DeletePageButton", () => {
       "“Normalizasyon” ve bütün alt sayfaları silinecek.",
     );
     vi.mocked(getPageTree).mockResolvedValue([
-      { id: "v", parent_id: null, title: "Veritabanı", has_children: false },
+      { id: V, parent_id: null, title: "Veritabanı", has_children: false },
     ]);
     await user.click(screen.getByRole("button", { name: "Sil" }));
 
-    expect(deletePage).toHaveBeenCalledWith("n");
-    await waitFor(() => expect(router.state.location.pathname).toBe("/pages/v"));
+    expect(deletePage).toHaveBeenCalledWith(N);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/pages/${V}`));
     await waitFor(() => expect(menu).not.toHaveTextContent("Normalizasyon"));
   });
 
   it("goes to the home page when a top-level page is deleted", async () => {
     const user = userEvent.setup();
     vi.mocked(deletePage).mockResolvedValue(undefined);
-    const router = renderApp("/pages/v");
+    const router = renderApp(`/pages/${V}`);
 
     await user.click(await screen.findByRole("button", { name: "Sayfayı sil" }));
     await user.click(screen.getByRole("button", { name: "Sil" }));
@@ -75,7 +78,7 @@ describe("DeletePageButton", () => {
 
   it("does nothing when the user cancels", async () => {
     const user = userEvent.setup();
-    renderApp("/pages/n");
+    renderApp(`/pages/${N}`);
 
     await user.click(await screen.findByRole("button", { name: "Sayfayı sil" }));
     await user.click(screen.getByRole("button", { name: "Vazgeç" }));
@@ -89,12 +92,12 @@ describe("DeletePageButton", () => {
     vi.mocked(deletePage).mockRejectedValue(
       new ApiError(0, "NETWORK_ERROR", "Sunucuya ulaşılamadı."),
     );
-    const router = renderApp("/pages/n");
+    const router = renderApp(`/pages/${N}`);
 
     await user.click(await screen.findByRole("button", { name: "Sayfayı sil" }));
     await user.click(screen.getByRole("button", { name: "Sil" }));
 
     expect(await screen.findByText("Sayfa silinemedi.")).toBeInTheDocument();
-    expect(router.state.location.pathname).toBe("/pages/n");
+    expect(router.state.location.pathname).toBe(`/pages/${N}`);
   });
 });
