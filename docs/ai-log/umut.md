@@ -241,3 +241,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk denemede kullanılan bir TypeScript yazımı ESLint'in `no-invalid-void-type` kuralına takıldı; lint'te görülüp düzeltildi. F9'da "süren bir kaydın bitmesini bekleme" kısmını sınayan ayrı bir test yok; mevcut test yalnızca bekleyen değişikliğin çıkıştan önce gittiğini doğruluyor.
 - **Bizim müdahalemiz:** Dört PR'ın (#112–#115) birlikte merge edilmiş hâli de denendi: çakışma yok, 159 frontend testi geçiyor.
 - **Ders çıkarımı:** Aynı dosyalara dokunan küçük PR'ları birlikte merge edilmiş hâliyle önceden denemek, sırayla merge ederken sürpriz çakışmaları önlüyor.
+
+### 2026-12-15 — Umut: Sprint 4 kapanışı, README ve PLAN (#104)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Sprint 4 ve kod dondurma bitince hocanın gördüğü yerlerdeki eskimiş satırları güncellemek: README'nin başındaki durum satırı, PLAN § 7'deki Sprint 4 satırı ve README § 11'e Sprint 4'te gerçekten yaşanan zorluklar.
+- **Prompt (özet):** "#104'ü hazırla; PR listesini ve zorlukları git geçmişinden ve ai-log'dan doğrula."
+- **Sonuç:** README durum satırı Sprint 5 (kararlılık haftası) olarak güncellendi. PLAN § 7'de Sprint 4 "✅ Bitti (13 Ara)" oldu ve 7–13 Aralık arasında merge edilen PR'lar `git log` ile listelendi; Sprint 5 "Devam ediyor" yapıldı. § 11'e üç satır eklendi: Docker olmadan kapsamın düşük görünmesi (#98), belgelerin yapılmayan özellikleri anlatması (#96) ve aynı kişinin paralel PR'larının ai-log'da çakışması.
+- **Yapay zekanın hataları / eksikleri:** ai-log çakışması satırında önce "11–13 Aralık" yazdı; çakışan merge commit'lerinin tarihlerine bakınca hepsinin 11 Aralık olduğu görüldü ve düzeltildi. Hazırlarken workspace'te önceki dalın commit'lenmemiş dosyaları kalmıştı; fark edilip temizlendi.
+- **Bizim müdahalemiz:** Çakışma sayısını tahmin etmek yerine `git merge-tree` ile dallara `main`'in alındığı merge'ler tek tek yeniden denendi; `docs/ai-log/semih.md`'de en az beş çakışma doğrulandı. Diğer iki satırın sayıları Semih'in ai-log kayıtlarından alındı.
+- **Ders çıkarımı:** Bir zorluğu "olmuştu" diye yazmadan önce kanıtını git geçmişinde bulmak, satırın hem doğru hem savunulabilir olmasını sağlıyor.
