@@ -16,6 +16,7 @@
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.5)
 - **Amaç:** Yeni kararları işlemek (teslim 25 Aralık, hedef 20 Aralık; hafta sonu toplantıları; public repo; bulut dil modeli; çöp kutusu Should), mimari seçimini detaylı araştırmak, tüm dokümanları hata ve aşırı mühendislik açısından baştan kontrol etmek.
+- **Prompt (özet):** Yeni kararların (teslim tarihi, public repo, bulut dil modeli, Should kapsamı) bütün dokümanlara işlenmesi, mimari seçiminin ayrı bir belgede gerekçelendirilmesi ve taslağın aşırı mühendislik açısından gözden geçirilmesi istendi.
 - **Sonuç:** `docs/mimari-secimi.md` eklendi; ADR-005 ve ADR-006 yeniden yazıldı; plan 5 haftaya göre yeniden kuruldu; tüm dokümanlar güncellendi.
 - **Yapay zekanın ilk taslaktaki hataları / eksikleri (kendi kontrolünde buldu):**
   - Yerel model (LM Studio) varsayılmıştı; ekipte güçlü bilgisayar olmayabilir → bulut API + anahtarsız "fake" mod.

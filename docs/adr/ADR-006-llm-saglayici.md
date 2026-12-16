@@ -23,7 +23,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13: port'lar, fake mod ve hata yönetimi. 
 | Adaptör | Kütüphane | Kapsadığı sağlayıcılar |
 | --- | --- | --- |
 | `AnthropicChatModel` | Resmi `anthropic` Python SDK | Claude |
-| `OpenAICompatibleChatModel` | Resmi `openai` Python SDK + `base_url` | OpenAI (GPT), Google Gemini (OpenAI uyumlu uç nokta), OpenRouter (bge-m3) |
+| `OpenAICompatibleChatModel` | Resmi `openai` Python SDK + `base_url` | OpenAI (GPT), Google Gemini (OpenAI uyumlu uç nokta), OpenRouter |
 | `OpenAICompatibleEmbeddingProvider` | Resmi `openai` Python SDK + `base_url` | OpenAI embedding, Gemini embedding, OpenRouter üzerinden BAAI `bge-m3` |
 | `FakeChatModel`, `FakeEmbeddingProvider` | — | Testler ve **fake çalışma modu** |
 

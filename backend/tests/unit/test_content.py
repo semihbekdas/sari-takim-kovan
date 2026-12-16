@@ -1,5 +1,4 @@
 from typing import Any
-from uuid import UUID
 
 import pytest
 
@@ -142,58 +141,6 @@ def test_too_deep_nesting_is_rejected(depth: int) -> None:
 @pytest.mark.ac("AC-04.4")
 def test_content_larger_than_512_kb_is_rejected() -> None:
     assert_rejected([{"type": "paragraph", "content": [text("a" * 512 * 1024)]}])
-
-
-# --- Düz metin ------------------------------------------------------------
-
-
-def test_plain_text_joins_blocks_line_by_line() -> None:
-    link = {"type": "link", "href": "https://a.com", "content": [text("site")]}
-    content = PageContent(
-        [
-            {"type": "heading", "props": {"level": 1}, "content": [text("Başlık")]},
-            {"type": "paragraph", "content": [text("Bkz. "), link]},
-        ]
-    )
-
-    assert content.to_plain_text() == "Başlık\nBkz. site"
-
-
-def test_plain_text_includes_children_and_skips_empty_blocks() -> None:
-    child = {"type": "bulletListItem", "content": [text("alt madde")]}
-    content = PageContent(
-        [
-            {"type": "bulletListItem", "content": [text("madde")], "children": [child]},
-            {"type": "paragraph", "content": []},
-        ]
-    )
-
-    assert content.to_plain_text() == "madde\nalt madde"
-
-
-def test_plain_text_of_empty_content_is_empty() -> None:
-    assert PageContent([]).to_plain_text() == ""
-
-
-# --- Sayfa bahisleri ------------------------------------------------------
-
-
-def test_mentioned_page_ids_finds_mentions_in_blocks_and_children() -> None:
-    child = {"type": "bulletListItem", "content": [mention(B_PAGE)]}
-    content = PageContent(
-        [
-            {"type": "paragraph", "content": [mention(A_PAGE), mention(A_PAGE)]},
-            {"type": "bulletListItem", "children": [child]},
-        ]
-    )
-
-    assert content.mentioned_page_ids() == {UUID(A_PAGE), UUID(B_PAGE)}
-
-
-def test_mentioned_page_ids_ignores_invalid_ids() -> None:
-    content = PageContent([{"type": "paragraph", "content": [mention("bozuk")]}])
-
-    assert content.mentioned_page_ids() == set()
 
 
 # --- Bölümler (to_sections, ADR-009) ---------------------------------------

@@ -105,4 +105,16 @@ describe("PageTree", () => {
 
     expect(await screen.findByText("Sayfalarını görmek için giriş yap.")).toBeInTheDocument();
   });
+
+  it("does not create two child pages on a double click (F10)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
+    vi.mocked(getPageTree).mockResolvedValue([ZIL]);
+    vi.mocked(createPage).mockReturnValue(new Promise(() => undefined)); // oluşturma sürüyor
+    renderApp("/");
+
+    await user.dblClick(await screen.findByRole("button", { name: "Zil altına sayfa ekle" }));
+
+    expect(createPage).toHaveBeenCalledTimes(1);
+  });
 });

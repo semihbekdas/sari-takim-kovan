@@ -72,7 +72,7 @@ async def _handle_known_error(request: Request, exc: Exception) -> JSONResponse:
         return await _handle_unexpected_error(request, exc)
     rule = exc.rule_code if isinstance(exc, DomainError) else None
     _log(status_code, exc.code, exc.message)
-    return _error_response(request, status_code, exc.code, exc.message, rule=rule)
+    return error_response(request, status_code, exc.code, exc.message, rule=rule)
 
 
 async def _handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
@@ -87,9 +87,7 @@ async def _handle_validation_error(request: Request, exc: Exception) -> JSONResp
         for error in exc.errors()
     ]
     _log(422, "VALIDATION_ERROR", "İstek doğrulanamadı.")
-    return _error_response(
-        request, 422, "VALIDATION_ERROR", "İstek doğrulanamadı.", details=details
-    )
+    return error_response(request, 422, "VALIDATION_ERROR", "İstek doğrulanamadı.", details=details)
 
 
 async def _handle_http_error(request: Request, exc: Exception) -> JSONResponse:
@@ -98,10 +96,10 @@ async def _handle_http_error(request: Request, exc: Exception) -> JSONResponse:
     if exc.status_code >= 500:
         # Ayrıntı iç bilgi içerebilir: Beklenmeyen hata gibi ele alınır, ayrıntı yalnızca loglanır.
         logger.error("http_server_error", status=exc.status_code, detail=str(exc.detail))
-        return _error_response(request, 500, "INTERNAL_ERROR", INTERNAL_ERROR_MESSAGE)
+        return error_response(request, 500, "INTERNAL_ERROR", INTERNAL_ERROR_MESSAGE)
     code, message = _HTTP_ERRORS.get(exc.status_code, ("HTTP_ERROR", str(exc.detail)))
     _log(exc.status_code, code, message)
-    response = _error_response(request, exc.status_code, code, message)
+    response = error_response(request, exc.status_code, code, message)
     if exc.headers:
         response.headers.update(exc.headers)
     return response
@@ -109,7 +107,7 @@ async def _handle_http_error(request: Request, exc: Exception) -> JSONResponse:
 
 async def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.error("unexpected_error", exc_info=exc)
-    return _error_response(request, 500, "INTERNAL_ERROR", INTERNAL_ERROR_MESSAGE)
+    return error_response(request, 500, "INTERNAL_ERROR", INTERNAL_ERROR_MESSAGE)
 
 
 def _status_for(exc: Exception) -> int | None:
@@ -128,7 +126,7 @@ def _log(status_code: int, code: str, message: str) -> None:
         logger.warning("request_rejected", status=status_code, code=code, message=message)
 
 
-def _error_response(
+def error_response(
     request: Request,
     status_code: int,
     code: str,

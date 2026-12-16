@@ -104,8 +104,9 @@ class QdrantVectorIndex:
         ]
         with _translate_errors():
             # Önce yeni parçalar yazılır (kimlikler deterministik olduğu için aynı numaralı parça
-            # üzerine yazılır), sonra artık olmayan parçalar silinir. Yazma başarısız olursa
-            # sayfanın eski hâli aranabilir kalır. `chunk_no` 0'dan başlayan ardışık sayılardır.
+            # üzerine yazılır), sonra artık olmayan parçalar silinir. Yazma yarıda kalırsa sayfa
+            # "bekliyor" kalır ve sonraki turda yeniden yazılır; eski sürümün parçaları bu arada
+            # aramada kullanılmaz (sürüm doğrulaması). `chunk_no` 0'dan başlayan ardışık sayılardır.
             if structs:
                 self._client.upsert(self._collection, points=structs, wait=True)
             self._delete(_match("page_id", page_id, chunk_no_from=len(structs)))

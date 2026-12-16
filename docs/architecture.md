@@ -99,7 +99,7 @@ kovan/
 │   │   │   ├── ai/          anthropic_chat.py, openai_compatible.py, fake.py, errors.py, factory.py
 │   │   │   ├── security/    jwt.py, argon2.py
 │   │   │   └── index_loop.py
-│   │   ├── api/             routers/, schemas/, errors.py, deps.py, middleware.py
+│   │   ├── api/             routers/, schemas/, errors.py, deps.py, middleware.py, body_limit.py
 │   │   ├── config.py        pydantic-settings
 │   │   ├── container.py     servislerin tutulduğu kap (API buradan okur)
 │   │   ├── logging_config.py JSON loglama (structlog)
@@ -185,9 +185,9 @@ sequenceDiagram
 **Parça getirme** anlamsal arama ile "Sayfalarına Sor"un ortak adımıdır ve tek yerde yazılır: `RetrievalService.retrieve(owner_id, query, limit)`.
 
 1. `EmbeddingProvider.embed([query])`
-2. `VectorIndex.search(vector, owner_id=…, limit)` → Qdrant, **`owner_id` filtresi zorunlu** (R-12)
+2. `VectorIndex.search(vector, owner_id=…, limit × 4)` → Qdrant, **`owner_id` filtresi zorunlu** (R-12). Fazladan aday alınır, çünkü 4. adımda elenen eski parçalar güncel parçaların yerini kaplamamalı
 3. Skor eşiğinin (`SEARCH_MIN_SCORE`) altındakiler atılır. Eşik tek yerde, burada uygulanır; arama ve sohbet aynı eşiği kullanır.
-4. Kalan parçalar PostgreSQL'den doğrulanır (`LivePages`): Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile). Sayfanın güncel sürümünden olmayan parçalar da çıkarılır; sayfa düzenlendiyse eski metin, yeniden indekslenene kadar aramada görünmez ve sohbette modele gitmez (AC-10.3, ADR-005 madde 6).
+4. Kalan parçalar PostgreSQL'den doğrulanır (`LivePages`): Silinmiş sayfaların parçaları **hemen** çıkarılır (indeksleme henüz temizlememiş olsa bile). Sayfanın güncel sürümünden olmayan parçalar da çıkarılır; sayfa düzenlendiyse eski metin, yeniden indekslenene kadar aramada görünmez ve sohbette modele gitmez (AC-10.3, ADR-005 madde 6). Kalanlardan en yakın `limit` tanesi döner.
 
 `SearchService.semantic(owner_id, q)` bu adımı çağırır, sonra:
 
@@ -283,8 +283,9 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 | Arama/RAG ile başka kullanıcının içeriğine sızma | Qdrant sorgusunda zorunlu `owner_id` filtresi; `VectorIndex.search` `owner_id` olmadan çağrılamaz | AC-10.2, AC-11.3 |
 | Şifre sızıntısı | Argon2id; şifre hiçbir yanıtta/logda yok | AC-01.4 |
 | Oturum çalma (XSS ile token) | JWT `HttpOnly; SameSite=Strict` çerezde | AC-02.1 |
-| XSS | İçerik BlockNote ile render edilir, `dangerouslySetInnerHTML` yok; sohbet cevabı düz metin/güvenli Markdown; bağlantılarda yalnızca http/https | R-06, review |
+| XSS | İçerik BlockNote ile render edilir, `dangerouslySetInnerHTML` yok; sohbet cevabı düz metin olarak gösterilir; bağlantılarda yalnızca http/https | R-06, review |
 | SQL injection | Parametreli SQLAlchemy Core sorguları | Sonar + review |
+| Çok büyük istek gövdesi (bellek) | Gövde 1 MB'ı geçerse okunup ayrıştırılmadan, oturum sorulmadan 413 (`Content-Length`). Boyutu bildirilmeyen parçalı gövde sınırlanmaz; uygulama yalnızca yerelde çalıştığı için kabul edildi | — |
 | Kaba kuvvet girişi | Giriş denemesi sınırı (rate limit) **yok**; Should'du (AC-02.5), yapılmadı. Hatalı girişte hangi bilginin yanlış olduğu söylenmez ve şifreler Argon2id ile doğrulanır; bu, denemeyi yavaşlatır ama engellemez (bilinen risk) | AC-02.2 |
 | **Prompt injection** | İçerik ayraçlı veri olarak verilir; sistem talimatı içerikteki talimatları yok sayar; dil modelinin **hiçbir aracı/yetkisi yok** (yalnızca metin üretir) → enjeksiyon aksiyona dönüşemez | AC-11.4 |
 | **API anahtarı sızıntısı** (repo public!) | Anahtarlar yalnızca `.env`; GitHub secret scanning + push protection açık; CI'da gerçek anahtar yok (testler fake); sağlayıcı panelinde harcama limiti | KURALLAR § 8 |

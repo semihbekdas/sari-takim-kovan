@@ -57,7 +57,7 @@ class Part:
 
 def split_lines(title: str, content: PageContent) -> Sequence[Part]:
     """Test parçalayıcısı: her paragraf bir parça."""
-    lines = content.to_plain_text().splitlines()
+    lines = [text for section in content.to_sections() for text in section.texts]
     return [Part(heading_path=f"{title} › {i}", text=text) for i, text in enumerate(lines)]
 
 

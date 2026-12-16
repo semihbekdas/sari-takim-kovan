@@ -148,6 +148,33 @@ def test_update_increments_version_and_keeps_new_content(ayse: TestClient) -> No
     assert (saved["title"], saved["content"], saved["version"]) == ("Son hali", PARAGRAPH, 2)
 
 
+def _text(value: str) -> dict[str, Any]:
+    return {"type": "text", "text": value, "styles": {}}
+
+
+# AC-04.2'deki bütün blok türleri (editörün sunduğu türlerle aynı, ADR-007).
+ALL_BLOCK_TYPES: list[dict[str, Any]] = [
+    {"type": "heading", "props": {"level": 2}, "content": [_text("Normal formlar")]},
+    {"type": "paragraph", "content": [_text("3NF'de geçişli bağımlılık yoktur.")]},
+    {"type": "bulletListItem", "content": [_text("1NF")], "children": []},
+    {"type": "numberedListItem", "content": [_text("2NF")]},
+    {"type": "checkListItem", "props": {"checked": True}, "content": [_text("Örnek çöz")]},
+    {"type": "codeBlock", "props": {"language": "sql"}, "content": [_text("SELECT 1;")]},
+    {"type": "quote", "content": [_text("Her nitelik anahtara bağlı olmalı.")]},
+]
+
+
+@pytest.mark.ac("AC-04.2")
+def test_every_allowed_block_type_is_saved_and_read_back_unchanged(ayse: TestClient) -> None:
+    page = create(ayse, title="Veritabanı")
+    url = f"{PAGES_URL}/{page['id']}"
+
+    response = ayse.put(url, json={"title": "Veritabanı", "content": ALL_BLOCK_TYPES, "version": 1})
+
+    assert response.status_code == 200
+    assert ayse.get(url).json()["content"] == ALL_BLOCK_TYPES
+
+
 @pytest.mark.ac("AC-04.3")
 def test_update_with_stale_version_returns_409_and_keeps_content(ayse: TestClient) -> None:
     page = create(ayse, title="Taslak")

@@ -28,8 +28,10 @@ async def running_index_loop(
 ) -> AsyncIterator[asyncio.Task[None]]:
     """Döngüyü arka planda başlatır; çıkışta durdurur ve bitmesini bekler.
 
-    Uygulama kapanırken o an süren tur yarıda kesilmez, bitmesi beklenir (en kötü durumda bir
-    yapay zeka isteğinin zaman aşımı kadar).
+    Uygulama kapanırken o an süren tur yarıda kesilmez, bitmesi beklenir. Tur en fazla 10 sayfayı
+    sırayla işler ve yapay zeka isteği bir kez yeniden denenir; servis yanıt vermiyorsa kapanış
+    birkaç dakika sürebilir. Beklemek istenmezse ikinci Ctrl+C uvicorn'u hemen durdurur; yarım
+    kalan sayfalar "bekliyor" olarak kalır ve sonraki açılışta yeniden işlenir.
     """
     stop = asyncio.Event()
     task = asyncio.create_task(run_index_loop(run_once, stop, interval_seconds=interval_seconds))

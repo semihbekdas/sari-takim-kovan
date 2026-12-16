@@ -31,7 +31,7 @@ git config --global user.email "github-hesabindaki@eposta.com"
 ### 2.2 Branch akışı
 
 - `main` korumalıdır: doğrudan push yok, sadece PR ile merge.
-- Her iş için yeni branch: `feature/<kısa-ad>`, `fix/<kısa-ad>`, `docs/<kısa-ad>`, `test/<kısa-ad>`
+- Her iş için yeni branch: `feature/<kısa-ad>` (ya da `feat/`), `fix/<kısa-ad>`, `docs/<kısa-ad>`, `test/<kısa-ad>`, `chore/<kısa-ad>`, `ci/<kısa-ad>`
   - Örnek: `feature/sayfa-agaci`, `feature/chunking`, `docs/adr-qdrant`
 - Branch ömrü kısa olsun (en fazla ~1 hafta). Uzun yaşayan branch = büyük çakışma.
 
@@ -57,6 +57,7 @@ git config --global user.email "github-hesabindaki@eposta.com"
 | `docs` | Doküman |
 | `refactor` | Davranışı değiştirmeyen kod iyileştirmesi |
 | `chore` | Bağımlılık, yapılandırma, CI vb. |
+| `eval` | Değerlendirme seti ve betikleri (`eval/`) |
 
 Örnekler:
 ```text

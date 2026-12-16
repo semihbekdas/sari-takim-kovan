@@ -46,7 +46,9 @@ class VectorIndex(Protocol):
         page_version: int,
         points: Sequence[VectorPoint],
     ) -> None:
-        """Sayfanın eski noktalarını siler, yenilerini yazar. Aynı veriyle tekrar çağrılabilir."""
+        """Sayfanın yeni noktalarını yazar, artık olmayan eski noktalarını siler.
+
+        Aynı veriyle tekrar çağrılabilir (nokta kimlikleri deterministik)."""
         ...
 
     def delete_page(self, *, page_id: UUID) -> None:
