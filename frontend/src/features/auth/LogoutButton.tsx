@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import { logout } from "../../api/auth";
+import { flushPendingSaves } from "../editor/useAutosave";
 import { LOGIN_PATH, useCurrentUser } from "./session";
 
 /** Sol menünün altında kullanıcının adı ve çıkış düğmesi (AC-02.3). */
@@ -10,7 +11,10 @@ export function LogoutButton() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const mutation = useMutation({
-    mutationFn: logout,
+    mutationFn: async () => {
+      await flushPendingSaves(); // son değişiklik oturum açıkken kaydedilsin (F9)
+      await logout();
+    },
     onSuccess: async () => {
       await navigate(LOGIN_PATH, { replace: true });
       queryClient.clear(); // önceki kullanıcının sayfaları önbellekte kalmasın

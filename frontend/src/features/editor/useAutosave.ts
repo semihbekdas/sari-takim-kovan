@@ -10,6 +10,17 @@ export const AUTOSAVE_DELAY_MS = 1000;
 
 export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "conflict" | "error";
 
+/** Açık editörlerin "bekleyen değişikliği hemen gönder ve bitmesini bekle" işlevleri. */
+const flushers = new Set<() => Promise<void>>();
+
+/**
+ * Bekleyen bütün değişiklikleri hemen gönderir ve kayıtların bitmesini bekler. Çıkış yapmadan
+ * önce çağrılır; yoksa son değişiklik oturum kapandıktan sonra gönderilip kaybolurdu (#100, F9).
+ */
+export async function flushPendingSaves(): Promise<void> {
+  await Promise.all([...flushers].map((flush) => flush()));
+}
+
 /**
  * Otomatik kaydetme: Başlık ya da içerik her değiştiğinde sayaç yeniden başlar; yazma 1 sn durunca
  * ikisi birlikte tek `PUT` ile gönderilir. Aynı anda tek kayıt yapılır: kayıt sürerken gelen
@@ -29,6 +40,7 @@ export function useAutosave(page: Page) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const saving = useRef(false);
   const stopped = useRef(false);
+  const finished = useRef<Promise<void>>(Promise.resolve());
 
   const save = useCallback(async () => {
     clearTimeout(timer.current);
@@ -36,6 +48,10 @@ export function useAutosave(page: Page) {
       return; // süren kayıt bitince döngü yeni değişikliği de gönderir
     }
     saving.current = true;
+    let finish: (() => void) | undefined;
+    finished.current = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
     while (dirty.current && !stopped.current) {
       dirty.current = false;
       setStatus("saving");
@@ -60,6 +76,7 @@ export function useAutosave(page: Page) {
       }
     }
     saving.current = false;
+    finish?.();
   }, [page.id, queryClient]);
 
   const schedule = useCallback(() => {
@@ -95,6 +112,16 @@ export function useAutosave(page: Page) {
     saveRef.current = save;
   }, [save]);
   useEffect(() => () => void saveRef.current(), []);
+  useEffect(() => {
+    const flush = async () => {
+      await saveRef.current();
+      await finished.current; // süren bir kayıt varsa onun da bitmesi beklenir
+    };
+    flushers.add(flush);
+    return () => {
+      flushers.delete(flush);
+    };
+  }, []);
 
   return { status, onChange, onTitleChange };
 }
