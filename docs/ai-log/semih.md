@@ -350,3 +350,14 @@
 - **Yapay zekanın hataları / eksikleri:** Ajanların bulguları kodla karşılaştırıldı ve yanlış alarm çıkmadı. Bir ajan çalışırken inceleme kopyasında `.venv` ve `node_modules` oluşturdu; kopya geçici olduğu için sorun olmadı.
 - **Bizim müdahalemiz:** İncelemenin bağımsız olması için ajanlara kendi sonuçlarımızı vermedik. Bulguları önem sırasına koyup kimin düzelteceğine biz karar verdik. Yüksek ve orta önemdekiler önceliklendirildi.
 - **Ders çıkarımı:** Testlerin hepsi geçse de gerçek kullanımdaki hatalar kalabiliyor. Bu turdakilerin çoğu yapıştırılan içerik, oturumun düşmesi ve önbellekteki eski veri gibi uç durumlardı. Kodu yazmamış bir göz, testlerin sınamadığı bu yolları buldu.
+
+### 2026-12-16 — Son incelemenin küçük backend bulguları (İP-C, #100)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** #100'deki son incelemenin backend'deki düşük ve orta önemli bulgularını kapatmak: istek gövdesi sınırı (B5), AC-04.2'nin eksik testi (B2), yanlış kapanış yorumu (B6), kullanılmayan kod (B9).
+- **Prompt (özet):** Bulguların önce kırmızı testle gösterilip düzeltilmesi, kullanılmayan kodun testleri ve belgeleriyle birlikte kaldırılması istendi.
+- **Sonuç:** 1 MB'ı geçen gövde okunmadan 413 alıyor (`body_limit.py`). AC-04.2 bütün blok türleriyle sınanıyor. `PageContent.to_plain_text` ve `mentioned_page_ids` kaldırıldı; yapılmayan kelime araması ve geri bağlantılar için yazılmışlardı.
+- **Kararlar:** Boyutu bildirilmeyen parçalı gövdeyi de sınırlamak için gövdeyi sayarak okumak gerekirdi. Uygulama yerelde çalıştığı için bu eklenmedi ve bilinen sınır olarak yazıldı.
+- **Yapay zekanın hataları / eksikleri:** Kullanılmayan fonksiyonları silen ilk betik, dosyadaki son fonksiyonda dosyanın içeriğini iki kez yazdı. Lint hatalarıyla fark edildi; dosya geri alınıp fonksiyonlar sözdizimi ağacıyla (AST) silindi.
+- **Bizim müdahalemiz:** Blok türleri testinin gerçekten koruduğu, izin listesinden `codeBlock` geçici olarak çıkarılarak denendi; test kırmızı yandı.
+- **Ders çıkarımı:** "Her ihtimale karşı" yazılan kod, o özellik yapılmazsa okuyanı yanıltıyor. Kapsam kesildiğinde ilgili kod da temizlenmeli.
