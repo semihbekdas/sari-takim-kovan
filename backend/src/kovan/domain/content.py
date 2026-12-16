@@ -6,7 +6,6 @@ import math
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
-from uuid import UUID
 
 from kovan.domain.errors import DomainRuleError
 from kovan.domain.text import is_storable_text
@@ -54,12 +53,6 @@ class PageContent:
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, PageContent) and self._blocks == other._blocks
-
-    def to_plain_text(self) -> str:
-        return _plain_text(self._blocks)
-
-    def mentioned_page_ids(self) -> set[UUID]:
-        return _mentioned_page_ids(self._blocks)
 
     def to_sections(self) -> list[Section]:
         """İçeriği başlıklara (H1–H3) göre bölümlere ayırır (ADR-009). Boş bölümler atlanır."""
@@ -176,14 +169,6 @@ def _add_section(
         sections.append(Section(headings=names, texts=tuple(texts)))
 
 
-def _plain_text(blocks: list[dict[str, Any]]) -> str:
-    lines: list[str] = []
-    for block in blocks:
-        lines.append(_inline_text(block.get("content", [])))
-        lines.append(_plain_text(block.get("children", [])))
-    return "\n".join(line for line in lines if line)
-
-
 def _inline_text(items: list[dict[str, Any]]) -> str:
     parts: list[str] = []
     for item in items:
@@ -192,20 +177,3 @@ def _inline_text(items: list[dict[str, Any]]) -> str:
         elif item.get("type") == "link":
             parts.append(_inline_text(item.get("content", [])))
     return "".join(parts)
-
-
-def _mentioned_page_ids(blocks: list[dict[str, Any]]) -> set[UUID]:
-    ids: set[UUID] = set()
-    for block in blocks:
-        for item in block.get("content", []):
-            if item.get("type") == "pageMention":
-                ids.update(_parse_page_id(item.get("props", {}).get("pageId")))
-        ids.update(_mentioned_page_ids(block.get("children", [])))
-    return ids
-
-
-def _parse_page_id(value: object) -> set[UUID]:
-    try:
-        return {UUID(str(value))}
-    except ValueError:
-        return set()  # Geçersiz kimlik yok sayılır (R-09).
