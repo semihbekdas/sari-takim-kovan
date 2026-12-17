@@ -151,3 +151,13 @@
 - **Yapay zekanın hataları / eksikleri:** B3 testinde ilk denemede eski çerez silinmediği için test yanlış sebeple kırmızı yandı; `cookies.clear()` eklenince düzeldi. B4'ün kabul testinde satırı kısaltırken bir an satır içi öğenin `type` alanını sildi, bu durumda test hatayı yanlış sebeple (tür eksik) yakalayacaktı; geri alındı.
 - **Bizim müdahalemiz:** Düzeltmeleri göndermeden önce sohbette okudum; kayıt ve girişteki ek düzeltmeyi kendi alanım olduğu için aynı PR'a almaya karar verdim. F2'yi Umut'un PR'ları merge olana kadar beklettim.
 - **Ders çıkarımı:** Bellekteki sahte depoyla çalışan testler veritabanının reddettiği değerleri yakalamıyor; bu tür hatalar ancak gerçek PostgreSQL'li testte görünüyor.
+
+### 2026-12-17 — Özlem: otomatik kayıtta oturum düşünce giriş ekranına dönüş (#103, F2)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Semih'in #103'teki F2 bulgusu: Oturumun süresi dolunca ya da başka sekmede çıkış yapılınca açık sayfadaki otomatik kayıt 401 alıyor, ekranda yalnızca "Kaydedilemedi" görünüyor ve kullanıcı giriş ekranına gönderilmiyordu.
+- **Prompt (özet):** "F2'yi Umut'un #113 ve #115'i merge olduktan sonra yap: önce kırmızı test, sonra `useAutosave`'deki hata yakalamada oturumu yeniden kontrol ettir. Yanıltıcı test adını da düzelt."
+- **Sonuç:** `useAutosave` kayıt hatasında `invalidateSessionOn401` çağırıyor; oturum düşmüşse mevcut akış (AC-02.4) kullanıcıyı giriş ekranına, girişten sonra da aynı sayfaya götürüyor. `EditorPanel.test.tsx`'e test eklendi (düzeltmeden önce kırmızıydı). `queryClient.test.ts`'deki "save or create gets 401" adı, yalnızca mutation'ları sınadığı için "a mutation gets 401" yapıldı. Yeni test `test-strategy.md` § 5'te AC-02.4 satırına eklendi.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Oturum düştükten sonra yazılan son değişiklik yine kaydedilemiyor; giriş yapınca sayfa sunucudaki son sürümle açılıyor. Bu, oturumu olmayan bir isteği kaydetmemenin doğal sonucu, ayrıca çözülmedi.
+- **Bizim müdahalemiz:** Değişikliği göndermeden önce sohbette okudum; Umut'un aynı dosyayı değiştiren PR'ları merge olana kadar bekletmeye karar verdim.
+- **Ders çıkarımı:** Ortak bir hata işleyiciye (MutationCache) güvenen kod, API'yi doğrudan çağıran yerleri kaçırabiliyor; böyle yerlerde aynı işleyiciyi elle çağırmak gerekiyor.
