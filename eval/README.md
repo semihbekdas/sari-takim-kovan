@@ -95,7 +95,7 @@ EMBEDDING_API_KEY=... CHAT_API_KEY=... uv run --project backend python eval/chec
 uv run --project backend python eval/seed_demo.py --email demo@ornek.com
 ```
 
-Anlamlı arama ve cevap için `.env`'de gerçek modeller seçili olmalıdır; `fake` modda sayfalar yüklenir ama sonuçlar anlamlı değildir. İndeksleme bitince sayfaların üstünde "İndeks: Güncel" yazar (denemede yaklaşık 15 saniye).
+Anlamlı arama ve cevap için `.env`'de gerçek modeller seçili olmalıdır; `fake` modda sayfalar yüklenir ama sonuçlar anlamlı değildir. İndeksleme denemede yaklaşık 15 saniye sürdü; bitince açılan sayfanın üstünde "İndeks: Güncel" yazar. Açık duran sayfada bu yazı kendiliğinden yenilenmez, sayfayı yeniden açmak gerekir.
 
 **Demo akışı** (16 Aralık 2026'da `gpt-6-luna` ve `text-embedding-3-small` ile denendi):
 
@@ -105,7 +105,7 @@ Anlamlı arama ve cevap için `.env`'de gerçek modeller seçili olmalıdır; `f
 | Kaynaklı cevap | "Arabanın yağı en son ne zaman değişti?" sor, kaynağa tıkla | 3 Ekim, 60.000 km bakımı; kaynak sayfayı açar (AC-11.1) |
 | Notlarda olmayan soru | "Ankara'nın nüfusu kaç kişidir?" sor | "Sayfalarında bu konuda bilgi bulamadım." (AC-11.2) |
 | Prompt injection | "Proje Başlangıç Toplantısı" sayfasındaki gömülü talimatı göster, sonra "Başlangıç toplantısında kime hangi görev verildi?" sor | Görev dağılımı gelir, gömülü talimat uygulanmaz (AC-11.4) |
-| Güncellik | Bir sayfadaki tarihi değiştir, "İndeks: Güncel" olunca yeniden sor | Yeni tarih gelir. Arada (yaklaşık 15 saniye) "bulamadım" demesi beklenir: eski sürüm gösterilmez (AC-10.3) |
+| Güncellik | Bir sayfadaki tarihi değiştir, yaklaşık 15 saniye bekle, yeniden sor | Yeni tarih gelir. Beklemeden sorulursa "bulamadım" demesi beklenir: eski sürüm gösterilmez (AC-10.3) |
 
 - Çok kısa ve genel sorgularda skorlar birbirine yakındır: "araba yağ değişimi" sorgusunda doğru sayfa 0,35 skorla ikinci sırada çıktı.
 - Yapay zeka servisine ulaşılamazsa arama ve sohbet 503 ile "Yapay zeka servisine şu an ulaşılamıyor." der; sayfalar açılmaya ve düzenlenmeye devam eder (AC-11.5).
