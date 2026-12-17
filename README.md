@@ -217,6 +217,15 @@ npm run dev                          # http://localhost:5173 (/api istekleri bac
 
 Gerçek yapay zeka için `.env` içinde `CHAT_PROVIDER`, `EMBEDDING_PROVIDER`, model adları ve API anahtarları doldurulur ([architecture.md § 8](docs/architecture.md#8-yapılandırma)). **`.env` asla commit'lenmez.**
 
+**Kayıt ya da giriş çalışmazsa** ekrandaki mesaja göre:
+
+| Mesaj | Neden | Çözüm |
+| --- | --- | --- |
+| "Sunucuya ulaşılamadı." | Backend çalışmıyor ya da henüz açılmadı (ilk açılış 10–15 saniye sürebilir) | Backend terminaline bakın. `JWT_SECRET` hatası varsa `.env`'de doldurup yeniden başlatın |
+| "Beklenmeyen bir hata oluştu." | PostgreSQL çalışmıyor ya da tablolar oluşturulmamış | `docker compose up -d`, sonra `backend/` içinde `uv run alembic upgrade head` |
+
+Windows'ta frontend terminalinde `ECONNRESET` görünürse `main`'in güncel olduğundan emin olup `npm run dev`'i yeniden başlatın. Sürerse backend'i `uv run uvicorn kovan.main:create_app --factory --http h11 --timeout-keep-alive 30` ile açın.
+
 ## 9. Testler
 
 Strateji: **[docs/test-strategy.md](docs/test-strategy.md)** · Hikayeler ve kabul kriterleri: **[docs/user-stories.md](docs/user-stories.md)**
