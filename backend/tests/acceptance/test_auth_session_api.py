@@ -2,7 +2,7 @@
 
 from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
-from uuid import uuid4
+from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
@@ -128,9 +128,13 @@ def test_protected_endpoint_without_session_returns_401(auth_client: TestClient)
 def test_protected_endpoint_with_expired_or_broken_session_returns_401(
     auth_client: TestClient, expired: bool
 ) -> None:
+    # Token kayıtlı kullanıcıya verilir; yoksa süre kontrolü olmasa da 401 dönerdi (#103, B3).
+    auth_client.post(LOGIN_URL, json=LOGIN_BODY)
+    user_id = UUID(auth_client.get(ME_URL).json()["id"])
     nine_hours_ago = datetime.now(UTC) - timedelta(hours=9)
     old_tokens = JwtTokenService(TEST_JWT_SECRET, SESSION_LIFETIME, clock=lambda: nine_hours_ago)
-    token = old_tokens.issue(uuid4()) if expired else "bozuk-token"
+    token = old_tokens.issue(user_id) if expired else "bozuk-token"
+    auth_client.cookies.clear()
     auth_client.cookies.set(COOKIE_NAME, token, path="/api")
 
     response = auth_client.get(ME_URL)
@@ -163,3 +167,17 @@ def test_register_login_me_logout_with_real_database(db_client: TestClient) -> N
     assert db_client.get(ME_URL).json()["email"] == EMAIL
     assert db_client.post(LOGOUT_URL).status_code == 204
     assert db_client.get(ME_URL).status_code == 401
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "email", ["a\\u0000@ornek.com", "a\\ud800@ornek.com"], ids=["nul", "surrogate"]
+)
+def test_login_with_unstorable_email_returns_generic_401(db_client: TestClient, email: str) -> None:
+    # Böyle bir e-postayla kayıt olunamaz; 500 yerine yanlış bilgi hatası dönmeli (#103, B4).
+    body = f'{{"email": "{email}", "password": "{PASSWORD}"}}'
+
+    response = db_client.post(LOGIN_URL, content=body, headers={"content-type": "application/json"})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"

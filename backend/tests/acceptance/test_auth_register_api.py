@@ -106,3 +106,24 @@ def test_register_with_too_short_display_name_returns_validation_error(
     assert response.json()["error"]["details"] == [
         {"field": "body.display_name", "message": "Çok kısa."}
     ]
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    "raw_body",
+    [
+        '{"email": "a\\u0000@ornek.com", "password": "gizli-sifre", "display_name": "Ayşe"}',
+        '{"email": "a@ornek.com", "password": "gizli-sifre", "display_name": "Ay\\u0000se"}',
+        '{"email": "a@ornek.com", "password": "gizli-sifre", "display_name": "Ay\\ud800se"}',
+    ],
+    ids=["e-postada-nul", "adda-nul", "adda-surrogate"],
+)
+def test_register_with_unstorable_characters_returns_422(
+    db_client: TestClient, raw_body: str
+) -> None:
+    # PostgreSQL bu karakterleri yazamaz; 500 yerine anlaşılır bir 422 dönmeli (#103, B4).
+    response = db_client.post(
+        REGISTER_URL, content=raw_body, headers={"content-type": "application/json"}
+    )
+
+    assert response.status_code == 422

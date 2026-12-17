@@ -130,6 +130,38 @@ describe("SearchPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("searches again with the same text after the service comes back (#103, F5)", async () => {
+    setUp();
+    vi.mocked(searchPages)
+      .mockRejectedValueOnce(new ApiError(503, "EXTERNAL_SERVICE_UNAVAILABLE", "Servis kapalı."))
+      .mockResolvedValue(found([VERITABANI]));
+    renderApp("/search?q=normalizasyon");
+    await screen.findByText("Arama şu anda yapılamıyor. Biraz sonra tekrar dene.");
+
+    await userEvent.click(screen.getByRole("button", { name: "Ara" }));
+
+    expect(await screen.findByRole("link", { name: "Veritabanı" })).toBeInTheDocument();
+    expect(searchPages).toHaveBeenCalledTimes(2);
+  });
+
+  it("announces loading, no results and errors to screen readers (#103, F12)", async () => {
+    setUp();
+    vi.mocked(searchPages)
+      .mockResolvedValueOnce(found([]))
+      .mockRejectedValue(new ApiError(500, "INTERNAL_ERROR", "Hata."));
+    renderApp("/search?q=uzay");
+
+    expect(screen.getByRole("status")).toHaveTextContent("Aranıyor…");
+    expect(await screen.findByText("Bu aramayla ilgili bir sayfa bulunamadı.")).toHaveAttribute(
+      "role",
+      "status",
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Ara" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Arama yapılamadı.");
+  });
+
   it("shows the query of the address after going back (browser history)", async () => {
     setUp();
     vi.mocked(searchPages).mockResolvedValue(found([VERITABANI]));

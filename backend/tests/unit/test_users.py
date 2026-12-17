@@ -21,6 +21,8 @@ def test_email_is_trimmed_and_lowercased() -> None:
         "a@b@ornek.com",
         "ayse@.com",
         "ayse@ornek.",
+        "ay\x00se@ornek.com",
+        "ay\ud800se@ornek.com",
     ],
 )
 def test_invalid_email_is_rejected_with_r01(email: str) -> None:

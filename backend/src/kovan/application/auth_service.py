@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from kovan.application.errors import AuthenticationError
 from kovan.application.ports.users import PasswordHasher, SessionTokenService, UserRepository
+from kovan.domain.text import is_storable_text
 from kovan.domain.users import (
     MAX_PASSWORD_LENGTH,
     User,
@@ -55,7 +56,8 @@ class AuthService:
         edilmeyecek kadar uzun bir şifre hiç hash'lenmez: Hash maliyetli olduğu için çok uzun
         şifrelerle sunucuyu yormak mümkün olmasın.
         """
-        if len(password) > MAX_PASSWORD_LENGTH:
+        # Saklanamayan karakterli e-postayla kayıt olunamaz; veritabanına hiç sorulmaz (B4).
+        if len(password) > MAX_PASSWORD_LENGTH or not is_storable_text(email):
             raise AuthenticationError(INVALID_CREDENTIALS_MESSAGE, code="INVALID_CREDENTIALS")
         user = self._users.get_by_email(canonical_email(email))
         password_hash = user.password_hash if user else self._dummy_hash

@@ -33,7 +33,10 @@ function SearchScreen({ query }: Readonly<{ query: string }>) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next = draft.trim();
-    if (next !== "") {
+    if (next === query) {
+      // Adres değişmez, sorgu da yeniden çalışmaz; örn. servis düzelince aynı aramayı tekrar dene (F5).
+      void results.refetch();
+    } else if (next !== "") {
       setParams({ q: next });
     }
   }
@@ -57,7 +60,7 @@ function SearchScreen({ query }: Readonly<{ query: string }>) {
       {query !== "" && (
         <SearchBody
           query={query}
-          isPending={results.isPending}
+          isPending={results.isFetching} // tekrar denemede de "Aranıyor…" görünsün
           error={results.error}
           items={results.data?.items}
         />
@@ -75,13 +78,25 @@ interface SearchBodyProps {
 
 function SearchBody({ query, isPending, error, items }: Readonly<SearchBodyProps>) {
   if (isPending) {
-    return <p className="search__status">Aranıyor…</p>;
+    return (
+      <p role="status" className="search__status">
+        Aranıyor…
+      </p>
+    );
   }
   if (error !== null) {
-    return <p className="search__error">{errorMessage(error)}</p>;
+    return (
+      <p role="alert" className="search__error">
+        {errorMessage(error)}
+      </p>
+    );
   }
   if (items === undefined || items.length === 0) {
-    return <p className="search__status">Bu aramayla ilgili bir sayfa bulunamadı.</p>;
+    return (
+      <p role="status" className="search__status">
+        Bu aramayla ilgili bir sayfa bulunamadı.
+      </p>
+    );
   }
   return (
     <ol className="search__results" aria-label="Arama sonuçları">

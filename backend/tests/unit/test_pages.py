@@ -53,6 +53,14 @@ def test_title_longer_than_200_characters_is_rejected() -> None:
     assert caught.value.code == "TITLE_TOO_LONG"
 
 
+@pytest.mark.parametrize("raw", ["Not\x00", "\ud800 Not"], ids=["nul", "surrogate"])
+def test_title_with_characters_that_cannot_be_stored_is_rejected(raw: str) -> None:
+    with pytest.raises(DomainRuleError) as caught:
+        normalize_title(raw)
+
+    assert (caught.value.rule_code, caught.value.code) == ("R-03", "TITLE_INVALID")
+
+
 def test_length_is_checked_after_trimming() -> None:
     title = " " * 10 + "a" * MAX_TITLE_LENGTH + " " * 10
 
