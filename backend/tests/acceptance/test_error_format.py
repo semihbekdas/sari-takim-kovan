@@ -95,6 +95,18 @@ def test_known_errors_are_mapped_to_status_and_common_format(
     assert error["message"]
 
 
+def test_body_that_is_not_utf8_returns_400_with_a_turkish_message(client: TestClient) -> None:
+    response = client.post(
+        "/api/v1/auth/login",
+        content=b'{"email": "\xff"}',
+        headers={"content-type": "application/json"},
+    )
+
+    assert response.status_code == 400
+    error = _error_of(response)
+    assert (error["code"], error["message"]) == ("BAD_REQUEST", "İstek okunamadı.")
+
+
 def test_unexpected_error_returns_500_without_leaking_details(error_client: TestClient) -> None:
     response = error_client.get("/_test/bug")
 

@@ -7,6 +7,9 @@ from kovan.domain.content import PageContent
 DEFAULT_CHUNK_MAX_CHARS = 1000
 HEADING_SEPARATOR = " › "
 BLOCK_SEPARATOR = "\n"
+# Başlık yolu her parçanın başına eklenip embedding'e gider. Editör başlık uzunluğunu sınırlamaz;
+# kısaltılmasaydı çok uzun bir başlık modelin girdi sınırını aşar ve sayfa indekslenemezdi.
+MAX_HEADING_CHARS = 200
 
 
 @dataclass(frozen=True)
@@ -25,10 +28,14 @@ def chunk_page(
         raise ValueError("max_chars en az 1 olmalı.")
     chunks: list[Chunk] = []
     for section in content.to_sections():
-        path = HEADING_SEPARATOR.join((title, *section.headings))
+        path = HEADING_SEPARATOR.join((title, *map(_shorten, section.headings)))
         for text in _pack(section.texts, max_chars):
             chunks.append(Chunk(heading_path=path, text=text))
     return chunks
+
+
+def _shorten(heading: str) -> str:
+    return heading if len(heading) <= MAX_HEADING_CHARS else heading[: MAX_HEADING_CHARS - 1] + "…"
 
 
 def _pack(texts: tuple[str, ...], max_chars: int) -> list[str]:

@@ -82,3 +82,12 @@ def test_turkish_characters_are_kept_and_counted_as_characters() -> None:
 def test_limit_must_be_positive() -> None:
     with pytest.raises(ValueError, match="max_chars"):
         chunk_page("S", PageContent([]), max_chars=0)
+
+
+def test_very_long_heading_is_shortened_in_the_path() -> None:
+    # Başlık yolu embedding metninin başına eklenir; sınırsız başlık modelin sınırını aşardı.
+    content = PageContent([heading(1, "b" * 5000), paragraph("tanım")])
+
+    [chunk] = chunk_page("S", content)
+
+    assert chunk.heading_path == "S › " + "b" * 199 + "…"

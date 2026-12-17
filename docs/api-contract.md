@@ -32,6 +32,7 @@
 
 | HTTP | `code` örnekleri |
 | --- | --- |
+| 400 | `BAD_REQUEST` (gövde okunamadı, ör. UTF-8 değil) |
 | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` |
 | 404 | `PAGE_NOT_FOUND` |
 | 409 | `EMAIL_TAKEN`, `VERSION_CONFLICT` |
