@@ -106,7 +106,10 @@ def _chat_response(
     )
 
 
-@pytest.mark.parametrize(("finish", "expected"), [("stop", "stop"), ("content_filter", "refusal")])
+@pytest.mark.parametrize(
+    ("finish", "expected"),
+    [("stop", "stop"), ("length", "length"), ("content_filter", "refusal")],
+)
 def test_chat_sends_system_first_and_maps_the_answer(finish: str, expected: str) -> None:
     captured: dict[str, Any] = {}
     model = OpenAICompatibleChatModel(

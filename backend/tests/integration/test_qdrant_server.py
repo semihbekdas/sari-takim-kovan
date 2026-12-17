@@ -9,10 +9,7 @@ from testcontainers.community.qdrant import QdrantContainer
 
 from kovan.application.ports.vector import VectorPoint
 from kovan.infrastructure.vector.qdrant_index import QdrantProbe, QdrantVectorIndex
-from tests.integration.containers import require_docker
-
-# İstemci kütüphanesiyle (qdrant-client 1.20) aynı minor sürüm; docker-compose da bunu kullanır.
-QDRANT_IMAGE = "qdrant/qdrant:v1.20.2"
+from tests.integration.containers import QDRANT_IMAGE, require_docker
 
 
 @pytest.fixture(scope="module")
