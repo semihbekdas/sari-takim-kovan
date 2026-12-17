@@ -154,7 +154,7 @@ Ders şartı: *"En az bir yapay zeka aracı; geliştirmede, üründe veya ikisin
 | Takım adı | ✅ **Sarı Takım** (hocanın verdiği ad) |
 | Dil modeli | ✅ **Bulut API** (Claude / GPT / Gemini); yerel model zorunlu değil |
 | Çöp kutusu | ✅ Ekranı **Should**; silme Must |
-| Embedding modeli | ✅ OpenAI **`text-embedding-3-small`** (22 Kasım). Yayımlanmış Türkçe karşılaştırmada arama puanı en yüksek model; kalite kendi değerlendirme setimizle ölçülecek ([ADR-006](docs/adr/ADR-006-llm-saglayici.md)) |
+| Embedding modeli | ✅ OpenAI **`text-embedding-3-small`** (22 Kasım). Yayımlanmış Türkçe karşılaştırmada arama puanı en yüksek model; kalite kendi değerlendirme setimizle ölçüldü ([ADR-006](docs/adr/ADR-006-llm-saglayici.md)) |
 | Kapsam | ✅ 22 Kasım'da daraltıldı (§ 3'teki not) |
 
 ### Kapanan açık sorular ✅

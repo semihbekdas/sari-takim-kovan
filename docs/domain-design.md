@@ -72,8 +72,6 @@ BlockNote editörünün ürettiği blok dizisi. Değişmezdir; doğrulama oluşt
 Davranışlar (saf fonksiyonlar, birim testli):
 - `to_sections()` → başlık hiyerarşisine göre bölümler (parçalama, ADR-009)
 
-> **Not:** `to_sections()` parçalama (ADR-009) tarafından kullanılır ve onunla birlikte yazılır.
-
 ## 5. Sayfalar arası bağlantı (`@`)
 
 Ayrı bir tablo yoktur. Hedef sayfanın kimliği içerikteki `pageMention` satır içi öğesinde (`props.pageId`) durur. Editör bağlantının başlığını sol menünün sayfa ağacından okur; hedef ağaçta yoksa (silinmiş ya da başkasının sayfası) bağlantı "silinmiş sayfa" olarak gösterilir ve açılmaz (AC-07.3). Geri bağlantılar (F-16, `page_links` tablosu) Should'du, yapılmadı.
@@ -108,7 +106,7 @@ Sohbet **durumsuzdur**: Her soru bağımsız cevaplanır, soru ve cevaplar sakla
 | **R-04** | Üst sayfa aynı kullanıcıya ait olmalı ve silinmiş olmamalıdır. | `PageService` | 404 | Must |
 | **R-05** | Hiyerarşide **döngü olamaz**: Bir sayfa kendi altına veya alt sayfalarından birinin altına taşınamaz. | — | 422 | Should, yapılmadı (taşıma yok) |
 | **R-06** | İçerik yalnızca izin verilen blok ve satır içi türleri içerir; JSON boyutu ≤ **512 KB**; bloklar en fazla **20** kat iç içe olabilir. Hiçbir yerinde (`props` dahil) NUL karakteri, tek başına surrogate ya da `NaN`/sonsuz sayı olamaz. | `PageContent` | 422 | Must |
-| **R-07** | Güncelleme, istemcinin gönderdiği `version` güncel sürüme eşitse yapılır (iyimser kilitleme). | `Page.update` | 409 | Must |
+| **R-07** | Güncelleme, istemcinin gönderdiği `version` güncel sürüme eşitse yapılır (iyimser kilitleme). | `Page.edit` | 409 | Must |
 | **R-08** | Silinen sayfa **alt sayfalarıyla birlikte** silinmiş işaretlenir; ağaçta, aramada ve sohbette görünmez. | `PageService.delete` | — | Must |
 | **R-09** | `@` bağlantısının hedefi içerikte durur. Hedef kullanıcının ağacında yoksa (silinmiş ya da başkasının sayfası) bağlantı "silinmiş sayfa" olarak gösterilir, başlığı gösterilmez ve açılmaz. Backend bahsin içindeki kimliği yorumlamaz, içerikle birlikte saklar. | `PageMentionLink` (frontend), `PageContent` | — | Must |
 | **R-10** | İçeriği veya görünürlüğü değiştiren her işlem `version`'ı artırır ve sayfayı "indeksleme bekliyor" durumuna sokar (`indexed_version IS DISTINCT FROM version`; hiç indekslenmemiş sayfada `indexed_version` NULL'dır). İndeks, düzenleme **en az 10 sn durduktan sonra** güncellenir. | `PageService`, `IndexingService` | — | Must |

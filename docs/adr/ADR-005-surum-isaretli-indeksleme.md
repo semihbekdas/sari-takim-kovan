@@ -49,5 +49,5 @@ Sayfa değişince vektör indeksinin (Qdrant) de güncellenmesi gerekir. Saf yak
 - Sunumda anlatılacak somut bir "zorluk ve çözüm" hikayesi.
 
 **Değiş tokuşlar:**
-- Düzenlenen sayfa, yeniden indekslenene kadar (düzenleme bittikten ~10–30 sn sonra) aramada ve sohbette çıkmaz; eski hâli de hiç gösterilmez (AC-10.3). İndeksleme 5 denemede başarısız olursa sayfa, tekrar düzenlenene kadar aramada çıkmaz; sayfada "Hata" durumu görünür (AC-12.1, AC-12.2).
+- Düzenlenen sayfa, yeniden indekslenene kadar (düzenleme bittikten ~10–30 sn sonra) aramada ve sohbette çıkmaz; eski hâli de hiç gösterilmez (AC-10.3). İndeksleme 5 denemede başarısız olursa sayfa, tekrar düzenlenene kadar aramada çıkmaz; sayfada "Hata" durumu görünür (AC-12.1, AC-12.2). Silinen bir sayfanın vektör temizliği de 5 denemede başarısız olursa (Qdrant yaklaşık 75 saniyeden uzun kapalı kalırsa) yeniden denenmez, çünkü silinmiş sayfa düzenlenemez. Vektörler Qdrant'ta kalır, ama sonuçlar PostgreSQL'den doğrulandığı için aramada ve sohbette çıkmaz (bilinen sınır).
 - Tek döngü varsayımı: Backend birden çok kopya çalıştırılırsa satır kilitleme (`FOR UPDATE SKIP LOCKED`) eklenmelidir.

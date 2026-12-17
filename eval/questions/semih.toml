@@ -46,4 +46,4 @@ id = "semih-07"
 type = "not_found"
 question = "Ankara'nın nüfusu kaç kişidir?"
 expected_pages = []
-note = "Notlarda yok: 'bulamadım' cevabı beklenir, model çağrılmamalı (AC-11.2)."
+note = "Notlarda yok: 'bulamadım' cevabı beklenir (AC-11.2)."
