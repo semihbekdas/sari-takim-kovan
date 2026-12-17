@@ -212,8 +212,23 @@ def test_update_with_disallowed_block_type_returns_422(ayse: TestClient) -> None
             "CONTENT_INVALID",
         ),
         ('{"content": [{"type": "paragraph", "props": {"textColor": NaN}}]}', "CONTENT_INVALID"),
+        # Hata mesajında tür adı geçtiği için yanıt yazılırken de düşmemeli (#103, Ö2).
+        ('{"content": [{"type": "\\ud800"}]}', "CONTENT_INVALID"),
+        # `urlsplit` köşeli parantezde ValueError fırlatıyordu (#103, Ö1).
+        (
+            '{"content": [{"type": "paragraph", "content": '
+            '[{"type": "link", "href": "http://[sunucu-adresi]/api"}]}]}',
+            "CONTENT_INVALID",
+        ),
     ],
-    ids=["baslikta-surrogate", "baslikta-nul", "metinde-nul", "props-nan"],
+    ids=[
+        "baslikta-surrogate",
+        "baslikta-nul",
+        "metinde-nul",
+        "props-nan",
+        "blok-turunde-surrogate",
+        "koseli-parantezli-baglanti",
+    ],
 )
 def test_create_page_with_unstorable_values_returns_422(
     ayse: TestClient, raw_body: str, code: str
