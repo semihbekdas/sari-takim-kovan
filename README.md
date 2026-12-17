@@ -197,11 +197,12 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 **Gereksinimler:** Python 3.12 + [uv](https://docs.astral.sh/uv/) (backend) · Docker (PostgreSQL ve Qdrant `docker compose` ile çalışır; entegrasyon testleri de Docker kullanır) · Node.js 22 LTS (frontend). Yerel yapay zeka modeli **gerekmez**.
 
 ```bash
-git clone https://github.com/semihbekdas/sari-takim-kovan.git && cd sari-takim-kovan
+git clone https://github.com/semihbekdas/sari-takim-kovan.git
+cd sari-takim-kovan
 cp .env.example .env                 # varsayılan: fake yapay zeka modu (anahtarsız)
 # .env içindeki JWT_SECRET'ı doldurun (boşsa backend açılmaz):
-#   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
-docker compose up -d                 # PostgreSQL + Qdrant (durum: docker compose ps)
+#   uv run --no-project python -c "import secrets; print(secrets.token_urlsafe(32))"
+docker compose up -d --wait          # PostgreSQL + Qdrant; ikisi de hazır olunca biter (durum: docker compose ps)
 
 cd backend
 uv sync                              # Python 3.12 yoksa uv kendisi indirir
@@ -210,7 +211,8 @@ uv run uvicorn kovan.main:create_app --factory --reload
 # API: http://localhost:8000/api/v1/health · Swagger: http://localhost:8000/api/docs
 # /api/v1/health/ready: PostgreSQL ve Qdrant çalışıyorsa 200, biri ulaşılamazsa 503
 
-cd ../frontend                       # ikinci bir terminalde
+# İkinci bir terminalde, repo kökünden:
+cd frontend
 npm install
 npm run dev                          # http://localhost:5173 (/api istekleri backend'e yönlenir)
 ```
@@ -221,8 +223,8 @@ Gerçek yapay zeka için `.env` içinde `CHAT_PROVIDER`, `EMBEDDING_PROVIDER`, m
 
 | Mesaj | Neden | Çözüm |
 | --- | --- | --- |
-| "Sunucuya ulaşılamadı." | Backend çalışmıyor ya da henüz açılmadı (ilk açılış 10–15 saniye sürebilir) | Backend terminaline bakın. `JWT_SECRET` hatası varsa `.env`'de doldurup yeniden başlatın |
-| "Beklenmeyen bir hata oluştu." | PostgreSQL çalışmıyor ya da tablolar oluşturulmamış | `docker compose up -d`, sonra `backend/` içinde `uv run alembic upgrade head` |
+| "Sunucuya ulaşılamadı." | Backend çalışmıyor ya da henüz açılmadı (ilk açılış 10–15 saniye sürebilir) | Backend terminaline bakın. `JWT_SECRET` hatası varsa `.env`'de doldurup yeniden başlatın. Backend çalışıyorsa PostgreSQL kapalı olabilir: `docker compose ps` |
+| "Beklenmeyen bir hata oluştu." | PostgreSQL çalışmıyor ya da tablolar oluşturulmamış | `docker compose up -d --wait`, sonra `backend/` içinde `uv run alembic upgrade head` |
 
 Windows'ta frontend terminalinde `ECONNRESET` görünürse `main`'in güncel olduğundan emin olup `npm run dev`'i yeniden başlatın. Sürerse backend'i `uv run uvicorn kovan.main:create_app --factory --http h11 --timeout-keep-alive 30` ile açın.
 
@@ -241,7 +243,8 @@ Strateji: **[docs/test-strategy.md](docs/test-strategy.md)** · Hikayeler ve kab
 ```bash
 cd backend
 uv run pytest --cov                    # testler + kapsam (Docker kapalıysa entegrasyon testleri atlanır, CI'da zorunlu)
-uv run ruff check . ../eval && uv run ruff format --check . ../eval   # lint + biçim (CI gibi eval/ dahil)
+uv run ruff check . ../eval              # lint (CI gibi eval/ dahil)
+uv run ruff format --check . ../eval     # biçim
 uv run mypy                            # tip kontrolü (strict)
 uv run lint-imports                    # mimari katman kuralları
 
