@@ -30,7 +30,7 @@ Tüm kimlikler **UUID v4** (Qdrant nokta kimlikleri hariç, bkz. Chunk). Tüm za
 | --- | --- | --- | --- | --- |
 | `id` | UUID | Benzersiz kimlik | `3f1c…` | — |
 | `email` | Text | Giriş e-postası, küçük harfe çevrilerek saklanır | `ayse@ornek.com` | R-01 |
-| `display_name` | Text | Görünen ad | `Ayşe Y.` | 2–50 karakter |
+| `display_name` | Text | Görünen ad | `Ayşe Y.` | Kırpıldıktan sonra 2–50 karakter |
 | `password_hash` | Text | Argon2id hash | `$argon2id$v=19$…` | R-02; asla dışarı verilmez |
 | `created_at` | Timestamp | Kayıt zamanı | — | — |
 

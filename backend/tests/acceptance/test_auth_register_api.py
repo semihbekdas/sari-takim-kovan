@@ -108,6 +108,24 @@ def test_register_with_too_short_display_name_returns_validation_error(
     ]
 
 
+@pytest.mark.parametrize("display_name", ["   ", " A "], ids=["yalniz-bosluk", "kirpinca-kisa"])
+def test_register_with_blank_display_name_returns_validation_error(
+    fake_client: TestClient, display_name: str
+) -> None:
+    # Görünen ad kırpılarak denetlenir; yalnızca boşluktan oluşan ad kabul edilmez (#103, Ö3).
+    response = fake_client.post(REGISTER_URL, json={**VALID_BODY, "display_name": display_name})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "body.display_name"
+
+
+def test_register_trims_the_display_name(fake_client: TestClient) -> None:
+    response = fake_client.post(REGISTER_URL, json={**VALID_BODY, "display_name": "  Ayşe Y.  "})
+
+    assert response.status_code == 201
+    assert response.json()["display_name"] == "Ayşe Y."
+
+
 @pytest.mark.integration
 @pytest.mark.parametrize(
     "raw_body",
@@ -115,8 +133,9 @@ def test_register_with_too_short_display_name_returns_validation_error(
         '{"email": "a\\u0000@ornek.com", "password": "gizli-sifre", "display_name": "Ayşe"}',
         '{"email": "a@ornek.com", "password": "gizli-sifre", "display_name": "Ay\\u0000se"}',
         '{"email": "a@ornek.com", "password": "gizli-sifre", "display_name": "Ay\\ud800se"}',
+        '{"email": "a@ornek.com", "password": "gizli-\\ud800-sifre", "display_name": "Ayşe"}',
     ],
-    ids=["e-postada-nul", "adda-nul", "adda-surrogate"],
+    ids=["e-postada-nul", "adda-nul", "adda-surrogate", "sifrede-surrogate"],
 )
 def test_register_with_unstorable_characters_returns_422(
     db_client: TestClient, raw_body: str
