@@ -55,8 +55,9 @@ export function safeReturnPath(value: string | null): string {
     return "/";
   }
   const origin = window.location.origin;
-  const url = new URL(value, origin);
-  if (url.origin !== origin) {
+  // "//" gibi çözülemeyen adreslerde `new URL` hata fırlatır; ana sayfaya düşülür (#103, Ö4).
+  const url = URL.parse(value, origin);
+  if (url === null || url.origin !== origin) {
     return "/";
   }
   if (url.pathname === LOGIN_PATH || url.pathname === REGISTER_PATH) {
