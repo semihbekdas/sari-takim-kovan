@@ -9,7 +9,12 @@ import { useMemo } from "react";
 
 import { getPageTree } from "../../api/pages";
 import { PAGE_TREE_KEY } from "../pages/groupPages";
-import { isAllowedLink, MAX_HEADING_LEVEL, tooDeepHeadingIds } from "./contentRules";
+import {
+  disallowedLinkFixes,
+  isAllowedLink,
+  MAX_HEADING_LEVEL,
+  tooDeepHeadingIds,
+} from "./contentRules";
 import { mentionItems, PageTitlesContext, pageTitles } from "./pageTitles";
 import { editorSchema, type EditorBlocks } from "./schema";
 
@@ -21,8 +26,8 @@ interface PageEditorProps {
 /**
  * BlockNote editörü. Her değişiklikte güncel blok dizisini `onChange` ile bildirir. `@` yazınca
  * kullanıcının sayfaları önerilir; liste ayrı istek atmadan sol menünün ağacından gelir.
- * Yapıştırılan içerik de backend kurallarına uydurulur (R-06): http/https dışındaki bağlantılar
- * düz metin kalır, 4–6. seviye başlıklar 3. seviyeye iner.
+ * Yapıştırılan ya da bağlantı penceresinden eklenen içerik de backend kurallarına uydurulur (R-06):
+ * http/https dışındaki bağlantılar düz metin kalır, 4–6. seviye başlıklar 3. seviyeye iner.
  */
 export function PageEditor({ initialContent, onChange }: Readonly<PageEditorProps>) {
   const editor = useCreateBlockNote({
@@ -39,6 +44,14 @@ export function PageEditor({ initialContent, onChange }: Readonly<PageEditorProp
     if (tooDeep.length > 0) {
       // Düzeltme yeni bir değişiklik olarak bu fonksiyonu tekrar çağırır; kaydedilen o olur.
       for (const id of tooDeep) editor.updateBlock(id, { props: { level: MAX_HEADING_LEVEL } });
+      return;
+    }
+    const badLinks = disallowedLinkFixes(editor.document);
+    if (badLinks.length > 0) {
+      // Bağlantı penceresinden eklenen `mailto:` vb. de düz metne iner (#102, U1).
+      for (const { id, content } of badLinks) {
+        editor.updateBlock(id, { content: content as EditorBlocks[number]["content"] });
+      }
       return;
     }
     onChange(editor.document);
