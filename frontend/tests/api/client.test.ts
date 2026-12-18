@@ -104,17 +104,27 @@ describe("apiRequest", () => {
 
   it("uses UNKNOWN_ERROR when the error body is not in the API format", async () => {
     mockFetch(
-      new Response("<html>Bad Gateway</html>", {
-        status: 502,
+      new Response("<html>Internal Server Error</html>", {
+        status: 500,
         headers: { "X-Request-ID": "r2" },
       }),
     );
 
     const error = await catchApiError(apiRequest("/health"));
 
-    expect(error.status).toBe(502);
+    expect(error.status).toBe(500);
     expect(error.code).toBe(UNKNOWN_ERROR);
     expect(error.requestId).toBe("r2");
+  });
+
+  it("uses NETWORK_ERROR when the proxy cannot reach the backend (502)", async () => {
+    // Vite, backend kapalıysa ya da bağlantı koparsa gövdesiz 502 döner (#103).
+    mockFetch(new Response("", { status: 502, headers: { "Content-Type": "text/plain" } }));
+
+    const error = await catchApiError(apiRequest("/auth/register", { method: "POST" }));
+
+    expect(error.code).toBe(NETWORK_ERROR);
+    expect(error.message).toBe("Sunucuya ulaşılamadı.");
   });
 
   it("uses NETWORK_ERROR when the server cannot be reached", async () => {
