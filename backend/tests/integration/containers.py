@@ -14,6 +14,8 @@ import pytest
 from docker.errors import DockerException
 
 REQUIRE_DOCKER_ENV = "KOVAN_REQUIRE_DOCKER"
+# İstemci kütüphanesiyle (qdrant-client 1.20) aynı minor sürüm; docker-compose da bunu kullanır.
+QDRANT_IMAGE = "qdrant/qdrant:v1.20.2"
 
 
 def require_docker() -> None:

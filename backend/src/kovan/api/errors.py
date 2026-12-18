@@ -1,7 +1,7 @@
 """Tüm hataların tek bir JSON formatına çevrilmesi (docs/architecture.md § 7).
 
 Format:
-    {"error": {"code": "...", "message": "...", "rule": "R-05" | null, "request_id": "..."}}
+    {"error": {"code": "...", "message": "...", "rule": "R-03" | null, "request_id": "..."}}
 
 Stack trace, SQL veya iç hata mesajı istemciye asla gönderilmez; yalnızca loglanır.
 """
@@ -30,6 +30,7 @@ _STATUS_BY_ERROR_TYPE: tuple[tuple[type[Exception], int], ...] = (
 )
 
 _HTTP_ERRORS: dict[int, tuple[str, str]] = {
+    400: ("BAD_REQUEST", "İstek okunamadı."),
     404: ("NOT_FOUND", "Kaynak bulunamadı."),
     405: ("METHOD_NOT_ALLOWED", "Bu HTTP yöntemi desteklenmiyor."),
 }

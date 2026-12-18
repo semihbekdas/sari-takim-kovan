@@ -372,3 +372,14 @@
 - **Yapay zekanın hataları / eksikleri:** İlk denemede backend henüz açılmadan istek attığı için iki durumu yanlış ölçtü; loga bakınca anlaşılıp deneme tekrarlandı. `ECONNRESET` macOS'ta yeniden üretilemedi, yalnızca bağlantıyı kimin kapattığı ölçüldü.
 - **Bizim müdahalemiz:** Özlem'in Windows'ta bulduğu Vite ayarı temel alındı. Nedenin açık tutulan bağlantılar değil, varsayılan ayarda bağlantıyı backend'in kapatması olduğu ölçülerek açıklama düzeltildi.
 - **Ders çıkarımı:** Farklı nedenleri tek mesajla göstermek kullanıcıyı da geliştiriciyi de yanıltıyor; ortam sorunu ile uygulama hatası ayırt edilebilmeli.
+
+### 2026-12-18 — İkinci bağımsız inceleme ve backend bulguları (İP-C, #100, PR #123)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5), dört alt ajan
+- **Amaç:** Teslimden önce `main` ile açık PR'ların birleşik hâlini ikinci kez, birbirinden bağımsız dört gözle incelemek: kurulum ve ekran, backend, frontend, belgeler ve teslim. Bulguların İP-C ve ortak backend kısmını düzeltmek.
+- **Prompt (özet):** Her ajana yalnızca kendi alanı, salt okuma kuralı ve "bilinen sınırları hata sayma" ölçüsü verildi; şüphelenilen her hatanın geçici bir testle doğrulanması istendi. 17 Aralık'ta çalıştı.
+- **Sonuç:** Yetki, veri sızıntısı ya da repoda sır bulunmadı. Bulgular #102 ve #103'e yazıldı. Bu PR'da: `create_app`'in kurduğu zinciri gerçek PostgreSQL ve Qdrant ile sınayan uçtan uca test, 200 karakterden uzun başlığın parça yolunda kısaltılması (B7), okunamayan gövdeye Türkçe 400, OpenAI `length` bitiş nedeninin testi, belgelerin kodla eşleştirilmesi.
+- **Kararlar:** Silinen sayfanın vektör temizliği 5 denemede başarısız olursa yeniden denenmemesi koda dokunmadan ADR-005'e bilinen sınır olarak yazıldı; sonuçlar PostgreSQL'den doğrulandığı için aramada görünmüyor.
+- **Yapay zekanın hataları / eksikleri:** Uçtan uca testte bekleme süresini önce 0 verdi; ayar sıfırdan büyük olmak zorunda olduğu için test kurulumda düştü. Testi ilk hâlinde AC-06.2'ye bağladı; test Qdrant'taki vektörlerin silindiğini değil aramadan düştüğünü sınadığı için AC-10.4 olarak düzeltildi.
+- **Bizim müdahalemiz:** Ajanların ana bulguları kodda ve yeniden denenerek doğrulandı; bağlantı penceresi hatası iki ajanın ayrı ayrı bulmasıyla kesinleşti. Uçtan uca testin gerçekten koruduğu, `main.py`'de üç bağlantı ayrı ayrı bozularak denendi.
+- **Ders çıkarımı:** Parçaları tek tek sınayan 400 test, parçaların yanlış bağlanmasını görmüyordu; tek bir uçtan uca test bu boşluğu kapattı.

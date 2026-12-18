@@ -172,10 +172,16 @@ source_modules = ["kovan.api"]
 forbidden_modules = ["kovan.infrastructure"]
 
 [[tool.importlinter.contracts]]
+name = "Infrastructure, API katmanını kullanamaz"
+type = "forbidden"
+source_modules = ["kovan.infrastructure"]
+forbidden_modules = ["kovan.api"]
+
+[[tool.importlinter.contracts]]
 name = "İç katmanlar framework ve dış kütüphanelerden bağımsız"
 type = "forbidden"
 source_modules = ["kovan.domain", "kovan.application"]
-forbidden_modules = ["fastapi", "pydantic", "sqlalchemy", "structlog", "qdrant_client", "openai", "anthropic"]
+forbidden_modules = ["fastapi", "pydantic", "sqlalchemy", "qdrant_client", "openai", "anthropic"]  # kısaltıldı
 ```
 
 2. **Review kontrol listesi:** "Yeni kod doğru katmanda mı? Router'da iş kuralı var mı?"
