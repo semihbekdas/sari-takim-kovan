@@ -56,8 +56,13 @@ class AuthService:
         edilmeyecek kadar uzun bir şifre hiç hash'lenmez: Hash maliyetli olduğu için çok uzun
         şifrelerle sunucuyu yormak mümkün olmasın.
         """
-        # Saklanamayan karakterli e-postayla kayıt olunamaz; veritabanına hiç sorulmaz (B4).
-        if len(password) > MAX_PASSWORD_LENGTH or not is_storable_text(email):
+        # Saklanamayan karakterli e-posta ya da şifreyle kayıt olunamaz; veritabanına ve
+        # Argon2'ye hiç sorulmaz (#103, B4, Ö2).
+        if (
+            len(password) > MAX_PASSWORD_LENGTH
+            or not is_storable_text(email)
+            or not is_storable_text(password)
+        ):
             raise AuthenticationError(INVALID_CREDENTIALS_MESSAGE, code="INVALID_CREDENTIALS")
         user = self._users.get_by_email(canonical_email(email))
         password_hash = user.password_hash if user else self._dummy_hash

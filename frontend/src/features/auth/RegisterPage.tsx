@@ -54,7 +54,7 @@ export function RegisterPage() {
       <form className="auth__form" onSubmit={handleSubmit} noValidate>
         <AuthInput
           name="display_name"
-          label="Görünen ad"
+          label="Görünen ad (en az 2 karakter)"
           type="text"
           autoComplete="name"
           error={errors?.fields.display_name}

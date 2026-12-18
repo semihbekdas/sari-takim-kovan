@@ -89,7 +89,9 @@ def test_forbidden_types_are_rejected(blocks: object) -> None:
 
 
 @pytest.mark.ac("AC-04.4")
-@pytest.mark.parametrize("href", ["javascript:alert(1)", "ftp://ornek.com", ""])
+@pytest.mark.parametrize(
+    "href", ["javascript:alert(1)", "ftp://ornek.com", "", "http://[sunucu-adresi]/api"]
+)
 def test_link_that_is_not_http_or_https_is_rejected(href: str) -> None:
     assert_rejected([{"type": "paragraph", "content": [{"type": "link", "href": href}]}])
 
@@ -204,8 +206,10 @@ def test_sections_of_empty_content_are_empty() -> None:
         [{"type": "paragraph", "props": {"textColor": float("nan")}}],
         [{"type": "paragraph", "props": {"textColor": float("inf")}}],
         [{"type": "paragraph", "props": {"\udfff": "default"}}],
+        [{"type": "\ud800"}],
+        [{"type": "paragraph", "content": [{"type": "\ud800"}]}],
     ],
-    ids=["nul", "surrogate", "nan", "sonsuz", "anahtarda-surrogate"],
+    ids=["nul", "surrogate", "nan", "sonsuz", "anahtarda-surrogate", "blok-turu", "satir-ici-tur"],
 )
 def test_values_that_cannot_be_stored_are_rejected(blocks: object) -> None:
     assert_rejected(blocks)

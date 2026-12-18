@@ -181,3 +181,14 @@ def test_login_with_unstorable_email_returns_generic_401(db_client: TestClient, 
 
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"
+
+
+@pytest.mark.integration
+def test_login_with_unstorable_password_returns_generic_401(db_client: TestClient) -> None:
+    # Şifre Argon2'ye UTF-8 olarak verilir; tek başına surrogate 500 yerine 401 almalı (#103, Ö2).
+    body = f'{{"email": "{EMAIL}", "password": "gizli-\\ud800-sifre"}}'
+
+    response = db_client.post(LOGIN_URL, content=body, headers={"content-type": "application/json"})
+
+    assert response.status_code == 401
+    assert response.json()["error"]["code"] == "INVALID_CREDENTIALS"

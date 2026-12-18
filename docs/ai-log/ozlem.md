@@ -161,3 +161,13 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Oturum düştükten sonra yazılan son değişiklik yine kaydedilemiyor; giriş yapınca sayfa sunucudaki son sürümle açılıyor. Bu, oturumu olmayan bir isteği kaydetmemenin doğal sonucu, ayrıca çözülmedi.
 - **Bizim müdahalemiz:** Değişikliği göndermeden önce sohbette okudum; Umut'un aynı dosyayı değiştiren PR'ları merge olana kadar bekletmeye karar verdim.
 - **Ders çıkarımı:** Ortak bir hata işleyiciye (MutationCache) güvenen kod, API'yi doğrudan çağıran yerleri kaçırabiliyor; böyle yerlerde aynı işleyiciyi elle çağırmak gerekiyor.
+
+### 2026-12-17 — Özlem: ikinci incelemenin kod bulguları (#103, Ö1–Ö4)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Semih'in #103'teki ikinci incelemesinde benim alanıma düşen dört kod bulgusunu düzeltmek: köşeli parantezli bağlantının 500 vermesi (Ö1), şifrede ve blok türü adında tek başına surrogate'ın hâlâ 500 vermesi (Ö2), yalnızca boşluktan oluşan görünen adın kabul edilmesi (Ö3), `/giris?donus=//` ile girişte "Beklenmeyen bir hata" çıkması (Ö4).
+- **Prompt (özet):** "Ö1–Ö4'ü #103'teki önerilere göre düzelt; her biri için önce kırmızı test yaz, PostgreSQL'li testleri de çalıştır. PR başlığında 'fix: #103' kullanma, issue erken kapanmasın."
+- **Sonuç:** Ö1: `urlsplit`'in `ValueError`'ı yakalanıyor, bağlantı 422 `CONTENT_INVALID` alıyor. Ö2: Kayıtta şifre de saklanabilir metin olarak denetleniyor (422); girişte böyle bir şifre Argon2'ye gitmeden genel 401 alıyor; tür hata mesajlarında ad `!r` ile yazıldığı için yanıt yazılırken düşmüyor. Ö3: Görünen ad kırpılıp 2–50 karakter olarak denetleniyor, etikete "(en az 2 karakter)" eklendi. Ö4: `safeReturnPath` çözülemeyen adreste hata fırlatmak yerine ana sayfaya düşüyor. Yeni testlerin hepsi önce kırmızı yandı; backend 411, frontend 165 test geçiyor.
+- **Yapay zekanın hataları / eksikleri:** İlk test çalıştırmasında Docker kapalı olduğu için PostgreSQL'li testler atlanmıştı ve şifre bulgusunun kırmızısı görünmedi; Docker açılıp testler yeniden çalıştırılınca görüldü.
+- **Bizim müdahalemiz:** Bu iş için push öncesi onay adımını kaldırdım, değişiklikleri PR'da inceledim.
+- **Ders çıkarımı:** Bir hata sınıfını (500 veren karakterler) düzeltirken aynı değerin geçtiği bütün yolları (kayıt, giriş, hata mesajı) baştan listelemek gerekiyor; ilk düzeltmede iki yol kaçmıştı.

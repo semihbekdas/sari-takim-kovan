@@ -124,7 +124,7 @@ def _check_block(block: dict[str, Any], depth: int) -> None:
         raise _invalid(f"Bloklar en fazla {MAX_BLOCK_DEPTH} kat iç içe olabilir.")
     block_type = block.get("type")
     if not _is_one_of(block_type, ALLOWED_BLOCK_TYPES):
-        raise _invalid(f"İzin verilmeyen blok türü: {block_type}")
+        raise _invalid(f"İzin verilmeyen blok türü: {block_type!r}")
     props = _as_dict(block.get("props", {}), "Blok özellikleri")
     if block_type == "heading" and not _is_one_of(props.get("level"), ALLOWED_HEADING_LEVELS):
         raise _invalid("Başlık seviyesi 1, 2 veya 3 olmalı.")
@@ -136,7 +136,7 @@ def _check_block(block: dict[str, Any], depth: int) -> None:
 def _check_inline(item: dict[str, Any]) -> None:
     item_type = item.get("type")
     if not _is_one_of(item_type, ALLOWED_INLINE_TYPES):
-        raise _invalid(f"İzin verilmeyen satır içi tür: {item_type}")
+        raise _invalid(f"İzin verilmeyen satır içi tür: {item_type!r}")
     if item_type == "link":
         _check_link(item)
     if item_type == "pageMention":
@@ -144,12 +144,19 @@ def _check_inline(item: dict[str, Any]) -> None:
 
 
 def _check_link(link: dict[str, Any]) -> None:
-    scheme = urlsplit(str(link.get("href", ""))).scheme.lower()
-    if scheme not in ALLOWED_LINK_SCHEMES:
+    if _link_scheme(str(link.get("href", ""))) not in ALLOWED_LINK_SCHEMES:
         raise _invalid("Bağlantılar yalnızca http veya https olabilir.")
     for part in _as_list(link.get("content", []), "Bağlantı içeriği"):
         if _as_dict(part, "Bağlantı metni").get("type") != "text":
             raise _invalid("Bağlantının içinde yalnızca metin olabilir.")
+
+
+def _link_scheme(href: str) -> str:
+    """Bağlantının şeması; çözümlenemeyen adres (ör. `http://[sunucu]/`) boş sayılır (#103, Ö1)."""
+    try:
+        return urlsplit(href).scheme.lower()
+    except ValueError:
+        return ""
 
 
 def _flatten(blocks: list[dict[str, Any]]) -> list[dict[str, Any]]:

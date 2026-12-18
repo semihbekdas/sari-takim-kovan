@@ -99,7 +99,7 @@ describe("login screen", () => {
 
 describe("register screen", () => {
   async function fillRegisterForm(password: string) {
-    await userEvent.type(screen.getByLabelText("Görünen ad"), "Özlem");
+    await userEvent.type(screen.getByLabelText("Görünen ad (en az 2 karakter)"), "Özlem");
     await userEvent.type(screen.getByLabelText("E-posta"), "ozlem@ornek.com");
     await userEvent.type(screen.getByLabelText(/^Şifre/), password);
     await userEvent.click(screen.getByRole("button", { name: "Kayıt ol" }));

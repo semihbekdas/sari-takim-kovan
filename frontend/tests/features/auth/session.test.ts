@@ -25,6 +25,9 @@ describe("safeReturnPath", () => {
     ["/\t/kotu.com", "/"],
     ["/\\/kotu.com", "/"],
     ["kotu.com", "/"],
+    // `new URL("//")` hata fırlatıyordu; giriş başarılı olsa da "Beklenmeyen hata" çıkıyordu (#103, Ö4).
+    ["//", "/"],
+    ["///", "/"],
     ["/pages/abc?x=1#bolum", "/pages/abc?x=1#bolum"],
     ["/kayit", "/"],
     ["/giris", "/"],
