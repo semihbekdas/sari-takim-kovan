@@ -32,7 +32,7 @@
 - **Bizim müdahalemiz:** Uygulamayı backend kapalıyken ve açıkken elle denedim. `same-origin` düzeltmesi #10'da yapılacak.
 - **Ders çıkarımı:** Kalite kapısı düşünce önce kendi kodumu değil, analizin neyi ölçtüğünü kontrol etmek gerekiyor.
 
-### 2026-11-25 — Umut: sayfa domain'i (#9, 1/3, PR #31)
+### 2026-11-25 — Umut: sayfa domain'i (#9, 1/5, PR #31)
 - **Kim:** Umut
 - **Araç / model:** Claude (claude.ai)
 - **Amaç:** `pages` tablosu `users`'a (#11) bağlı olduğu için #9'u 3 PR'a bölmek; ilk PR'da veritabanından bağımsız `Page` aggregate'ini yazmak.
@@ -42,7 +42,7 @@
 - **Bizim müdahalemiz:** Testleri ve CI kontrollerini (ruff, mypy, lint-imports, pytest) kendi bilgisayarımda çalıştırıp sonuçları okudum; PR'ı "Closes" değil "Part of #9" ile açtım ki #9 erken kapanmasın.
 - **Ders çıkarımı:** Bağımlılığı olan büyük bir işi, bağımlılık gerektirmeyen parçadan başlayarak bölmek beklerken de ilerlemeyi sağlıyor.
 
-### 2026-11-26 — Umut: pages tablosu ve repository (#9, 2/3)
+### 2026-11-26 — Umut: pages tablosu ve repository (#9, 2/5)
 - **Kim:** Umut
 - **Araç / model:** Claude (claude.ai)
 - **Amaç:** `pages` tablosunu Özlem'in `users` tablosunun (#34) üstüne kurmak; sayfaları veritabanına yazan/okuyan repository'yi ve Semih'in #23'te önerdiği "her test geri alınan işlem içinde" fixture'ını eklemek.
@@ -52,7 +52,7 @@
 - **Bizim müdahalemiz:** Testleri kendi bilgisayarımda Docker ile çalıştırdım; PR'ı #34'e bağlı olduğunu belirterek açtım.
 - **Ders çıkarımı:** Başkasının dalının üstüne çalışırken önce o dalın hangi `main`'e dayandığına bakmak gerekiyor.
 
-### 2026-11-27 — Umut: sayfa oluşturma ve görüntüleme API'si (#9, 3/4)
+### 2026-11-27 — Umut: sayfa oluşturma ve görüntüleme API'si (#9, 3/5)
 - **Kim:** Umut
 - **Araç / model:** Claude (claude.ai)
 - **Amaç:** Özlem'in giriş PR'ı (#38) gelince `POST /pages` ve `GET /pages/{id}`'yi `CurrentUser` üzerine kurmak; breadcrumb'ı (AC-05.2) eklemek.
@@ -62,7 +62,7 @@
 - **Bizim müdahalemiz:** #37 ve #38'i Claude ile birlikte inceledim; #37'de Sonar'ı düşüren aynı ifade karşılaştırmasını (S1764) Özlem'e yazdım. Testleri kendi bilgisayarımda Docker ile çalıştırdım.
 - **Ders çıkarımı:** PR'ı baştan uç nokta bazında küçük planlamak, sonradan bölmekten kolay.
 
-### 2026-11-27 — Umut: sayfa kaydetme API'si (#9, 4/4)
+### 2026-11-27 — Umut: sayfa kaydetme API'si (#9, 4/5)
 - **Kim:** Umut
 - **Araç / model:** Claude (claude.ai)
 - **Amaç:** 3. parçadan 400 satır sınırı yüzünden ayrılan `PUT /pages/{id}`'yi eklemek.
@@ -78,7 +78,7 @@
 - **Amaç:** #9'un son maddesi `GET /pages/tree`: sol menü için kullanıcının silinmemiş sayfaları, `has_children` ve kardeşlerin Türkçe alfabetik sırası (AC-05.1).
 - **Prompt (özet):** "#9'da başka ne kaldı? Ağacı hazırla."
 - **Sonuç:** `PageRepository.tree` (`ORDER BY title COLLATE "tr-x-icu"`, alt sayfa kontrolü `EXISTS` ile, en fazla 1000 sayfa), `PageService.tree`, `/pages/tree` uç noktası (`/{page_id}`'den önce tanımlı). 2 entegrasyon + 1 kabul testi; 401 testine ağaç da eklendi.
-- **Yapay zekanın hataları / eksikleri:** 4. parçayı "4/4" diye adlandırdı; issue'daki listeyi kontrol etmeden #9'un bittiğini varsaymıştı. Issue'yu birlikte okuyunca ağacın eksik olduğu çıktı.
+- **Yapay zekanın hataları / eksikleri:** 4. parçayı "4/4" diye adlandırdı (başlıklar 15 Aralık'ta 1/5 … 5/5 olarak düzeltildi, #100); issue'daki listeyi kontrol etmeden #9'un bittiğini varsaymıştı. Issue'yu birlikte okuyunca ağacın eksik olduğu çıktı.
 - **Bizim müdahalemiz:** #9'u açıp yapılacaklar listesini PR'larla karşılaştırdım; Türkçe sıralamanın (Cam < Çay < Işık < İz) testte gerçekten denendiğini kontrol ettim; testleri kendi bilgisayarımda çalıştırdım.
 - **Ders çıkarımı:** "Bitti" demeden önce issue'daki "Bitti sayılır" listesine madde madde bakmak gerekiyor.
 
@@ -221,3 +221,33 @@
 - **Yapay zekanın hataları / eksikleri:** Testin ilk hâlinde başlık seviyesine erişim TypeScript'te tip hatası verdi; Vitest bunu yakalamadığı için yalnızca `tsc -b` ile görüldü ve düzeltildi. jsdom'da `ClipboardEvent` olmadığı için yapıştırma testi önce hiç çalışmadı; `tests/setup.ts`'e yer tutucu eklendi.
 - **Bizim müdahalemiz:** Testlerin hatayı gerçekten yakaladığı, düzeltme tek tek geri alınarak denendi: `isValidLink` kaldırılınca 2, başlık düzeltmesi kaldırılınca 1 test kırmızı oluyor.
 - **Ders çıkarımı:** Şemada yalnızca 1–3. seviye başlık tanımlamak menüyü sınırlıyor ama yapıştırmayı sınırlamıyor; kurallar içeriğin editöre girdiği her yolda uygulanmalı.
+
+### 2026-12-15 — Umut: Kayıt hatası, 409 sonrası yenileme ve sayfa açma (#102, F3, F4, F6, F7, F8)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** #100'deki son incelemenin orta ve düşük önemli bulguları: Ağ ya da sunucu hatasından sonra değişikliğin kaybolması (F3), editörün önbellekteki eski sürümle açılması (F4), "409'da yenile" testinin yenilemeyi sınamaması (F6), adres satırındaki geçersiz sayfa kimliğiyle uygulamanın çökmesi (F7), arka plandaki tazeleme başarısız olunca açık editörün ekrandan kalkması (F8).
+- **Prompt (özet):** "#102'deki bulguları önce kırmızı testle, küçük PR'lara bölerek düzelt."
+- **Sonuç:** İki PR (#113, #114). Her birinde önce kırmızı testler, sonra düzeltme. F3: Hata 409 değilse değişiklik "gönderilmedi" sayılıyor. F4: Sayfa her açılışta tazeleniyor, editör yalnızca tazelenmiş veriyle kuruluyor. F7: Kimlik UUID değilse istek atılmıyor. F8: Veri varsa hata yerine sayfa gösteriliyor.
+- **Yapay zekanın hataları / eksikleri:** F6 için yazılan gerçekçi test (sayfayı uygulamadaki gibi önbellekten okuyan panel) beklenmedik şekilde kırmızı çıktı ve gerçek bir hatayı gösterdi: Yenilemeden sonra editör yine eski sürümle kuruluyordu, çünkü önbellek güncellense de bileşene gelen sayfa henüz eskiydi. Bu, F6'nın "test yenilemeyi sınamıyor" bulgusunun arkasındaki asıl hataydı; yenilemede güncel hâl önbellekten okunarak düzeltildi. Ayrıca F7 düzeltmesi, eski testlerde sayfa kimliği olarak kullanılan "n", "v", "abc" gibi değerleri geçersiz kıldı; bu testler gerçek UUID'lerle güncellendi. Workspace'te bir önceki dalın commit'lenmemiş dosyaları yeni dala taşınmıştı; paketlemeden önce fark edilip ayıklandı.
+- **Bizim müdahalemiz:** Testlerin hatayı gerçekten yakaladığı, düzeltmeler tek tek geri alınarak denendi. `tests/main.test.tsx` benim bilgisayarımda iki kez 5 sn sınırını aştı; bunu fark edip ayrı bir düzeltme istedim (#115).
+- **Ders çıkarımı:** Bileşeni tek başına deneyen bir test, uygulamadaki veri akışını (önbellek ve bileşen güncellemesinin sırası) göremeyebilir; testi gerçek kullanıma yakın kurmak gizli hatayı ortaya çıkardı.
+
+### 2026-12-15 — Umut: Çıkıştan önce kayıt, çift tıklama, silme onayında odak (#102, F9, F10, F12)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** #100'deki düşük önemli bulgular: Yazdıktan sonraki 1 sn içinde çıkış yapılınca son değişikliğin kaybolması (F9), alt sayfa "+" düğmesine çift tıklamanın iki sayfa açması (F10), "Sayfayı sil"e basınca klavye odağının kaybolması (F12). Ek olarak Windows'ta zaman aşımına uğrayan `main.test.tsx`.
+- **Prompt (özet):** "Kalan küçük bulguları da kırmızı testle düzelt; diğer açık PR'larla çakışmasın."
+- **Sonuç:** PR #115. F9: Çıkış önce açık editörlerin bekleyen kayıtlarını gönderiyor ve bitmesini bekliyor (`flushPendingSaves`). F10: Oluşturma sürerken "+" düğmeleri kapalı. F12: Onay açılınca odak "Vazgeç"e, vazgeçince "Sayfayı sil"e geçiyor. `main.test.tsx`'in süre sınırı yalnızca o test için 15 sn yapıldı.
+- **Yapay zekanın hataları / eksikleri:** İlk denemede kullanılan bir TypeScript yazımı ESLint'in `no-invalid-void-type` kuralına takıldı; lint'te görülüp düzeltildi. F9'da "süren bir kaydın bitmesini bekleme" kısmını sınayan ayrı bir test yok; mevcut test yalnızca bekleyen değişikliğin çıkıştan önce gittiğini doğruluyor.
+- **Bizim müdahalemiz:** Dört PR'ın (#112–#115) birlikte merge edilmiş hâli de denendi: çakışma yok, 159 frontend testi geçiyor.
+- **Ders çıkarımı:** Aynı dosyalara dokunan küçük PR'ları birlikte merge edilmiş hâliyle önceden denemek, sırayla merge ederken sürpriz çakışmaları önlüyor.
+
+### 2026-12-15 — Umut: Sprint 4 kapanışı, README ve PLAN (#104)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** Sprint 4 ve kod dondurma bitince hocanın gördüğü yerlerdeki eskimiş satırları güncellemek: README'nin başındaki durum satırı, PLAN § 7'deki Sprint 4 satırı ve README § 11'e Sprint 4'te gerçekten yaşanan zorluklar.
+- **Prompt (özet):** "#104'ü hazırla; PR listesini ve zorlukları git geçmişinden ve ai-log'dan doğrula."
+- **Sonuç:** README durum satırı Sprint 5 (kararlılık haftası) olarak güncellendi. PLAN § 7'de Sprint 4 "✅ Bitti (13 Ara)" oldu ve 7–13 Aralık arasında merge edilen PR'lar `git log` ile listelendi; Sprint 5 "Devam ediyor" yapıldı. § 11'e üç satır eklendi: Docker olmadan kapsamın düşük görünmesi (#98), belgelerin yapılmayan özellikleri anlatması (#96) ve aynı kişinin paralel PR'larının ai-log'da çakışması.
+- **Yapay zekanın hataları / eksikleri:** ai-log çakışması satırında önce "11–13 Aralık" yazdı; çakışan merge commit'lerinin tarihlerine bakınca hepsinin 11 Aralık olduğu görüldü ve düzeltildi. Hazırlarken workspace'te önceki dalın commit'lenmemiş dosyaları kalmıştı; fark edilip temizlendi.
+- **Bizim müdahalemiz:** Çakışma sayısını tahmin etmek yerine `git merge-tree` ile dallara `main`'in alındığı merge'ler tek tek yeniden denendi; `docs/ai-log/semih.md`'de en az beş çakışma doğrulandı. Diğer iki satırın sayıları Semih'in ai-log kayıtlarından alındı.
+- **Ders çıkarımı:** Bir zorluğu "olmuştu" diye yazmadan önce kanıtını git geçmişinde bulmak, satırın hem doğru hem savunulabilir olmasını sağlıyor.

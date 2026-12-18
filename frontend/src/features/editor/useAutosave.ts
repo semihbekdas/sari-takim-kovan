@@ -3,12 +3,24 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError } from "../../api/client";
 import { updatePage, type Page } from "../../api/pages";
+import { invalidateSessionOn401 } from "../auth/session";
 import { PAGE_TREE_KEY } from "../pages/groupPages";
 
 /** Yazma durduktan sonra kaydetmeden önce beklenen süre (ADR-007, AC-04.1). */
 export const AUTOSAVE_DELAY_MS = 1000;
 
 export type SaveStatus = "idle" | "pending" | "saving" | "saved" | "conflict" | "error";
+
+/** Açık editörlerin "bekleyen değişikliği hemen gönder ve bitmesini bekle" işlevleri. */
+const flushers = new Set<() => Promise<void>>();
+
+/**
+ * Bekleyen bütün değişiklikleri hemen gönderir ve kayıtların bitmesini bekler. Çıkış yapmadan
+ * önce çağrılır; yoksa son değişiklik oturum kapandıktan sonra gönderilip kaybolurdu (#100, F9).
+ */
+export async function flushPendingSaves(): Promise<void> {
+  await Promise.all([...flushers].map((flush) => flush()));
+}
 
 /**
  * Otomatik kaydetme: Başlık ya da içerik her değiştiğinde sayaç yeniden başlar; yazma 1 sn durunca
@@ -29,6 +41,7 @@ export function useAutosave(page: Page) {
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const saving = useRef(false);
   const stopped = useRef(false);
+  const finished = useRef<Promise<void>>(Promise.resolve());
 
   const save = useCallback(async () => {
     clearTimeout(timer.current);
@@ -36,6 +49,10 @@ export function useAutosave(page: Page) {
       return; // süren kayıt bitince döngü yeni değişikliği de gönderir
     }
     saving.current = true;
+    let finish: (() => void) | undefined;
+    finished.current = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
     while (dirty.current && !stopped.current) {
       dirty.current = false;
       setStatus("saving");
@@ -56,10 +73,14 @@ export function useAutosave(page: Page) {
         // çıkarken yeniden gönderilir. 409'da kayıt bilerek durur (AC-04.3).
         dirty.current = !stopped.current;
         setStatus(stopped.current ? "conflict" : "error");
+        // `updatePage` doğrudan çağrıldığı için MutationCache'in 401 işleyicisi burada çalışmaz;
+        // oturum düştüyse kullanıcı giriş ekranına gönderilsin (AC-02.4, #103 F2).
+        invalidateSessionOn401(queryClient, error);
         break;
       }
     }
     saving.current = false;
+    finish?.();
   }, [page.id, queryClient]);
 
   const schedule = useCallback(() => {
@@ -95,6 +116,16 @@ export function useAutosave(page: Page) {
     saveRef.current = save;
   }, [save]);
   useEffect(() => () => void saveRef.current(), []);
+  useEffect(() => {
+    const flush = async () => {
+      await saveRef.current();
+      await finished.current; // süren bir kayıt varsa onun da bitmesi beklenir
+    };
+    flushers.add(flush);
+    return () => {
+      flushers.delete(flush);
+    };
+  }, []);
 
   return { status, onChange, onTitleChange };
 }

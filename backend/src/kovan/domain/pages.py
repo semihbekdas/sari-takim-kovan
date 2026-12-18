@@ -12,6 +12,7 @@ from uuid import UUID, uuid4
 
 from kovan.domain.content import PageContent
 from kovan.domain.errors import ConflictError, DomainRuleError
+from kovan.domain.text import is_storable_text
 
 MAX_TITLE_LENGTH = 200
 UNTITLED = "Adsız"
@@ -27,10 +28,15 @@ class IndexStatus(StrEnum):
 
 
 def normalize_title(raw: str | None) -> str:
-    """R-03: Başlık kırpılır; boşsa "Adsız" olur; 200 karakterden uzunsa reddedilir."""
+    """R-03: Başlık kırpılır; boşsa "Adsız" olur; 200 karakterden uzunsa ya da saklanamayan
+    karakter içeriyorsa reddedilir."""
     title = (raw or "").strip()
     if not title:
         return UNTITLED
+    if not is_storable_text(title):
+        raise DomainRuleError(
+            "Başlıkta geçersiz karakter var.", rule_code="R-03", code="TITLE_INVALID"
+        )
     if len(title) > MAX_TITLE_LENGTH:
         raise DomainRuleError(
             f"Başlık en fazla {MAX_TITLE_LENGTH} karakter olabilir.",

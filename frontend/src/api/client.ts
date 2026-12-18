@@ -48,6 +48,7 @@ export class ApiError extends Error {
 
 /** Sunucuya hiç ulaşılamadığında (ağ yok, backend kapalı) kullanılan kod. */
 export const NETWORK_ERROR = "NETWORK_ERROR";
+const NETWORK_ERROR_MESSAGE = "Sunucuya ulaşılamadı.";
 /** Hata gövdesi beklenen biçimde değilse (ör. proxy'nin HTML hata sayfası) kullanılan kod. */
 export const UNKNOWN_ERROR = "UNKNOWN_ERROR";
 
@@ -81,7 +82,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     if (error instanceof DOMException && error.name === "AbortError") {
       throw error; // iptal edilen istek hata sayılmaz; TanStack Query bunu kendisi yönetir
     }
-    throw new ApiError(0, NETWORK_ERROR, "Sunucuya ulaşılamadı.");
+    throw new ApiError(0, NETWORK_ERROR, NETWORK_ERROR_MESSAGE);
   }
 
   if (!response.ok) {
@@ -102,6 +103,10 @@ async function toApiError(response: Response): Promise<ApiError> {
       requestId: request_id,
       details,
     });
+  }
+  if (response.status === 502) {
+    // Backend 502 dönmez; bu yanıt, backend'e ulaşamayan aradaki sunucudan (Vite proxy'si) gelir.
+    return new ApiError(response.status, NETWORK_ERROR, NETWORK_ERROR_MESSAGE);
   }
   return new ApiError(response.status, UNKNOWN_ERROR, "Beklenmeyen bir hata oluştu.", {
     requestId: response.headers.get("X-Request-ID"),

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 
 import { login, register, type Registration } from "../../api/auth";
@@ -8,17 +8,23 @@ import { toFormErrors } from "./formErrors";
 import { PasswordStrengthMeter } from "./PasswordStrengthMeter";
 import { LOGIN_PATH } from "./session";
 
-/** Kayıt olur ve hemen giriş yapar; kullanıcı ikinci kez şifre yazmak zorunda kalmaz. */
-async function registerAndLogin(registration: Registration): Promise<void> {
-  await register(registration);
-  await login({ email: registration.email, password: registration.password, remember_me: true });
-}
-
 /** Kayıt ekranı (US-01). Hatalar ilgili alanın altında gösterilir (AC-01.3). */
 export function RegisterPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [password, setPassword] = useState("");
+  // Kayıt olup girişte düşersek tekrar denemede yalnızca giriş yapılır; yoksa "zaten kayıtlı" çıkar (F11).
+  const registeredEmail = useRef<string | null>(null);
+
+  /** Kayıt olur ve hemen giriş yapar; kullanıcı ikinci kez şifre yazmak zorunda kalmaz. */
+  async function registerAndLogin(registration: Registration): Promise<void> {
+    if (registeredEmail.current !== registration.email) {
+      await register(registration);
+      registeredEmail.current = registration.email;
+    }
+    await login({ email: registration.email, password: registration.password, remember_me: true });
+  }
+
   const mutation = useMutation({
     mutationFn: registerAndLogin,
     onSuccess: async () => {

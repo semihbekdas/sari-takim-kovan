@@ -2,11 +2,13 @@
 
 import copy
 import json
+import math
 from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlsplit
 
 from kovan.domain.errors import DomainRuleError
+from kovan.domain.text import is_storable_text
 
 ALLOWED_BLOCK_TYPES = frozenset(
     {
@@ -39,6 +41,7 @@ class PageContent:
 
     def __init__(self, blocks: object) -> None:
         checked = _check_blocks(blocks, depth=1)
+        _check_storable(checked)
         size = len(json.dumps(checked, ensure_ascii=False).encode("utf-8"))
         if size > MAX_CONTENT_BYTES:
             raise _invalid("İçerik 512 KB'tan büyük olamaz.")
@@ -72,6 +75,21 @@ class PageContent:
 
 def _invalid(message: str) -> DomainRuleError:
     return DomainRuleError(message, rule_code="R-06", code="CONTENT_INVALID")
+
+
+def _check_storable(value: object) -> None:
+    """Saklanamayan metin ya da sayı (NaN, sonsuz) 500 yerine 422 olsun; `props` dahil her yer."""
+    if isinstance(value, str) and not is_storable_text(value):
+        raise _invalid("İçerikte geçersiz karakter var.")
+    if isinstance(value, float) and not math.isfinite(value):
+        raise _invalid("İçerikte geçersiz sayı var.")
+    if isinstance(value, dict):
+        for key, item in value.items():
+            _check_storable(key)
+            _check_storable(item)
+    if isinstance(value, list):
+        for item in value:
+            _check_storable(item)
 
 
 def _as_list(value: object, name: str) -> list[Any]:

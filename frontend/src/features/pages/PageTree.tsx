@@ -37,6 +37,7 @@ export function PageTree() {
         isPending={tree.isPending}
         error={tree.error}
         nodes={tree.data}
+        creating={create.isPending}
         onAddChild={(parentId) => create.mutate(parentId)}
       />
     </nav>
@@ -47,10 +48,11 @@ interface TreeBodyProps {
   isPending: boolean;
   error: Error | null;
   nodes: TreeNode[] | undefined;
+  creating: boolean;
   onAddChild: (parentId: string) => void;
 }
 
-function TreeBody({ isPending, error, nodes, onAddChild }: Readonly<TreeBodyProps>) {
+function TreeBody({ isPending, error, nodes, creating, onAddChild }: Readonly<TreeBodyProps>) {
   if (isPending) {
     return <p className="page-tree__message">Sayfalar yükleniyor…</p>;
   }
@@ -65,17 +67,26 @@ function TreeBody({ isPending, error, nodes, onAddChild }: Readonly<TreeBodyProp
   if (nodes === undefined || nodes.length === 0) {
     return <p className="page-tree__message">Henüz sayfa yok.</p>;
   }
-  return <TreeLevel parentId={null} groups={groupByParent(nodes)} onAddChild={onAddChild} />;
+  return (
+    <TreeLevel
+      parentId={null}
+      groups={groupByParent(nodes)}
+      creating={creating}
+      onAddChild={onAddChild}
+    />
+  );
 }
 
 interface TreeLevelProps {
   parentId: string | null;
   groups: Map<string | null, TreeNode[]>;
+  /** Oluşturma sürerken "+" düğmeleri kapalı; çift tıklama iki sayfa açmasın (F10). */
+  creating: boolean;
   onAddChild: (parentId: string) => void;
 }
 
 /** Bir sayfanın alt sayfaları; her alt sayfa kendi alt sayfalarını yine bu bileşenle çizer. */
-function TreeLevel({ parentId, groups, onAddChild }: Readonly<TreeLevelProps>) {
+function TreeLevel({ parentId, groups, creating, onAddChild }: Readonly<TreeLevelProps>) {
   const nodes = groups.get(parentId) ?? [];
   return (
     <ul className="page-tree">
@@ -89,13 +100,19 @@ function TreeLevel({ parentId, groups, onAddChild }: Readonly<TreeLevelProps>) {
               type="button"
               className="page-tree__add"
               aria-label={`${node.title} altına sayfa ekle`}
+              disabled={creating}
               onClick={() => onAddChild(node.id)}
             >
               +
             </button>
           </div>
           {node.has_children && (
-            <TreeLevel parentId={node.id} groups={groups} onAddChild={onAddChild} />
+            <TreeLevel
+              parentId={node.id}
+              groups={groups}
+              creating={creating}
+              onAddChild={onAddChild}
+            />
           )}
         </li>
       ))}

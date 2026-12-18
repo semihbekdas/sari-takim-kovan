@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** 🛠️ Geliştirme, Sprint 4 (7 – 13 Ara; **13 Aralık'ta kod donar**). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Sırada: kod dondurma (13 Aralık) ve sunum. Bu README her sprint sonunda güncellenir.
+> **Durum:** 🧪 Kararlılık haftası, Sprint 5 (14 – 20 Ara). **Kod 13 Aralık'ta dondu;** yeni özellik eklenmiyor, yalnızca elle uçtan uca deneme, bağımsız son inceleme, hata düzeltme ve sunum hazırlığı yapılıyor. `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Sırada: sunum provaları ve teslim (21 – 25 Aralık). Bu README her sprint sonunda güncellenir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -197,11 +197,12 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 **Gereksinimler:** Python 3.12 + [uv](https://docs.astral.sh/uv/) (backend) · Docker (PostgreSQL ve Qdrant `docker compose` ile çalışır; entegrasyon testleri de Docker kullanır) · Node.js 22 LTS (frontend). Yerel yapay zeka modeli **gerekmez**.
 
 ```bash
-git clone https://github.com/semihbekdas/sari-takim-kovan.git && cd sari-takim-kovan
+git clone https://github.com/semihbekdas/sari-takim-kovan.git
+cd sari-takim-kovan
 cp .env.example .env                 # varsayılan: fake yapay zeka modu (anahtarsız)
 # .env içindeki JWT_SECRET'ı doldurun (boşsa backend açılmaz):
-#   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
-docker compose up -d                 # PostgreSQL + Qdrant (durum: docker compose ps)
+#   uv run --no-project python -c "import secrets; print(secrets.token_urlsafe(32))"
+docker compose up -d --wait          # PostgreSQL + Qdrant; ikisi de hazır olunca biter (durum: docker compose ps)
 
 cd backend
 uv sync                              # Python 3.12 yoksa uv kendisi indirir
@@ -210,7 +211,8 @@ uv run uvicorn kovan.main:create_app --factory --reload
 # API: http://localhost:8000/api/v1/health · Swagger: http://localhost:8000/api/docs
 # /api/v1/health/ready: PostgreSQL ve Qdrant çalışıyorsa 200, biri ulaşılamazsa 503
 
-cd ../frontend                       # ikinci bir terminalde
+# İkinci bir terminalde, repo kökünden:
+cd frontend
 npm install
 npm run dev                          # http://localhost:5173 (/api istekleri backend'e yönlenir)
 ```
@@ -218,6 +220,15 @@ npm run dev                          # http://localhost:5173 (/api istekleri bac
 Uygulamayı dolu bir hesapla denemek için `eval/seed_demo.py` 15 kurgusal sayfayı yükler; komut ve örnek sorular [eval/README.md](eval/README.md#demo-hesabı) içinde.
 
 Gerçek yapay zeka için `.env` içinde `CHAT_PROVIDER`, `EMBEDDING_PROVIDER`, model adları ve API anahtarları doldurulur ([architecture.md § 8](docs/architecture.md#8-yapılandırma)). **`.env` asla commit'lenmez.**
+
+**Kayıt ya da giriş çalışmazsa** ekrandaki mesaja göre:
+
+| Mesaj | Neden | Çözüm |
+| --- | --- | --- |
+| "Sunucuya ulaşılamadı." | Backend çalışmıyor ya da henüz açılmadı (ilk açılış 10–15 saniye sürebilir) | Backend terminaline bakın. `JWT_SECRET` hatası varsa `.env`'de doldurup yeniden başlatın. Backend çalışıyorsa PostgreSQL kapalı olabilir: `docker compose ps` |
+| "Beklenmeyen bir hata oluştu." | PostgreSQL çalışmıyor ya da tablolar oluşturulmamış | `docker compose up -d --wait`, sonra `backend/` içinde `uv run alembic upgrade head` |
+
+Windows'ta frontend terminalinde `ECONNRESET` görünürse `main`'in güncel olduğundan emin olup `npm run dev`'i yeniden başlatın. Sürerse backend'i `uv run uvicorn kovan.main:create_app --factory --http h11 --timeout-keep-alive 30` ile açın.
 
 ## 9. Testler
 
@@ -234,7 +245,8 @@ Strateji: **[docs/test-strategy.md](docs/test-strategy.md)** · Hikayeler ve kab
 ```bash
 cd backend
 uv run pytest --cov                    # testler + kapsam (Docker kapalıysa entegrasyon testleri atlanır, CI'da zorunlu)
-uv run ruff check . ../eval && uv run ruff format --check . ../eval   # lint + biçim (CI gibi eval/ dahil)
+uv run ruff check . ../eval              # lint (CI gibi eval/ dahil)
+uv run ruff format --check . ../eval     # biçim
 uv run mypy                            # tip kontrolü (strict)
 uv run lint-imports                    # mimari katman kuralları
 
@@ -309,6 +321,9 @@ npm run typecheck                      # tsc --noEmit (strict)
 | 13 | Sonar'ın frontend testlerini test dosyası sayması için eklenen `sonar.test.inclusions` ayarı etkisizdi. PR analizinde yalnızca değişen dosyalar göründüğü için bu ancak `main`'deki analizde (tarayıcı logundaki "etkisi yok" uyarısıyla) anlaşıldı | Etkisiz ayar kaldırıldı, açıklama gerçek duruma göre yazıldı. Frontend o tarihte kapsam dışı olduğu için kalite kapısı etkilenmedi; 11 Aralık'tan beri test dosyaları kapsam hesabından ayrıca çıkarılıyor (#98) | PR #73, #78, ai-log |
 | 14 | Dependabot'un ilk güvenlik PR'ı (#77) merge edilemedi: Dependabot PR'larına normal secret'lar verilmediği için CI'da Sonar adımı atlanıyor, dal korumasındaki zorunlu Sonar kontrolü hiç gelmiyordu | Sonar token'ı Dependabot secret'ı olarak da tanımlandı ve CI'daki istisna kaldırıldı; Dependabot PR'ları da dal korumasını atlamadan aynı kontrollerden geçiyor | PR #78 |
 | 15 | Yapay zeka aynı klasörde yalnızca büyük/küçük harfle ayrılan iki dosya oluşturdu (`PageTree.tsx` bileşeni ve `pageTree.ts` yardımcısı). Linux'ta çalışan CI'da sorun yoktu; Windows dosya adlarında büyük/küçük harf ayırmadığı için iki dosyayı aynı saydı ve testler geliştiricinin bilgisayarında 7 hatayla düştü | Yardımcı dosya `groupPages.ts` olarak yeniden adlandırıldı; testler Windows'ta da geçti | PR #46, ai-log |
+| 16 | Hoca projeyi kendi değerlendirme aracında Docker olmadan çalıştırınca 57 entegrasyon testi hata verdi ve bu testlerin sınadığı kod kapsam dışında kaldı: CI'da %99,1 olan backend kapsamı Docker olmadan %93 çıktı. Sayfa servisi ve sayfa API'si yalnızca gerçek PostgreSQL ile sınanıyordu (%47 ve %69) | Sayfa API'sinin kabul testleri iki depoyla çalışıyor (gerçek PostgreSQL ve bellek içi depo); Docker olmayan ortamda entegrasyon testleri hata yerine atlanıyor, bizim CI'da zorunlu. Kapsam için dosya hariç tutulmadı. Frontend kapsamı da ölçülmeye başlandı ve Sonar'a gidiyor | PR #98, ai-log |
+| 17 | Belgelerin ilk sürümleri planlama aşamasında yapay zekayla yazılmıştı ve planlanan her şeyi "olacakmış" gibi anlatıyordu; yapılmayan uç noktalar (8 uç nokta, 429, `mode=keyword`, `session_id`) kod dondurmaya kadar belgelerde duruyordu | Tasarım belgelerinden çıkarılıp `api-contract.md`'nin sonunda tek bir "Yapılmayanlar" tablosunda toplandı; ihtiyaç belgelerinde (OZELLIKLER, user-stories) silinmeyip "yapılmadı" diye işaretlendi. Kodda hep boş dönen `session_id` alanı da kaldırıldı | PR #96, ai-log |
+| 18 | ai-log kişi başına ayrıldıktan sonra da (8. satır) aynı kişinin aynı anda açık birden çok PR'ı kendi dosyasının sonuna yazdığı için PR'lar birbiriyle çakıştı: 11 Aralık'ta paralel dört PR'da `main` dala alınırken en az beş kez `docs/ai-log/semih.md`'de çakışma çıktı | Çakışmalar dala `main` alınarak elle çözüldü. Sprint 5'te aynı kişinin paralel PR'larında ai-log kayıtları, kod PR'ları merge edildikten sonra ayrı bir PR'da toplandı | PR #95–#98, #116 |
 
 ## 12. Ders Kriterlerinin Karşılanması
 

@@ -141,3 +141,23 @@
 - **Yapay zekanın hataları / eksikleri:** Belgelerin koddan farklı olduğu yerleri (yapılmayan uç noktalar, `mode=keyword`) Semih'in açık PR'ı (#96) zaten düzelttiği için bu PR'a almadı; ikisi aynı satırları değiştirip çakışmasın diye. Sonar'ın genel A derecelerini ve GitHub güvenlik uyarılarını erişimi olmadığı için kendisi göremedi.
 - **Bizim müdahalemiz:** Sonar sayfasındaki genel dereceleri ve GitHub'daki güvenlik uyarıları sekmesini kendim açıp kontrol ettim. Bağlantıları telefondan tıklayarak denedim.
 - **Ders çıkarımı:** "Kanıt" sütunundaki düz yazı hoca için kanıt değil; tıklanabilir bağlantı olunca kontrolü kolaylaşıyor.
+
+### 2026-12-15 — Özlem: son incelemedeki giriş, kayıt ve arama bulguları (#103)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Semih'in #103'e yazdığı, benim alanıma düşen bulguları düzeltmek: F5 (başarısız arama tekrar denenemiyor), F11 (kayıt sonrası giriş düşerse "zaten kayıtlı"), F12 (arama mesajları ekran okuyucuya duyurulmuyor), B3 (süresi dolmuş oturum testi süreyi sınamıyor), B4 (saklanamayan karakterler 500 veriyor).
+- **Prompt (özet):** "#103'teki bulguları oku, her biri için önce kırmızı yanan test yaz, sonra düzelt. F2 Umut'un açık PR'larıyla aynı dosyaya dokunuyorsa bekle. B4'te başlık ve içerik dışında aynı hatanın olduğu başka yer var mı, gerçek PostgreSQL ile dene."
+- **Sonuç:** F5: aynı metinle "Ara"ya basınca arama yeniden çalışıyor. F11: kayıt başarılıysa tekrar denemede yalnızca giriş yapılıyor. F12: "Aranıyor…" ve "sonuç yok" `role="status"`, hata `role="alert"`. B3: test kayıtlı kullanıcıya süresi dolmuş token veriyor; süre kontrolü kapatılınca artık kırmızı yanıyor. B4: başlıkta ve içerikte (`props` dahil) NUL karakteri, tek başına surrogate ve `NaN`/sonsuz sayı 422 dönüyor (`TITLE_INVALID`, `CONTENT_INVALID`). Aynı hata kayıtta (e-posta, görünen ad) ve girişte (e-posta) da vardı; onlar da 422/401 oldu. Bütün yeni testler önce kırmızı yandı; PostgreSQL'li testlerde eskiden 500 döndüğü görüldü. F2, Umut'un #113 ve #115'i aynı dosyayı değiştirdiği için ayrı PR'da yapılacak.
+- **Yapay zekanın hataları / eksikleri:** B3 testinde ilk denemede eski çerez silinmediği için test yanlış sebeple kırmızı yandı; `cookies.clear()` eklenince düzeldi. B4'ün kabul testinde satırı kısaltırken bir an satır içi öğenin `type` alanını sildi, bu durumda test hatayı yanlış sebeple (tür eksik) yakalayacaktı; geri alındı.
+- **Bizim müdahalemiz:** Düzeltmeleri göndermeden önce sohbette okudum; kayıt ve girişteki ek düzeltmeyi kendi alanım olduğu için aynı PR'a almaya karar verdim. F2'yi Umut'un PR'ları merge olana kadar beklettim.
+- **Ders çıkarımı:** Bellekteki sahte depoyla çalışan testler veritabanının reddettiği değerleri yakalamıyor; bu tür hatalar ancak gerçek PostgreSQL'li testte görünüyor.
+
+### 2026-12-17 — Özlem: otomatik kayıtta oturum düşünce giriş ekranına dönüş (#103, F2)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Semih'in #103'teki F2 bulgusu: Oturumun süresi dolunca ya da başka sekmede çıkış yapılınca açık sayfadaki otomatik kayıt 401 alıyor, ekranda yalnızca "Kaydedilemedi" görünüyor ve kullanıcı giriş ekranına gönderilmiyordu.
+- **Prompt (özet):** "F2'yi Umut'un #113 ve #115'i merge olduktan sonra yap: önce kırmızı test, sonra `useAutosave`'deki hata yakalamada oturumu yeniden kontrol ettir. Yanıltıcı test adını da düzelt."
+- **Sonuç:** `useAutosave` kayıt hatasında `invalidateSessionOn401` çağırıyor; oturum düşmüşse mevcut akış (AC-02.4) kullanıcıyı giriş ekranına, girişten sonra da aynı sayfaya götürüyor. `EditorPanel.test.tsx`'e test eklendi (düzeltmeden önce kırmızıydı). `queryClient.test.ts`'deki "save or create gets 401" adı, yalnızca mutation'ları sınadığı için "a mutation gets 401" yapıldı. Yeni test `test-strategy.md` § 5'te AC-02.4 satırına eklendi.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı. Oturum düştükten sonra yazılan son değişiklik yine kaydedilemiyor; giriş yapınca sayfa sunucudaki son sürümle açılıyor. Bu, oturumu olmayan bir isteği kaydetmemenin doğal sonucu, ayrıca çözülmedi.
+- **Bizim müdahalemiz:** Değişikliği göndermeden önce sohbette okudum; Umut'un aynı dosyayı değiştiren PR'ları merge olana kadar bekletmeye karar verdim.
+- **Ders çıkarımı:** Ortak bir hata işleyiciye (MutationCache) güvenen kod, API'yi doğrudan çağıran yerleri kaçırabiliyor; böyle yerlerde aynı işleyiciyi elle çağırmak gerekiyor.

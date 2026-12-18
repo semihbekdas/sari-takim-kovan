@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { deletePage, type Page } from "../../api/pages";
@@ -13,6 +13,19 @@ export function DeletePageButton({ page }: Readonly<{ page: Page }>) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [confirming, setConfirming] = useState(false);
+  // Onay açılınca odak "Vazgeç"e, kapanınca "Sayfayı sil"e geçer; klavye ve ekran okuyucu
+  // kullanıcısı nerede olduğunu kaybetmez (F12). İlk çizimde odak taşınmaz.
+  const cancelButton = useRef<HTMLButtonElement>(null);
+  const deleteButton = useRef<HTMLButtonElement>(null);
+  const opened = useRef(false);
+  useEffect(() => {
+    if (confirming) {
+      opened.current = true;
+      cancelButton.current?.focus();
+    } else if (opened.current) {
+      deleteButton.current?.focus();
+    }
+  }, [confirming]);
   const remove = useMutation({
     mutationFn: () => deletePage(page.id),
     onSuccess: async () => {
@@ -26,7 +39,12 @@ export function DeletePageButton({ page }: Readonly<{ page: Page }>) {
 
   if (!confirming) {
     return (
-      <button type="button" className="page-delete" onClick={() => setConfirming(true)}>
+      <button
+        ref={deleteButton}
+        type="button"
+        className="page-delete"
+        onClick={() => setConfirming(true)}
+      >
         Sayfayı sil
       </button>
     );
@@ -37,7 +55,12 @@ export function DeletePageButton({ page }: Readonly<{ page: Page }>) {
       <button type="button" disabled={remove.isPending} onClick={() => remove.mutate()}>
         Sil
       </button>
-      <button type="button" disabled={remove.isPending} onClick={() => setConfirming(false)}>
+      <button
+        ref={cancelButton}
+        type="button"
+        disabled={remove.isPending}
+        onClick={() => setConfirming(false)}
+      >
         Vazgeç
       </button>
       {remove.isError && <p role="alert">Sayfa silinemedi.</p>}

@@ -1,3 +1,5 @@
+import { Agent } from "node:http";
+
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
@@ -8,7 +10,12 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": "http://localhost:8000",
+      "/api": {
+        target: "http://127.0.0.1:8000",
+        // Bağlantıyı yanıtı okuduktan sonra Vite kapatır. Varsayılan ayarda yanıtı gönderen backend
+        // kapatıyordu; Windows'ta yanıt okunmadan bağlantı kopabiliyordu (ECONNRESET, #103).
+        agent: new Agent({ keepAlive: false }),
+      },
     },
   },
   test: {

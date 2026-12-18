@@ -87,7 +87,7 @@ class Settings(BaseSettings):
         if len(value.get_secret_value().strip()) < MIN_JWT_SECRET_LENGTH:
             raise ValueError(
                 f"JWT_SECRET en az {MIN_JWT_SECRET_LENGTH} karakter olmalı. Üretmek için: "
-                'python3 -c "import secrets; print(secrets.token_urlsafe(32))"'
+                'uv run --no-project python -c "import secrets; print(secrets.token_urlsafe(32))"'
             )
         return value
 

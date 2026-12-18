@@ -26,7 +26,7 @@ describe("createQueryClient", () => {
     expect(retry(2, new Error("ağ hatası"))).toBe(false);
   });
 
-  it("checks the session again when a save or create gets 401 (AC-02.4)", async () => {
+  it("checks the session again when a mutation gets 401 (AC-02.4)", async () => {
     const client = createQueryClient();
     client.setQueryData(ME_KEY, { id: "u1" });
     const mutation = client.getMutationCache().build(client, {

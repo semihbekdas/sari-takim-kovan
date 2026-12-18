@@ -104,10 +104,10 @@ Sohbet **durumsuzdur**: Her soru bağımsız cevaplanır, soru ve cevaplar sakla
 | --- | --- | --- | --- | --- |
 | **R-01** | E-posta geçerli formatta ve büyük/küçük harf duyarsız olarak **benzersiz**dir. | `User`, DB unique index | 422 / 409 | Must |
 | **R-02** | Şifre 8–128 karakterdir; yalnızca Argon2id hash'i saklanır. | `AuthService` | 422 | Must |
-| **R-03** | Başlık kırpıldıktan sonra en fazla 200 karakterdir; boşsa **"Adsız"** olur. | `Page` | 422 | Must |
+| **R-03** | Başlık kırpıldıktan sonra en fazla 200 karakterdir; boşsa **"Adsız"** olur. NUL karakteri ya da tek başına surrogate içeremez (veritabanına yazılamaz). | `Page` | 422 | Must |
 | **R-04** | Üst sayfa aynı kullanıcıya ait olmalı ve silinmiş olmamalıdır. | `PageService` | 404 | Must |
 | **R-05** | Hiyerarşide **döngü olamaz**: Bir sayfa kendi altına veya alt sayfalarından birinin altına taşınamaz. | — | 422 | Should, yapılmadı (taşıma yok) |
-| **R-06** | İçerik yalnızca izin verilen blok ve satır içi türleri içerir; JSON boyutu ≤ **512 KB**; bloklar en fazla **20** kat iç içe olabilir. | `PageContent` | 422 | Must |
+| **R-06** | İçerik yalnızca izin verilen blok ve satır içi türleri içerir; JSON boyutu ≤ **512 KB**; bloklar en fazla **20** kat iç içe olabilir. Hiçbir yerinde (`props` dahil) NUL karakteri, tek başına surrogate ya da `NaN`/sonsuz sayı olamaz. | `PageContent` | 422 | Must |
 | **R-07** | Güncelleme, istemcinin gönderdiği `version` güncel sürüme eşitse yapılır (iyimser kilitleme). | `Page.update` | 409 | Must |
 | **R-08** | Silinen sayfa **alt sayfalarıyla birlikte** silinmiş işaretlenir; ağaçta, aramada ve sohbette görünmez. | `PageService.delete` | — | Must |
 | **R-09** | `@` bağlantısının hedefi içerikte durur. Hedef kullanıcının ağacında yoksa (silinmiş ya da başkasının sayfası) bağlantı "silinmiş sayfa" olarak gösterilir, başlığı gösterilmez ve açılmaz. Backend bahsin içindeki kimliği yorumlamaz, içerikle birlikte saklar. | `PageMentionLink` (frontend), `PageContent` | — | Must |
