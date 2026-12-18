@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ApiError } from "../../api/client";
 import { updatePage, type Page } from "../../api/pages";
+import { invalidateSessionOn401 } from "../auth/session";
 import { PAGE_TREE_KEY } from "../pages/groupPages";
 
 /** Yazma durduktan sonra kaydetmeden önce beklenen süre (ADR-007, AC-04.1). */
@@ -72,6 +73,9 @@ export function useAutosave(page: Page) {
         // çıkarken yeniden gönderilir. 409'da kayıt bilerek durur (AC-04.3).
         dirty.current = !stopped.current;
         setStatus(stopped.current ? "conflict" : "error");
+        // `updatePage` doğrudan çağrıldığı için MutationCache'in 401 işleyicisi burada çalışmaz;
+        // oturum düştüyse kullanıcı giriş ekranına gönderilsin (AC-02.4, #103 F2).
+        invalidateSessionOn401(queryClient, error);
         break;
       }
     }

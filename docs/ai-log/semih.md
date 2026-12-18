@@ -361,3 +361,14 @@
 - **Yapay zekanın hataları / eksikleri:** Kullanılmayan fonksiyonları silen ilk betik, dosyadaki son fonksiyonda dosyanın içeriğini iki kez yazdı. Lint hatalarıyla fark edildi; dosya geri alınıp fonksiyonlar sözdizimi ağacıyla (AST) silindi.
 - **Bizim müdahalemiz:** Blok türleri testinin gerçekten koruduğu, izin listesinden `codeBlock` geçici olarak çıkarılarak denendi; test kırmızı yandı.
 - **Ders çıkarımı:** "Her ihtimale karşı" yazılan kod, o özellik yapılmazsa okuyanı yanıltıyor. Kapsam kesildiğinde ilgili kod da temizlenmeli.
+
+### 2026-12-17 — Kayıt ve girişte "Beklenmeyen bir hata oluştu" (#103)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Ekip üyelerinin bilgisayarında kayıt ve girişin genel bir hata mesajıyla çalışmamasının nedenini bulmak ve düzeltmek.
+- **Prompt (özet):** Hatanın hangi durumlarda çıktığının tek tek denenerek gösterilmesi, Özlem'in #103'teki Windows bulgusunun da doğrulanması istendi.
+- **Sonuç:** Aynı mesajın beş ayrı nedeni olduğu görüldü: kapalı backend, boş `JWT_SECRET`, kapalı PostgreSQL, çalıştırılmamış Alembic ve Windows'ta kopan proxy bağlantısı. Vite proxy'si bağlantıyı artık yanıtı okuduktan sonra kendisi kapatıyor. Backend'e ulaşılamadığında "Sunucuya ulaşılamadı." yazıyor. README § 8'e sorun giderme tablosu eklendi.
+- **Kararlar:** Veritabanı kapalıyken dönen 500 değiştirilmedi; kullanıcıya iç ayrıntı verilmiyor, neden logda ve README'de. Kararlılık haftasında yeni hata kodu eklenmedi.
+- **Yapay zekanın hataları / eksikleri:** İlk denemede backend henüz açılmadan istek attığı için iki durumu yanlış ölçtü; loga bakınca anlaşılıp deneme tekrarlandı. `ECONNRESET` macOS'ta yeniden üretilemedi, yalnızca bağlantıyı kimin kapattığı ölçüldü.
+- **Bizim müdahalemiz:** Özlem'in Windows'ta bulduğu Vite ayarı temel alındı. Nedenin açık tutulan bağlantılar değil, varsayılan ayarda bağlantıyı backend'in kapatması olduğu ölçülerek açıklama düzeltildi.
+- **Ders çıkarımı:** Farklı nedenleri tek mesajla göstermek kullanıcıyı da geliştiriciyi de yanıltıyor; ortam sorunu ile uygulama hatası ayırt edilebilmeli.

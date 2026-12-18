@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "../../../src/api/client";
 import { getPage, updatePage, type Page } from "../../../src/api/pages";
+import { ME_KEY } from "../../../src/features/auth/session";
 import { EditorPanel } from "../../../src/features/editor/EditorPanel";
 import { PAGE_TREE_KEY } from "../../../src/features/pages/groupPages";
 import { AUTOSAVE_DELAY_MS } from "../../../src/features/editor/useAutosave";
@@ -170,6 +171,17 @@ describe("EditorPanel", () => {
 
     expect(screen.getByText("Kaydedilemedi")).toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("checks the session again when a save gets 401, so the user is sent to login (#103, F2)", async () => {
+    vi.mocked(updatePage).mockRejectedValue(new ApiError(401, "UNAUTHENTICATED", "Oturum yok."));
+    const { queryClient } = renderPanel();
+    queryClient.setQueryData(ME_KEY, { id: "u1" });
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+
+    expect(queryClient.getQueryState(ME_KEY)?.isInvalidated).toBe(true);
   });
 
   it("keeps a change that failed to save and sends it when leaving the page", async () => {
