@@ -49,3 +49,28 @@ it("saves a change made just before logging out while the session is still open 
   const [logoutOrder] = vi.mocked(logout).mock.invocationCallOrder;
   expect(saveOrder).toBeLessThan(logoutOrder ?? 0);
 });
+
+it("logs out only after the pending save has finished (#102, U7)", async () => {
+  let finishSave: (page: Page) => void = () => undefined;
+  vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
+  vi.mocked(getPageTree).mockResolvedValue([]);
+  vi.mocked(getPage).mockResolvedValue(PAGE);
+  vi.mocked(updatePage).mockReturnValue(
+    new Promise<Page>((resolve) => {
+      finishSave = resolve;
+    }),
+  );
+  vi.mocked(logout).mockResolvedValue(undefined);
+  renderApp(`/pages/${PAGE.id}`);
+
+  fireEvent.click(await screen.findByRole("button", { name: "yaz" }));
+  fireEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
+
+  await waitFor(() => expect(updatePage).toHaveBeenCalledTimes(1));
+  // Kayıt sürerken oturum kapanmaz; kapansaydı kayıt 401 alıp kaybolurdu.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(logout).not.toHaveBeenCalled();
+
+  finishSave({ ...PAGE, version: 2 });
+  await waitFor(() => expect(logout).toHaveBeenCalled());
+});
