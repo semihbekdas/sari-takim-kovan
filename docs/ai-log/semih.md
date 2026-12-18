@@ -383,3 +383,14 @@
 - **Yapay zekanın hataları / eksikleri:** Uçtan uca testte bekleme süresini önce 0 verdi; ayar sıfırdan büyük olmak zorunda olduğu için test kurulumda düştü. Testi ilk hâlinde AC-06.2'ye bağladı; test Qdrant'taki vektörlerin silindiğini değil aramadan düştüğünü sınadığı için AC-10.4 olarak düzeltildi.
 - **Bizim müdahalemiz:** Ajanların ana bulguları kodda ve yeniden denenerek doğrulandı; bağlantı penceresi hatası iki ajanın ayrı ayrı bulmasıyla kesinleşti. Uçtan uca testin gerçekten koruduğu, `main.py`'de üç bağlantı ayrı ayrı bozularak denendi.
 - **Ders çıkarımı:** Parçaları tek tek sınayan 400 test, parçaların yanlış bağlanmasını görmüyordu; tek bir uçtan uca test bu boşluğu kapattı.
+
+### 2026-12-18 — Sunumun planlardan çıkarılması (#105)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** Ders sunumu zorunlu tutmadığı için sunum ve prova işlerini plan ve kurallardan çıkarmak; yapılmamış bir iş gibi görünmesinler.
+- **Prompt (özet):** README, PLAN ve KURALLAR'da sunumdan söz eden yerlerin bulunup bugünkü duruma göre düzeltilmesi, ADR'lerin olduğu gibi bırakılması istendi.
+- **Sonuç:** PLAN'daki takvim, iş bölümü ve risk satırları, README'deki durum satırı ve ders kriterleri tablosu, KURALLAR § 11 güncellendi. #105 kapatıldı.
+- **Kararlar:** ADR'lerdeki "sunumda gösterilebilir" gibi gerekçeler karar anını kaydettiği için değiştirilmedi. KURALLAR § 11'in numarası, bağlantılar bozulmasın diye korundu.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı.
+- **Bizim müdahalemiz:** Değişiklik listesi PR'dan önce satır satır okundu.
+- **Ders çıkarımı:** Planda kalan ama yapılmayacak bir iş, dışarıdan bakana eksik gibi görünür; karar değişince belgeler de aynı gün güncellenmeli.

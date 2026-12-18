@@ -6,14 +6,14 @@
 
 ## 1. Hedef
 
-**13 Aralık 2026**'ya kadar tüm **Must** özellikleri, ders kriterlerinin hepsini karşılayacak kalitede bitirmek: Sonar A, testli, dokümante, dengeli ve zamana yayılmış commit geçmişi. Zaman kalırsa **Should** özellikleri eklemek. 14–25 Aralık yalnızca sunum hazırlığı ve hata düzeltme için ayrılmıştır. **Teslim: 25 Aralık 2026 (Cuma).**
+**13 Aralık 2026**'ya kadar tüm **Must** özellikleri, ders kriterlerinin hepsini karşılayacak kalitede bitirmek: Sonar A, testli, dokümante, dengeli ve zamana yayılmış commit geçmişi. Zaman kalırsa **Should** özellikleri eklemek. 14–25 Aralık yalnızca hata düzeltme ve teslim hazırlığı için ayrılmıştır. **Teslim: 25 Aralık 2026 (Cuma).**
 
 ## 2. Varsayımlar ve kısıtlar
 
 | Konu | Durum |
 | --- | --- |
 | Teslim | 25 Aralık 2026 (son gün). Kod dondurma 13 Aralık. |
-| Süre | 4 büyük sprint (16 Kasım – 13 Aralık) + Sprint 0 + kararlılık sprinti (Sprint 5, 14 – 20 Aralık) + sunum ve teslim (21 – 25 Aralık) |
+| Süre | 4 büyük sprint (16 Kasım – 13 Aralık) + Sprint 0 + kararlılık sprinti (Sprint 5, 14 – 20 Aralık) + teslim (21 – 25 Aralık) |
 | Ekip | 3 kişi; herkes yapay zeka destekli geliştirme yapacak |
 | Toplantılar | **Hafta sonu** (Cumartesi veya Pazar, ~45 dk) |
 | Yapay zeka | Bulut API (Claude / GPT / Gemini + embedding sağlayıcısı); geliştirme ve testler varsayılan olarak **fake** modda, API anahtarı gerekmez |
@@ -25,7 +25,7 @@
 
 İş yükü **eşit** dağıtıldı; paketler kabaca aynı büyüklükte tutuldu. Herkes üç tür iş alır:
 1. bir altyapı veya ortak servis işi,
-2. bir **dikey özellik paketi** (kendi backend'i, frontend'i, testi ve dokümanıyla; sunumda baştan sona anlatılabilir),
+2. bir **dikey özellik paketi** (kendi backend'i, frontend'i, testi ve dokümanıyla; sahibi baştan sona anlatabilir),
 3. zaman kalırsa bir Should işi (§ 4'teki kural).
 
 | Paket | Sahibi | Altyapı / ortak servis payı | Must | Should |
@@ -33,17 +33,17 @@
 | **İP-A Sayfalar & Editör** | **Umut** | docker-compose (PostgreSQL + Qdrant) + Alembic kurulumu, frontend iskeleti (Vite + React + TS, yönlendirme, ana yerleşim, API istemcisi) | Page aggregate (R-03, R-04, R-07, R-08), sayfa CRUD API'si, sol menü ağacı + breadcrumb, BlockNote editör (kısıtlı şema) + otomatik kaydetme + çakışma uyarısı (409), silme, `@` sayfa bağlantısı ve silinmiş sayfa gösterimi · F-05–F-10, F-15, F-17 | F-11 taşıma (R-05), F-12 çöp kutusu, F-13 son düzenlenenler |
 | **İP-B Kimlik, İçerik & Arama** | **Özlem** | Anlamsal arama uç noktası (R-12), Semih'in parça getirme servisini kullanarak | `PageContent` (R-06), kayıt/giriş/çıkış (ADR-008) + ekranları, chunking (ADR-009), anlamsal arama uç noktası + arama ekranı · F-01–F-03, F-19 | F-16 geri bağlantılar (R-09), F-18 kelime araması, F-04 rate limit, F-24 token loglama |
 | **İP-C Yapay Zeka** | **Semih** | Backend iskeleti (uv, FastAPI, katman klasörleri, import-linter sözleşmeleri, yapılandırma, hata formatı, port düzeni) · CI (GitHub Actions: lint + test + import-linter) + SonarQube Cloud | Yapay zeka adaptörleri + fake mod (ADR-006), Qdrant adaptörü, indeksleme döngüsü (R-10, R-11) + indeks durumu, parça getirme servisi, "Sayfalarına Sor" + kaynaklar (R-13) · F-20–F-23 | F-25 sohbet geçmişi |
-| **Ortak** | Herkes | — | RAG değerlendirme seti (herkes ~5 kurgusal sayfa + 7 soru yazar) ve seçilen embedding modelinin bu setle ölçülmesi (ADR-006), güvenlik gözden geçirmesi, eksik testler, README, sunum | — |
+| **Ortak** | Herkes | — | RAG değerlendirme seti (herkes ~5 kurgusal sayfa + 7 soru yazar) ve seçilen embedding modelinin bu setle ölçülmesi (ADR-006), güvenlik gözden geçirmesi, eksik testler, README | — |
 
 > **Kod dondurmada (13 Aralık 2026):** Must sütunundakilerin hepsi yapıldı. Should sütunundakilerin hiçbiri yapılmadı; süre Must'ların testlerine, değerlendirmeye ve belgelere ayrıldı.
 
-**Review düzeni:** Her PR'ı, PR'ı açan kişi dışındaki en az bir ekip üyesi inceler; review'lar dönüşümlü yapılır. Böylece herkes diğer modülleri de tanır ve sunumda onlarla ilgili sorulara da cevap verebilir.
+**Review düzeni:** Her PR'ı, PR'ı açan kişi dışındaki en az bir ekip üyesi inceler; review'lar dönüşümlü yapılır. Böylece herkes diğer modülleri de tanır ve onlarla ilgili sorulara da cevap verebilir.
 
 **Bağımlılıklar:** Backend iskeleti Sprint 1'in ilk günlerinde `main`'e girer, diğer backend işleri onun üzerine kurulur. Kimlik doğrulama bitene kadar sayfa API'si testlerde sabit bir test kullanıcısıyla geliştirilir. İskelet; katman yapısını, port düzenini (`application/ports/`), hata formatını ve sağlık uç noktalarını getirir. Her port, onu ilk kullanan özellikle birlikte eklenir (kullanılmayan kod commit'lenmez). Parça getirme (soruyu vektöre çevirme, Qdrant araması, silinmiş sayfaların elenmesi) tek yerde yazılır (Semih); anlamsal arama uç noktası (Özlem) ve "Sayfalarına Sor" aynı servisi kullanır. `users` tablosunun migration'ı Sprint 2'nin ilk PR'ıdır; `pages` migration'ı onun üzerine gelir.
 
 ## 4. Sprint takvimi
 
-Sprintler Pazartesi başlar, hafta sonu toplantısıyla biter. Takvim **4 büyük sprinte** sıkıştırıldı: kod **13 Aralık**'ta donar. Ardından gelen **Sprint 5** (14 – 20 Aralık) kararlılık haftasıdır: yeni özellik yoktur, yalnızca elle uçtan uca deneme, bağımsız son inceleme, hata düzeltme ve sunum hazırlığı yapılır. 21 – 25 Aralık sunum provaları ve teslimdir.
+Sprintler Pazartesi başlar, hafta sonu toplantısıyla biter. Takvim **4 büyük sprinte** sıkıştırıldı: kod **13 Aralık**'ta donar. Ardından gelen **Sprint 5** (14 – 20 Aralık) kararlılık haftasıdır: yeni özellik yoktur, yalnızca elle uçtan uca deneme, bağımsız son inceleme ve hata düzeltme yapılır. 21 – 25 Aralık sunum provaları ve teslimdir.
 
 | Sprint | Tarih | Umut (İP-A) | Özlem (İP-B) | Semih (İP-C) |
 | --- | --- | --- | --- | --- |
@@ -54,8 +54,8 @@ Sprintler Pazartesi başlar, hafta sonu toplantısıyla biter. Takvim **4 büyü
 | **4** Bitiş | 7 – 13 Ara | `@` sayfa bağlantısı (başlıklar sayfa ağacından) · README ekran görüntüleri | AC ↔ test tablosu · eksik AC testlerinin takibi | RAG değerlendirmesi ve parametre ayarı · README sonuçları |
 | | | **Ortak:** değerlendirme seti (Sprint 2) · güvenlik gözden geçirmesi (Sprint 3) · Sonar A, README (Sprint 4) · *(Should, zaman kalırsa)* kişi başı en fazla bir iş · **13 Ara: kod dondurma** | | |
 | **5** Kararlılık | 14 – 20 Ara | Sayfa ve editör ekranlarının elle uçtan uca denenmesi, bulunan hataların düzeltilmesi (#102) · Sprint 4 kapanışı (#104) | Giriş, kayıt ve arama ekranlarının elle denenmesi, bulunan hataların düzeltilmesi (#103) | Bağımsız son inceleme ve bulgularının düzeltilmesi (#100) · "Sayfalarına Sor" demo provası (#101) |
-| | | **Ortak:** sunum taslağı, demo senaryosu ve provalar (#105) · yalnızca hata düzeltme, yeni özellik yok | | |
-| **Sunum + teslim** | 21 – 25 Ara | En az 2 prova (≤ 25 dk), teslim öncesi son kontrol ve `v1.0` etiketi (#106) · **25 Ara: teslim** | | |
+| | | **Ortak:** yalnızca hata düzeltme, yeni özellik yok · sunum zorunlu tutulmadığı için yapılmadı (#105) | | |
+| **Teslim** | 21 – 25 Ara | Teslim öncesi son kontrol ve `v1.0` etiketi (#106) · **25 Ara: teslim** | | |
 
 **Kural:** Should işlerine ancak bütün Must'lar, testleri ve README bittikten sonra başlanır. Kişi başı en fazla bir Should işi alınır; katkı dengesi için öncelik o ana kadar commit'i az olan üyededir. 10 Aralık'tan sonra yeni Should işine başlanmaz. Sprint 4 bu yüzden büyük ölçüde tampondur.
 
@@ -74,7 +74,7 @@ Sprintler Pazartesi başlar, hafta sonu toplantısıyla biter. Takvim **4 büyü
 | --- | --- | --- | --- |
 | Süre kısa (~4 hafta), dönem sonu sınavlarıyla çakışma | Yüksek | Yüksek | Kod dondurma 13 Ara + 12 gün tampon; MoSCoW; Should'lar kesilebilir |
 | Kapsam şişmesi (Notion çok büyük) | Yüksek | Yüksek | "Won't" listesi; yeni özellik = toplantıda ekip onayı; 22 Kasım'da kapsam daraltıldı (§ 7) |
-| **Anlama borcu** (yapay zekanın yazdığı kodu kimse okumuyor) | Yüksek | Yüksek | Zorunlu review, PR'da "ne/neden" açıklaması, sunum provası (ders Bölüm 16) |
+| **Anlama borcu** (yapay zekanın yazdığı kodu kimse okumuyor) | Yüksek | Yüksek | Zorunlu review, PR'da "ne/neden" açıklaması, kişi başına ai-log (ders Bölüm 16) |
 | **API anahtarının public repoya sızması** | Orta | Yüksek | `.env` + `.gitignore`, GitHub push protection, CI'da gerçek anahtar yok, harcama limiti |
 | API maliyeti / ücretsiz kota bitmesi (429) | Orta | Orta | Fake mod varsayılan, düzenleme bitince indeksleme, harcama limiti, 429 → yeniden deneme |
 | Bulut sağlayıcı kesintisi demo sırasında | Düşük | Yüksek | Demo öncesi sağlık kontrolü; gerekirse `.env` ile ikinci sağlayıcıya geçiş; ekran kaydı yedeği |
@@ -92,7 +92,7 @@ Sprintler Pazartesi başlar, hafta sonu toplantısıyla biter. Takvim **4 büyü
 | 2 | ✅ Bitti (29 Kas) | `main`'de: `users` tablosu ve kayıt/giriş/çıkış API'si (PR #34, #37, #38), `PageContent` ve tür kontrolü (PR #21, #35), Page domain + `pages` tablosu + sayfa API'si ve ağaç uç noktası (PR #31, #36, #40, #41, #44), sol menü ve breadcrumb (PR #46, #47), chunking (PR #39), Qdrant adaptörü (PR #30), indeksleme servisi ve döngüsü (PR #33, #42), CI'a frontend kontrolleri (PR #32), Sonar analiz kapsamı düzeltmesi (PR #25), değerlendirme seti (PR #29, #43, #45; ölçüm sonuçları PR #64). Sprint 1'den kalan PR #22, #23, #24 25 Kasım'da merge edildi. **Kapsam daraltıldı (22 Kas).** Ölçüt: ders rehberindeki değerlendirme kriterleri ve P0007 tanımı (blok tabanlı sayfalar, sayfalar arası bağlantı, anlamsal arama, RAG). İkisinin de gerektirmediği işler ertelendi: Geri bağlantılar (F-16) ve kelime araması (F-18) Should'a, MCP server (F-26) ve Playwright testleri Could'a alındı; `/pages/titles` uç noktası ve `reindex` komutu plandan çıkarıldı. Embedding modeli seçildi: `text-embedding-3-small` (ADR-006). Kazanılan süre testlere ve Sprint 4 tamponuna ayrıldı |
 | 3 | ✅ Bitti (6 Ara) | `main`'de: BlockNote editör + otomatik kaydetme + çakışma uyarısı (PR #57, #58), silme (PR #59, #60), başlık düzenleme (PR #67), parça getirme servisi (PR #62) ve eski sürüm parçalarının elenmesi (PR #76), "Sayfalarına Sor" API'si ve ekranı (PR #63, #65), gerçek modelle ölçüm ve sohbet modeli kararı (PR #64), giriş/kayıt ekranları (PR #66), anlamsal arama API'si ve ekranı (PR #70, #71; review düzeltmeleri PR #75), güvenlik gözden geçirmesi (PR #69), CI'da frontend build'i ve paket güvenliği (PR #73), Sonar ayarı ve Dependabot PR'larında analiz (PR #78), belge tutarlılığı ve PR şablonu (PR #74), Sprint 2 kapanışı (PR #68), ai-log müdahale alanları (PR #72). Sprint 3 issue'larının hepsi (#48–#56, #61) kapandı. Sprint 4'e devreden: Dependabot güvenlik PR'ı (#77), 8 Aralık'ta merge edildi |
 | 4 | ✅ Bitti (13 Ara) | `main`'de: `@` sayfa bağlantısı (PR #91), "Sayfalarına Sor" ölçüm betiği (PR #88), son ölçüm ve README sonuçları (PR #93), kabul kriteri ↔ test tablosu (PR #89), tehdit modeline eksik satırlar (PR #92), Sprint 3 kapanışı (PR #90), README ekran görüntüleri (PR #94), README kanıt bağlantıları ve kod dondurmadaki test sayıları (PR #99, #109), zorluklar tablosuna satır (PR #108), README'de mimari alternatifleri ve yapay zeka kullanımı (PR #95), Docker olmadan ve frontend'de kapsam (PR #98), denetim bulgularından küçük düzeltmeler (PR #97), Sprint 5 planı (PR #107), Dependabot güvenlik güncellemesi (PR #77). Sprint 4 issue'larının hepsi (#79–#87) kapandı. Yapılmayan özelliklerin belgelerden çıkarılması (#86) kod dondurmadan önce onaylandı, 14 Aralık'ta merge edildi (PR #96). **13 Ara: kod donduruldu** |
-| 5 | ⏳ Devam ediyor (14 – 20 Ara) | Kararlılık: bağımsız son inceleme (#100), demo provası (#101), elle uçtan uca deneme (#102, #103), Sprint 4 kapanışı (#104), sunum hazırlığı (#105). Yeni özellik yok. Teslim öncesi son kontrol: #106 (21 – 25 Ara). |
+| 5 | ⏳ Devam ediyor (14 – 20 Ara) | Kararlılık: bağımsız son inceleme (#100), demo provası (#101), elle uçtan uca deneme (#102, #103), Sprint 4 kapanışı (#104). Sunum zorunlu tutulmadığı için #105 kapatıldı. Yeni özellik yok. Teslim öncesi son kontrol: #106 (21 – 25 Ara). |
 
 ## 8. Kriterlerin takibi
 

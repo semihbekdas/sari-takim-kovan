@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** 🧪 Kararlılık haftası, Sprint 5 (14 – 20 Ara). **Kod 13 Aralık'ta dondu;** yeni özellik eklenmiyor, yalnızca elle uçtan uca deneme, bağımsız son inceleme, hata düzeltme ve sunum hazırlığı yapılıyor. `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Sırada: sunum provaları ve teslim (21 – 25 Aralık). Bu README her sprint sonunda güncellenir.
+> **Durum:** 🧪 Kararlılık haftası, Sprint 5 (14 – 20 Ara). **Kod 13 Aralık'ta dondu;** yeni özellik eklenmiyor, yalnızca elle uçtan uca deneme, bağımsız son inceleme ve hata düzeltme yapılıyor. `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Sırada: teslim öncesi son kontrol ve teslim (21 – 25 Aralık). Bu README her sprint sonunda güncellenir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -185,7 +185,7 @@ Ders şartı: *"Kullanım şekli proje dokümantasyonunda açıkça belirtilmeli
 | Sohbet adresi boşken API anahtarı ve sorular ortamdaki başka bir adrese gidebiliyordu | Codex review'u | PR #20 |
 | Atıf temizleyen düzenli ifade 50.000 boşlukta 6 saniye sürüyordu | SonarQube Cloud | PR #63 |
 | Giriş ekranı kullanıcıyı başka bir siteye yönlendirebiliyordu (açık yönlendirme) | Ekip review'u | PR #66 |
-| Sohbet modeli olarak sunumdan önce kapatılacak bir model önerildi | Sağlayıcının resmî sayfasıyla kontrol | PR #64 |
+| Sohbet modeli olarak teslimden önce kapatılacak bir model önerildi | Sağlayıcının resmî sayfasıyla kontrol | PR #64 |
 | Ölçüm betiği, modelin cevap üretemediği durumu da doğru "bulamadım" sayıyordu | Codex review'u, testle sabitlendi | PR #88 |
 
 **Çalışma düzeni ve ai-log tarihleri:** İlk haftada (16–22 Kasım) belgeler ve bazı modüllerin ilk taslakları yapay zekayla birlikte hazırlandı. Bu taslaklar repoya toplu hâlde konmadı: Her biri planlandığı sprintte gözden geçirildi, testleri tamamlandı ve küçük PR'lar hâlinde review'dan geçerek merge edildi. ai-log'daki kayıt tarihi işin commit edildiği gündür. Taslağı daha önce hazırlanan işlerin bazı kayıtlarında taslağın tarihi ayrıca belirtilmiştir (ör. "Sayfalarına Sor" backend'i, #49).
@@ -315,7 +315,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | 9 | Giriş ekranındaki dönüş adresi kontrolü `/\kotu.com` gibi adresleri geçiriyordu: Tarayıcı ters eğik çizgiyi `/` saydığı için kullanıcı girişten sonra başka bir siteye gönderilebilirdi (açık yönlendirme). Yapay zekanın yazdığı kontrol testleri geçiyordu; açığı Semih'in review'u buldu | Dönüş adresi tarayıcının yaptığı gibi çözülüyor, yalnızca uygulamanın kendi adreslerine izin veriliyor; testlerle sabitlendi | PR #66, ADR-008, ai-log |
 | 10 | Aramada sayfanın eski sürümünün parçaları kalabiliyordu: Parça getirme Qdrant sonuçlarında yalnızca sayfanın silinip silinmediğine bakıyordu. İndeksleme başarısız olursa kullanıcının sildiği bir satır aramada görünüp sohbette modele gidebiliyordu | Parçanın sayfa sürümü PostgreSQL'deki güncel sürümle karşılaştırılıyor, tutmayan parça eleniyor. Bedeli: Düzenlenen sayfa yeniden indekslenene kadar (~10–30 sn) aramada çıkmıyor | PR #76, ADR-005, AC-10.3 |
 | 11 | "Sayfalarına Sor"da atıf temizleyen düzenli ifade uzun boşluk dizilerinde geri izlemeye (backtracking) düşüyordu: 50.000 boşluklu bir cevap 6 saniye sürüyordu. SonarCloud yakaladı | Boşluk ifadeden çıkarılıp kodda siliniyor; aynı girdi milisaniyenin altında, bunu ölçen bir test var | PR #63, ai-log |
-| 12 | Claude'un sohbet modeli için önerip denediği `gpt-5-mini`'nin, sağlayıcının resmî sayfasına göre 11 Aralık 2026'da, yani sunumdan önce kapatılacağı anlaşıldı | Model `gpt-6-luna` yapıldı; aynı 21 soruda yeniden ölçüldü | PR #64, ADR-006 |
+| 12 | Claude'un sohbet modeli için önerip denediği `gpt-5-mini`'nin, sağlayıcının resmî sayfasına göre 11 Aralık 2026'da, yani teslimden önce kapatılacağı anlaşıldı | Model `gpt-6-luna` yapıldı; aynı 21 soruda yeniden ölçüldü | PR #64, ADR-006 |
 | 13 | Sonar'ın frontend testlerini test dosyası sayması için eklenen `sonar.test.inclusions` ayarı etkisizdi. PR analizinde yalnızca değişen dosyalar göründüğü için bu ancak `main`'deki analizde (tarayıcı logundaki "etkisi yok" uyarısıyla) anlaşıldı | Etkisiz ayar kaldırıldı, açıklama gerçek duruma göre yazıldı. Frontend o tarihte kapsam dışı olduğu için kalite kapısı etkilenmedi; 11 Aralık'tan beri test dosyaları kapsam hesabından ayrıca çıkarılıyor (#98) | PR #73, #78, ai-log |
 | 14 | Dependabot'un ilk güvenlik PR'ı (#77) merge edilemedi: Dependabot PR'larına normal secret'lar verilmediği için CI'da Sonar adımı atlanıyor, dal korumasındaki zorunlu Sonar kontrolü hiç gelmiyordu | Sonar token'ı Dependabot secret'ı olarak da tanımlandı ve CI'daki istisna kaldırıldı; Dependabot PR'ları da dal korumasını atlamadan aynı kontrollerden geçiyor | PR #78 |
 | 15 | Yapay zeka aynı klasörde yalnızca büyük/küçük harfle ayrılan iki dosya oluşturdu (`PageTree.tsx` bileşeni ve `pageTree.ts` yardımcısı). Linux'ta çalışan CI'da sorun yoktu; Windows dosya adlarında büyük/küçük harf ayırmadığı için iki dosyayı aynı saydı ve testler geliştiricinin bilgisayarında 7 hatayla düştü | Yardımcı dosya `groupPages.ts` olarak yeniden adlandırıldı; testler Windows'ta da geçti | PR #46, ai-log |
@@ -339,7 +339,7 @@ Ders rehberindeki her değerlendirme kriteri ve projedeki karşılığı:
 | **Test Edilebilirlik:** birim + entegrasyon | Port/adapter, birim + entegrasyon + kabul testleri, AC ↔ test izlenebilirliği | [test-strategy.md](docs/test-strategy.md) |
 | **Dokümantasyon:** mimari, AI araçları, zorluklar | Bu README + `docs/` | Bu dosya |
 | **Veritabanı** | PostgreSQL + Qdrant | [§ 6](#6-veritabanı) |
-| **Sunum:** ≤ 25 dk, koda hakimiyet | Herkes kendi iş paketini anlatır; review'lar sayesinde diğer modülleri de bilir; 2 prova | [PLAN.md](docs/PLAN.md) |
+| **Sunum:** ≤ 25 dk, koda hakimiyet | Ders sunumu zorunlu tutmadı, sunum yapılmadı. Koda hakimiyet dönüşümlü review'larda ve kişi başına ai-log'da görülebilir | [PLAN.md](docs/PLAN.md) |
 
 ## 13. Proje Yönetimi ve Ekip
 
@@ -353,7 +353,7 @@ Ders rehberindeki her değerlendirme kriteri ve projedeki karşılığı:
 | Umut | İP-A Sayfalar & Editör | docker-compose + frontend iskeleti; sayfa API'si, sayfa ağacı, editör, otomatik kaydetme, silme, `@` bağlantısı |
 | Özlem | İP-B Kimlik, İçerik & Arama | Kayıt/giriş ve ekranları, içerik doğrulama, chunking, anlamsal arama uç noktası ve arama ekranı |
 | Semih | İP-C Yapay Zeka | Backend iskeleti, CI + SonarQube Cloud; yapay zeka adaptörleri, Qdrant, indeksleme, parça getirme, "Sayfalarına Sor" |
-| Herkes | Ortak | Değerlendirme seti ve embedding modelinin bu setle ölçülmesi, güvenlik gözden geçirmesi, README, sunum |
+| Herkes | Ortak | Değerlendirme seti ve embedding modelinin bu setle ölçülmesi, güvenlik gözden geçirmesi, README |
 
 ## 14. Doküman Haritası
 
