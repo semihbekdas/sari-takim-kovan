@@ -97,7 +97,7 @@ Windows PowerShell'de ortam değişkeni komutun önüne yazılamaz; önce `$env:
 uv run --project backend python eval/seed_demo.py --email demo@ornek.com
 ```
 
-Anlamlı arama ve cevap için `.env`'de gerçek modeller seçili olmalıdır; `fake` modda sayfalar yüklenir ama sonuçlar anlamlı değildir. İndeksleme denemede yaklaşık 15 saniye sürdü; bitince açılan sayfanın üstünde "İndeks: Güncel" yazar. Açık duran sayfada bu yazı kendiliğinden yenilenmez, sayfayı yeniden açmak gerekir.
+Anlamlı arama ve cevap için `.env`'de gerçek modeller seçili olmalıdır; `fake` modda sayfalar yüklenir ama sonuçlar anlamlı değildir. İndeksleme denemede yaklaşık 15 saniye sürdü; bitince açılan sayfanın üstünde "İndeks: Güncel" yazar. Açık duran sayfada yazı 5 saniyede bir kendiliğinden güncellenir.
 
 **Demo akışı** (16 Aralık 2026'da `gpt-6-luna` ve `text-embedding-3-small` ile denendi):
 
