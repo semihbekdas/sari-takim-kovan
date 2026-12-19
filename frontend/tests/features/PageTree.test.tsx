@@ -117,4 +117,17 @@ describe("PageTree", () => {
 
     expect(createPage).toHaveBeenCalledTimes(1);
   });
+
+  it("does not create two pages on a double click even when the first one is already created (F10)", async () => {
+    const user = userEvent.setup();
+    vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
+    vi.mocked(getPageTree).mockResolvedValue([ZIL]);
+    vi.mocked(createPage).mockResolvedValue(page("alt", "Adsız"));
+    renderApp("/");
+
+    await user.dblClick(await screen.findByRole("button", { name: "Zil altına sayfa ekle" }));
+    await user.dblClick(screen.getByRole("button", { name: "+ Yeni sayfa" }));
+
+    expect(createPage).toHaveBeenCalledTimes(2);
+  });
 });

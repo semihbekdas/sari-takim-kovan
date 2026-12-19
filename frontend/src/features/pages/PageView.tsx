@@ -6,6 +6,9 @@ import { getPage, type Page } from "../../api/pages";
 import { EditorPanel } from "../editor/EditorPanel";
 import { DeletePageButton } from "./DeletePageButton";
 
+/** İndekslenmekte olan açık sayfanın durumunun yeniden sorulma aralığı (#102, U3). */
+export const INDEX_POLL_MS = 5000;
+
 /** Sayfa kimlikleri UUID'dir; adres satırındaki başka bir değer için istek atılmaz (#100, F7). */
 const PAGE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -19,9 +22,14 @@ export function PageView() {
     enabled: validId,
     // Önbellekteki sürüm başka sekmede değişmiş olabilir; sayfa her açılışta tazelenir (F4).
     refetchOnMount: "always",
+    // İndeksleme arka planda sürer; bitince "İndeksleniyor" kendiliğinden "Güncel" olur (U3).
+    refetchInterval: (query) =>
+      query.state.data?.index_status === "PENDING" ? INDEX_POLL_MS : false,
   });
+  const notFound = page.error instanceof ApiError && page.error.status === 404;
 
-  if (!validId) {
+  // Silinmiş sayfa (ör. üst sayfasıyla silinen alt sayfa) önbellekteki eski kopyasıyla açılmaz (U2).
+  if (!validId || notFound) {
     return <p>Bu sayfa bulunamadı.</p>;
   }
   // Veri varken arka plandaki tazeleme başarısız olsa da açık sayfa ekranda kalır (F8).
@@ -42,9 +50,8 @@ export function PageView() {
     );
   }
   if (page.isError) {
-    // Başkasının sayfası da 404 döner (R-04); kullanıcıya aynı mesaj gösterilir.
-    const notFound = page.error instanceof ApiError && page.error.status === 404;
-    return <p>{notFound ? "Bu sayfa bulunamadı." : "Sayfa yüklenemedi."}</p>;
+    // Başkasının sayfası da 404 döner (R-04); o durum yukarıda "bulunamadı" olarak gösterildi.
+    return <p>Sayfa yüklenemedi.</p>;
   }
   return <p>Sayfa yükleniyor…</p>;
 }

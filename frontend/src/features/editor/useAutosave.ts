@@ -28,7 +28,9 @@ export async function flushPendingSaves(): Promise<void> {
  * değişiklik, kayıt bitince yeni sürümle gönderilir (yoksa kendi eski sürümümüzle 409 alırdık).
  * 409 gelirse kaydetme durur; içerik sessizce ezilmez (AC-04.3), kullanıcı sayfayı yenilemeye
  * karar verir. Sayfadan 1 sn dolmadan çıkılırsa bekleyen değişiklik hemen gönderilir (#61).
- * Başka bir hatada değişiklik "gönderilmedi" sayılır ve sonraki fırsatta yeniden denenir.
+ * Başka bir hatada değişiklik "gönderilmedi" sayılır ve sayfa açık kaldıkça bir sonraki yazmada
+ * yeniden denenir. Sayfadan çıkarken yapılan son deneme de başarısız olursa (ör. backend kapalı)
+ * değişiklik kaybolur; bu bilinen bir sınırdır (architecture.md § 6, #102 U8).
  */
 export function useAutosave(page: Page) {
   const queryClient = useQueryClient();
@@ -69,8 +71,9 @@ export function useAutosave(page: Page) {
         setStatus(dirty.current ? "pending" : "saved");
       } catch (error) {
         stopped.current = error instanceof ApiError && error.status === 409;
-        // Ağ ya da sunucu hatasında değişiklik kaybolmaz: sonraki yazmada ya da sayfadan
-        // çıkarken yeniden gönderilir. 409'da kayıt bilerek durur (AC-04.3).
+        // Ağ ya da sunucu hatasında değişiklik "gönderilmedi" kalır ve sonraki yazmada ya da
+        // sayfadan çıkarken bir kez daha denenir; o deneme de başarısız olursa kaybolur (U8).
+        // 409'da kayıt bilerek durur (AC-04.3).
         dirty.current = !stopped.current;
         setStatus(stopped.current ? "conflict" : "error");
         // `updatePage` doğrudan çağrıldığı için MutationCache'in 401 işleyicisi burada çalışmaz;

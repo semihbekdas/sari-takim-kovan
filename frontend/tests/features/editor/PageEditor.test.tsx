@@ -122,3 +122,34 @@ describe("PageEditor yapıştırma (R-06)", () => {
     expect(content).not.toContain("mailto:");
   });
 });
+
+describe("PageEditor bağlantı penceresi (R-06, #102 U1)", () => {
+  it("bağlantı penceresinden eklenen mailto bağlantısını düz metne çevirir", async () => {
+    vi.mocked(getPageTree).mockResolvedValue([]);
+    const onChange = vi.fn<(content: EditorBlocks) => void>();
+    const { container } = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PageEditor
+          initialContent={[
+            {
+              type: "paragraph",
+              content: [{ type: "link", href: "mailto:hoca@uni.edu.tr", content: "hoca" }],
+            },
+          ]}
+          onChange={onChange}
+        />
+      </QueryClientProvider>,
+    );
+    const editable = await waitFor(() => {
+      const element = container.querySelector<HTMLElement>('[contenteditable="true"]');
+      if (!element) throw new Error("editör henüz açılmadı");
+      return element;
+    });
+
+    paste(editable, "", " not");
+
+    const content = await lastContent(onChange);
+    expect(content).not.toContain("mailto:");
+    expect(content).toContain("hoca");
+  });
+});

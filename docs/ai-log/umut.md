@@ -251,3 +251,13 @@
 - **Yapay zekanın hataları / eksikleri:** ai-log çakışması satırında önce "11–13 Aralık" yazdı; çakışan merge commit'lerinin tarihlerine bakınca hepsinin 11 Aralık olduğu görüldü ve düzeltildi. Hazırlarken workspace'te önceki dalın commit'lenmemiş dosyaları kalmıştı; fark edilip temizlendi.
 - **Bizim müdahalemiz:** Çakışma sayısını tahmin etmek yerine `git merge-tree` ile dallara `main`'in alındığı merge'ler tek tek yeniden denendi; `docs/ai-log/semih.md`'de en az beş çakışma doğrulandı. Diğer iki satırın sayıları Semih'in ai-log kayıtlarından alındı.
 - **Ders çıkarımı:** Bir zorluğu "olmuştu" diye yazmadan önce kanıtını git geçmişinde bulmak, satırın hem doğru hem savunulabilir olmasını sağlıyor.
+
+### 2026-12-18 — Umut: Çift tıklama düzeltmesi tamamlandı (#102, F10 / U4)
+- **Kim:** Umut
+- **Araç / model:** Claude (claude.ai)
+- **Amaç:** #102 elle testinde "+" düğmesine çift tıklamanın hâlâ iki alt sayfa açtığı görüldü. #115'teki düzeltmeyi tamamlamak.
+- **Prompt (özet):** "Tarayıcıda çift tıklayınca yine iki 'Adsız' sayfa açıldı; önce bunu yakalayan kırmızı test yaz, sonra düzelt."
+- **Sonuç:** "+ Yeni sayfa" ve alt sayfa "+" düğmeleri artık çift tıklamanın ikinci tıkını (`event.detail > 1`) yok sayıyor. Yeni test, ilk sayfa ikinci tık gelmeden oluşsa bile tek sayfa açıldığını doğruluyor.
+- **Yapay zekanın hataları / eksikleri:** #115'teki düzeltme yalnızca "oluşturma sürerken düğmeyi kapat" yaklaşımıydı. Testte sunucu yanıtı yavaş kurgulandığı için geçti; ancak gerçek uygulamada sunucu hızlı yanıt verince düğme ikinci tıktan önce yeniden açılıyordu. Test, hatanın gerçekte nasıl oluştuğunu sınamıyordu.
+- **Bizim müdahalemiz:** Hatayı elle testte ben buldum; Semih de 17 Aralık'taki ikinci incelemesinde (#102, U4) aynı sonuca ulaştı. Yeni testin düzeltme olmadan kırmızı, düzeltmeyle yeşil olduğu denendi; 167 frontend testi ve lint geçiyor.
+- **Ders çıkarımı:** Testteki zamanlama varsayımı (sunucu yavaş) gerçeği yansıtmayınca test yanlış güven veriyor; elle test bu yüzden hâlâ gerekli.
