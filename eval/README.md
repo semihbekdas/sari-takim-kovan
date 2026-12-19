@@ -78,6 +78,8 @@ uv run --project backend python eval/check_chat.py --provider fake
 EMBEDDING_API_KEY=... CHAT_API_KEY=... uv run --project backend python eval/check_chat.py
 ```
 
+Windows PowerShell'de ortam değişkeni komutun önüne yazılamaz; önce `$env:EMBEDDING_API_KEY="..."` (ve `$env:CHAT_API_KEY="..."`) verilip komut ayrıca çalıştırılır.
+
 Çıktı üç sayı verir ve her soruyu ayrı satırda gösterir. `--show-answers` cevapların metnini de yazar.
 
 | Ölçüt | Soru | Geçti sayılması için |

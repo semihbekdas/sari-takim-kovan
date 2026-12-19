@@ -405,3 +405,14 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı.
 - **Bizim müdahalemiz:** Değişiklik listesi PR'dan önce satır satır okundu.
 - **Ders çıkarımı:** Planda kalan ama yapılmayacak bir iş, dışarıdan bakana eksik gibi görünür; karar değişince belgeler de aynı gün güncellenmeli.
+
+### 2026-12-19 — İkinci incelemeden kalan küçük maddeler
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.5)
+- **Amaç:** 17 Aralık incelemesinde bulunup kimseye verilmemiş küçük maddeleri kapatmak: ekran okuyucuya duyurulmayan üç mesaj ve belgelerde koddan geri kalmış ifadeler.
+- **Prompt (özet):** Ajan raporlarındaki maddelerin GitHub'daki issue ve PR'larla karşılaştırılıp açıkta kalanların listelenmesi, küçük olanların düzeltilmesi istendi.
+- **Sonuç:** "Cevap hazırlanıyor…" `role="status"`, "Çıkış yapılamadı." ve "Sayfa oluşturulamadı." `role="alert"` aldı; testler mesajları rolüyle arıyor. ADR-006'daki denenmemiş yerel model iddiası, ADR-010'daki AC işareti kuralı, KURALLAR'daki commit türleri (`ci`, `build`), eval README'ye PowerShell notu ve dar ekran kapsam dışı olarak yazıldı.
+- **Kararlar:** Dar ekran için CSS düzeltmesi yapılmadı; uygulama masaüstü için tasarlandı ve mobil zaten kapsam dışıydı. Yalnızca hiç yazılmamış bu sınır belgeye eklendi.
+- **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı.
+- **Bizim müdahalemiz:** Testlerin önce kırmızı yandığı görüldü; diğer üyelerin dosyalarındaki iki satırlık değişiklik PR'da belirtildi.
+- **Ders çıkarımı:** İnceleme bulgularını issue'lara dağıtırken küçükleri de bir yere yazmak gerekiyor; yoksa kimsenin listesinde olmadan kalıyorlar.
