@@ -89,6 +89,38 @@ describe("PageView", () => {
     expect(screen.queryByText("Sayfa yüklenemedi.")).not.toBeInTheDocument();
   });
 
+  it("says 'not found' for a deleted page even when an old copy is cached (#102, U2)", async () => {
+    vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
+    vi.mocked(getPageTree).mockResolvedValue([]);
+    vi.mocked(getPage).mockRejectedValue(new ApiError(404, "PAGE_NOT_FOUND", "Sayfa bulunamadı."));
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    queryClient.setQueryData(["pages", PAGE.id], PAGE);
+
+    renderApp(`/pages/${PAGE.id}`, TEST_USER, queryClient);
+
+    expect(await screen.findByText("Bu sayfa bulunamadı.")).toBeInTheDocument();
+    expect(screen.queryByRole("textbox", { name: "Sayfa başlığı" })).not.toBeInTheDocument();
+  });
+
+  it("updates the index status of the open page while it is being indexed (#102, U3)", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.mocked(getHealth).mockResolvedValue({ status: "ok" });
+      vi.mocked(getPageTree).mockResolvedValue([]);
+      vi.mocked(getPage).mockResolvedValue({ ...PAGE, index_status: "PENDING" });
+
+      renderApp(`/pages/${PAGE.id}`);
+      expect(await screen.findByText("İndeks: İndeksleniyor")).toBeInTheDocument();
+
+      vi.mocked(getPage).mockResolvedValue(PAGE);
+      await vi.advanceTimersByTimeAsync(5000);
+
+      expect(await screen.findByText("İndeks: Güncel")).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it.each(["tree", "../auth/me", "abc"])(
     "says 'not found' without a request for an address that is not a page id: %s (F7)",
     async (pageId) => {
