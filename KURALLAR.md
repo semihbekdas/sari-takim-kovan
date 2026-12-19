@@ -7,7 +7,7 @@
 
 ## 1. Altın kurallar
 
-1. **Commit'ini attığın her satırı anlayabilmelisin.** Kodu yapay zeka yazmış olabilir; sunumda soru sana gelir. Anlamadığın kodu commit'leme.
+1. **Commit'ini attığın her satırı anlayabilmelisin.** Kodu yapay zeka yazmış olabilir; review'da ve değerlendirmede soru sana gelir. Anlamadığın kodu commit'leme.
 2. **Her şey zamana yayılır.** Kod son hafta tek seferde gelmez. Küçük adımlar, sık commit.
 3. **Herkes eşit katkı verir.** Commit, PR ve review sayıları üyeler arasında dengeli olmalı.
 4. **Mimari dokümanda ne yazıyorsa kod odur.** Dokümana uymayan kod ya düzeltilir ya da önce doküman (ADR) güncellenir.
@@ -198,6 +198,6 @@ Bir iş ancak şunların hepsi sağlanınca biter:
 
 ---
 
-## 11. Sunum kuralı
+## 11. Sunum
 
-Sunum en fazla **25 dakika**. Herkes **kendi iş paketini ve kodunu** anlatır; her üye, diğer iki üyenin modülü hakkında da temel sorulara cevap verebilecek kadar bilgi sahibi olur (review'lar bunu sağlar).
+Ders sunumu zorunlu tutmadı; sunum yapılmadı. Yine de herkes **kendi iş paketini ve kodunu** anlatabilir; her üye, diğer iki üyenin modülü hakkında da temel sorulara cevap verebilecek kadar bilgi sahibi olur (review'lar bunu sağlar).
