@@ -153,3 +153,19 @@ describe("PageEditor bağlantı penceresi (R-06, #102 U1)", () => {
     expect(content).toContain("hoca");
   });
 });
+
+describe("PageEditor dili (#102, U6)", () => {
+  it("editörün kendi yazılarını Türkçe gösterir", async () => {
+    await renderEmptyEditor();
+
+    // BlockNote boş satır yazısını sayfaya CSS kuralı olarak ekler.
+    await waitFor(() => expect(placeholderRules()).toContain("Metin girin veya komutlar için"));
+  });
+});
+
+function placeholderRules(): string {
+  return [...document.styleSheets]
+    .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+    .filter((text) => text.includes("placeholder-selector"))
+    .join("\n");
+}
