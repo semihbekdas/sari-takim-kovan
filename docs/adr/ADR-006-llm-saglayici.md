@@ -126,7 +126,7 @@ Claude adaptörü yerinde duruyor; başka bir modele geçmek yalnızca `.env` de
 
 | Alternatif | Neden seçilmedi |
 | --- | --- |
-| **Yerel model (LM Studio / Ollama)** varsayılan | Her üyenin bilgisayarı yeterli olmayabilir; küçük modellerin cevap kalitesi düşük. Yine de `OpenAICompatible…` adaptörü yerel uç noktayla da çalışır. |
+| **Yerel model (LM Studio / Ollama)** varsayılan | Her üyenin bilgisayarı yeterli olmayabilir; küçük modellerin cevap kalitesi düşük. Adaptörün adresi ayarlanabildiği için yerel bir OpenAI uyumlu sunucuya da yöneltilebilir; bu denenmedi. |
 | **Tek bir sağlayıcıya kilitlenmek** | Fiyat/kota değişince tüm kod değişir; testte mock zorlaşır. |
 | **Claude'u OpenAI uyumlu bir aracı üzerinden çağırmak** | Claude için resmi `anthropic` SDK kullanılır; aracı katmanlar özellikleri ve hata tiplerini kaybettirir. |
 | **LangChain / LlamaIndex** | Hızlı başlatır ama soyutlama kalın; RAG akışını kendimiz yazmak hem öğrenme hem "koda hakimiyet" (sunum) açısından daha iyi. Dersteki örnekler de çerçevesiz. |

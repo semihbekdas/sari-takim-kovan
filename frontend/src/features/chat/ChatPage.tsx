@@ -55,7 +55,11 @@ export function ChatPage() {
           Sor
         </button>
       </form>
-      {ask.isPending && <p className="chat__status">Cevap hazırlanıyor…</p>}
+      {ask.isPending && (
+        <p role="status" className="chat__status">
+          Cevap hazırlanıyor…
+        </p>
+      )}
       {ask.isError && (
         <p role="alert" className="chat__error">
           {errorMessage(ask.error)}

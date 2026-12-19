@@ -78,6 +78,8 @@ uv run --project backend python eval/check_chat.py --provider fake
 EMBEDDING_API_KEY=... CHAT_API_KEY=... uv run --project backend python eval/check_chat.py
 ```
 
+Windows PowerShell'de ortam değişkeni komutun önüne yazılamaz; önce `$env:EMBEDDING_API_KEY="..."` (ve `$env:CHAT_API_KEY="..."`) verilip komut ayrıca çalıştırılır.
+
 Çıktı üç sayı verir ve her soruyu ayrı satırda gösterir. `--show-answers` cevapların metnini de yazar.
 
 | Ölçüt | Soru | Geçti sayılması için |
@@ -95,7 +97,7 @@ EMBEDDING_API_KEY=... CHAT_API_KEY=... uv run --project backend python eval/chec
 uv run --project backend python eval/seed_demo.py --email demo@ornek.com
 ```
 
-Anlamlı arama ve cevap için `.env`'de gerçek modeller seçili olmalıdır; `fake` modda sayfalar yüklenir ama sonuçlar anlamlı değildir. İndeksleme denemede yaklaşık 15 saniye sürdü; bitince açılan sayfanın üstünde "İndeks: Güncel" yazar. Açık duran sayfada bu yazı kendiliğinden yenilenmez, sayfayı yeniden açmak gerekir.
+Anlamlı arama ve cevap için `.env`'de gerçek modeller seçili olmalıdır; `fake` modda sayfalar yüklenir ama sonuçlar anlamlı değildir. İndeksleme denemede yaklaşık 15 saniye sürdü; bitince açılan sayfanın üstünde "İndeks: Güncel" yazar. Açık duran sayfada yazı 5 saniyede bir kendiliğinden güncellenir.
 
 **Demo akışı** (16 Aralık 2026'da `gpt-6-luna` ve `text-embedding-3-small` ile denendi):
 

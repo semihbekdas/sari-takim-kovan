@@ -101,7 +101,7 @@ Kapsamın şişmemesi için bilinçli olarak dışarıda bırakıldı:
 - Notion'daki tablo/veritabanı görünümleri (board, takvim vb.) ve editörde tablo bloğu
 - Görsel/dosya/video yükleme
 - Şablonlar, favoriler, sayfa ikonları, kardeş sayfaları elle sıralama
-- Mobil uygulama
+- Mobil uygulama ve telefon ekranına göre düzen: Arayüz masaüstü tarayıcı içindir; yaklaşık 700 px'ten dar pencerede içerik taşar
 
 ---
 
