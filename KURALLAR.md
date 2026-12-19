@@ -56,7 +56,9 @@ git config --global user.email "github-hesabindaki@eposta.com"
 | `test` | Test ekleme/düzeltme |
 | `docs` | Doküman |
 | `refactor` | Davranışı değiştirmeyen kod iyileştirmesi |
-| `chore` | Bağımlılık, yapılandırma, CI vb. |
+| `chore` | Bağımlılık, yapılandırma vb. |
+| `ci` | CI iş akışı ve kalite araçları (`.github/`, Sonar) |
+| `build` | Paket ve derleme ayarları |
 | `eval` | Değerlendirme seti ve betikleri (`eval/`) |
 
 Örnekler:

@@ -14,7 +14,7 @@ Kabul Edildi *(Accepted)* — 2026-11-13. **2026-12-11:** Frontend kapsamı da �
 
 ## Karar
 
-- **Backend testleri:** pytest, pytest-cov, FastAPI `TestClient`, **Testcontainers** (gerçek PostgreSQL; Qdrant adaptörü çoğu testte bellek içi Qdrant ile, bir testte gerçek Qdrant sunucusuyla), fake yapay zeka sağlayıcıları (ADR-006). Her test ilgili kabul kriterini `@pytest.mark.ac("AC-xx.y")` ile işaretler.
+- **Backend testleri:** pytest, pytest-cov, FastAPI `TestClient`, **Testcontainers** (gerçek PostgreSQL; Qdrant adaptörü çoğu testte bellek içi Qdrant ile, bir testte gerçek Qdrant sunucusuyla), fake yapay zeka sağlayıcıları (ADR-006). Bir kabul kriterini doğrulayan her test o kriteri `@pytest.mark.ac("AC-xx.y")` ile işaretler; altyapı testleri işaretsiz olabilir (test-strategy § 3).
 - **Frontend testleri:** Vitest + Testing Library. Playwright duman testleri Could'du, yapılmadı.
 - **Statik analiz:** ruff (lint + format), mypy, eslint, `tsc --noEmit`.
 - **Mimari denetim:** **import-linter** (ADR-001, [mimari-secimi.md § 7](../mimari-secimi.md#7-uyumu-nasıl-kanıtlayacağız)).

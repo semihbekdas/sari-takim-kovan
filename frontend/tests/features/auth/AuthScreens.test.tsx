@@ -201,6 +201,6 @@ describe("logout", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Çıkış yap" }));
 
-    expect(await screen.findByText("Çıkış yapılamadı.")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Çıkış yapılamadı.");
   });
 });

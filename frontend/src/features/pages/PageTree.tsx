@@ -34,7 +34,11 @@ export function PageTree() {
       >
         + Yeni sayfa
       </button>
-      {create.isError && <p className="page-tree__message">Sayfa oluşturulamadı.</p>}
+      {create.isError && (
+        <p role="alert" className="page-tree__message">
+          Sayfa oluşturulamadı.
+        </p>
+      )}
       <TreeBody
         isPending={tree.isPending}
         error={tree.error}

@@ -305,7 +305,7 @@ Tüm ayarlar ortam değişkenlerinden (`pydantic-settings`); örnekler `.env.exa
 
 ## 11. Dağıtım (yerel)
 
-`docker-compose.yml`: `postgres`, `qdrant`. Backend (`uvicorn`) ve frontend (`vite`) yerelde çalışır; Vite proxy `/api` isteklerini backend'e yönlendirir (aynı origin, çerez ve CORS sorunsuz). Sunum da bu düzenle yapılır; backend ve frontend için ayrıca container yazılmadı.
+`docker-compose.yml`: `postgres`, `qdrant`. Backend (`uvicorn`) ve frontend (`vite`) yerelde çalışır; Vite proxy `/api` isteklerini backend'e yönlendirir (aynı origin, çerez ve CORS sorunsuz). Demo da bu düzenle yapılır; backend ve frontend için ayrıca container yazılmadı.
 
 ## 12. Mimari karar kayıtları
 

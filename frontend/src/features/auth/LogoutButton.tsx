@@ -32,7 +32,11 @@ export function LogoutButton() {
       >
         Çıkış yap
       </button>
-      {mutation.isError && <p className="user-box__error">Çıkış yapılamadı.</p>}
+      {mutation.isError && (
+        <p role="alert" className="user-box__error">
+          Çıkış yapılamadı.
+        </p>
+      )}
     </div>
   );
 }
