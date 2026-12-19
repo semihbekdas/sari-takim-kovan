@@ -57,6 +57,15 @@ describe("ChatPage", () => {
     expect(screen.getByRole("heading", { name: "Sayfalarına Sor" })).toBeInTheDocument();
   });
 
+  it("announces to screen readers that the answer is being prepared", async () => {
+    renderApp("/chat");
+    vi.mocked(askQuestion).mockReturnValue(new Promise(() => undefined)); // cevap henüz gelmedi
+
+    await ask("3NF neyi kaldırır?");
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Cevap hazırlanıyor…");
+  });
+
   it("shows the answer with sources that open the cited page (AC-11.1)", async () => {
     vi.mocked(askQuestion).mockResolvedValue(answer);
     const router = renderApp("/chat");

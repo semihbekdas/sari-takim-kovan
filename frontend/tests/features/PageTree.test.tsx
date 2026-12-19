@@ -94,7 +94,7 @@ describe("PageTree", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: "+ Yeni sayfa" }));
 
-    expect(await screen.findByText("Sayfa oluşturulamadı.")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sayfa oluşturulamadı.");
   });
 
   it("asks the user to log in when the session is missing", async () => {
