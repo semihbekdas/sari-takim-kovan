@@ -1,7 +1,7 @@
-import "@blocknote/core/fonts/inter.css";
 import "@blocknote/mantine/style.css";
 
 import { filterSuggestionItems } from "@blocknote/core/extensions";
+import { tr } from "@blocknote/core/locales";
 import { BlockNoteView } from "@blocknote/mantine";
 import { SuggestionMenuController, useCreateBlockNote } from "@blocknote/react";
 import { useQuery } from "@tanstack/react-query";
@@ -35,6 +35,8 @@ export function PageEditor({ initialContent, onChange }: Readonly<PageEditorProp
     // BlockNote boş dizi kabul etmez; boş sayfada editör tek boş paragrafla açılır.
     initialContent: initialContent.length > 0 ? initialContent : undefined,
     links: { isValidLink: isAllowedLink },
+    // Menüler, ipuçları ve boş satır yazısı Türkçe (#102, U6).
+    dictionary: tr,
   });
   const tree = useQuery({ queryKey: PAGE_TREE_KEY, queryFn: ({ signal }) => getPageTree(signal) });
   const titles = useMemo(() => (tree.data ? pageTitles(tree.data) : null), [tree.data]);
