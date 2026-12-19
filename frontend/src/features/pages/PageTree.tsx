@@ -28,7 +28,9 @@ export function PageTree() {
         type="button"
         className="page-tree__new"
         disabled={create.isPending}
-        onClick={() => create.mutate(null)}
+        onClick={(event) => {
+          if (!isSecondClick(event)) create.mutate(null);
+        }}
       >
         + Yeni sayfa
       </button>
@@ -101,7 +103,9 @@ function TreeLevel({ parentId, groups, creating, onAddChild }: Readonly<TreeLeve
               className="page-tree__add"
               aria-label={`${node.title} altına sayfa ekle`}
               disabled={creating}
-              onClick={() => onAddChild(node.id)}
+              onClick={(event) => {
+                if (!isSecondClick(event)) onAddChild(node.id);
+              }}
             >
               +
             </button>
@@ -118,4 +122,12 @@ function TreeLevel({ parentId, groups, creating, onAddChild }: Readonly<TreeLeve
       ))}
     </ul>
   );
+}
+
+/**
+ * Çift tıklamanın ikinci tıkı. Sunucu hızlıysa ilk sayfa ikinci tık gelmeden oluşur ve düğme
+ * yeniden açılır; yalnızca "oluşturma sürerken kapalı" olmak çift tıklamayı durdurmaz (#102, F10).
+ */
+function isSecondClick(event: React.MouseEvent): boolean {
+  return event.detail > 1;
 }
