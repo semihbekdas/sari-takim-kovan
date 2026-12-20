@@ -202,6 +202,29 @@ describe("EditorPanel", () => {
     );
   });
 
+  it("keeps the saved page in the cache when an older re-read finishes after the save (#133)", async () => {
+    let finishRead: (page: Page) => void = () => undefined;
+    vi.mocked(getPage).mockReturnValue(
+      new Promise<Page>((resolve) => {
+        finishRead = resolve;
+      }),
+    );
+    vi.mocked(updatePage).mockResolvedValue(saved(2));
+    const { queryClient } = renderPanel();
+    // Ör. indeks durumu için yapılan yeniden okuma (U3) kayıttan önce başlıyor, sonra bitiyor.
+    void queryClient.fetchQuery({ queryKey: ["pages", "p"], queryFn: () => getPage("p") });
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finishRead(PAGE); // kayıttan önceki sürüm (1)
+      await Promise.resolve();
+    });
+
+    expect(queryClient.getQueryData<Page>(["pages", "p"])?.version).toBe(2);
+  });
+
   it("shows the index status of the page (AC-12.1)", async () => {
     vi.mocked(updatePage).mockResolvedValue(saved(2));
     renderPanel();
