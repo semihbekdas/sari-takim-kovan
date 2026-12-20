@@ -62,6 +62,9 @@ export function useAutosave(page: Page) {
         const update = { title: title.current, content: content.current, version: version.current };
         const saved = await updatePage(page.id, update);
         version.current = saved.version;
+        // Kayıttan önce başlamış bir yeniden okuma (ör. indeks durumu, U3) sonra biterse
+        // önbelleğe eski sürümü yazmasın (#133).
+        await queryClient.cancelQueries({ queryKey: ["pages", page.id] });
         queryClient.setQueryData(["pages", page.id], saved);
         if (saved.title !== savedTitle.current) {
           // Yeni başlık sol menüde de görünsün; breadcrumb yukarıdaki önbellekten güncellenir.
