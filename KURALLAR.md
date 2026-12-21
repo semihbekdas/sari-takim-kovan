@@ -202,4 +202,4 @@ Bir iş ancak şunların hepsi sağlanınca biter:
 
 ## 11. Sunum
 
-Ders sunumu zorunlu tutmadı; sunum yapılmadı. Yine de herkes **kendi iş paketini ve kodunu** anlatabilir; her üye, diğer iki üyenin modülü hakkında da temel sorulara cevap verebilecek kadar bilgi sahibi olur (review'lar bunu sağlar).
+Ders hocası sunumun zorunlu olmadığını bildirdi; sunum yapılmadı. Yine de herkes **kendi iş paketini ve kodunu** anlatabilir; her üye, diğer iki üyenin modülü hakkında da temel sorulara cevap verebilecek kadar bilgi sahibi olur (review'lar bunu sağlar).

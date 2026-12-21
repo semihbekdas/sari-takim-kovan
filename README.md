@@ -266,19 +266,19 @@ npm run typecheck                      # tsc --noEmit (strict)
 | "Sayfalarına Sor": notlarda olmayan soruda "bulamadım" | 3 / 3 |
 | Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 |
 
-**Test sayıları** (`main`, kod dondurma, 13 Aralık 2026, CI):
+**Test sayıları** (`main`, teslim öncesi son kontrol, 21 Aralık 2026, CI):
 
 | | Sonuç | Not |
 | --- | --- | --- |
-| Backend testleri (pytest: birim, entegrasyon, kabul) | **376** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa 57 entegrasyon testi atlanır, kalan 319 test geçer |
-| Frontend testleri (Vitest) | **139** geçti (21 dosya) | |
-| Kapsam (backend + frontend) | **%99,1** (satır %99,6, dal %97,2) | SonarQube Cloud. Frontend de dahil; hiçbir kaynak dosyası kapsam dışı değil (ADR-010, 11 Aralık notu) |
-| Frontend kapsamı | **%100** satır, **%97,7** dal | Vitest; CI'da eşik satır %95, dal %90 |
+| Backend testleri (pytest: birim, entegrasyon, kabul) | **418** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa 72 entegrasyon testi atlanır, kalan 346 test geçer |
+| Frontend testleri (Vitest) | **178** geçti (23 dosya) | |
+| Kapsam (backend + frontend) | **%98,9** (satır %99,6, dal %96,3) | SonarQube Cloud. Frontend de dahil; hiçbir kaynak dosyası kapsam dışı değil (ADR-010, 11 Aralık notu) |
+| Frontend kapsamı | **%100** satır, **%96,5** dal | Vitest; CI'da eşik satır %95, dal %90 |
 | Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
 
 ## 10. Kod Kalitesi ve Güvenlik
 
-- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (13 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı, kod kokusu ve güvenlik hotspot'u 0; kapsam %99,1 (backend ve frontend birlikte); tekrar eden satır %0. Güncel değerler rozetlerde:
+- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (21 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı, kod kokusu ve güvenlik hotspot'u 0; kapsam %98,9 (backend ve frontend birlikte); tekrar eden satır %0. Güncel değerler rozetlerde:
 
   [![Güvenilirlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=reliability_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Güvenlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=security_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Bakım kolaylığı](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Kapsam](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=coverage)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Tekrar](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=duplicated_lines_density)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan)
 - **CI (GitHub Actions):** Her PR'da lint, biçim, tip kontrolü, mimari kurallar, testler, kapsam ve frontend'in üretim build'i ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
@@ -296,8 +296,8 @@ npm run typecheck                      # tsc --noEmit (strict)
 | SQL injection | Bütün sorgular SQLAlchemy Core ile parametreli; elle yazılmış tek SQL sabit `SELECT 1` | ✅ |
 | Girilen değerin (ör. şifre) sızması | 422 yanıtları girilen değeri geri yazmıyor; hata loglarında yalnızca kod ve mesaj var | ✅ |
 | Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |
-| SonarQube Cloud (`main`, 13 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %99,1 | ✅ |
-| GitHub güvenlik uyarıları (13 Aralık) | Dependabot: 0 açık, 1 düzeltildi (PR #77); secret scanning: 0; kod taraması (`main`): 0 açık | ✅ |
+| SonarQube Cloud (`main`, 21 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %98,9 | ✅ |
+| GitHub güvenlik uyarıları (21 Aralık) | Dependabot: 0 açık, 1 düzeltildi (PR #77); secret scanning: 0; kod taraması (`main`): 0 açık | ✅ |
 | Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Bilinen risk: Should'du (F-04, AC-02.5), yapılmadı; tehdit modelinde yazılı |
 
 ## 11. Karşılaşılan Zorluklar ve Çözümler
@@ -325,6 +325,7 @@ npm run typecheck                      # tsc --noEmit (strict)
 | 17 | Belgelerin ilk sürümleri planlama aşamasında yapay zekayla yazılmıştı ve planlanan her şeyi "olacakmış" gibi anlatıyordu; yapılmayan uç noktalar (8 uç nokta, 429, `mode=keyword`, `session_id`) kod dondurmaya kadar belgelerde duruyordu | Tasarım belgelerinden çıkarılıp `api-contract.md`'nin sonunda tek bir "Yapılmayanlar" tablosunda toplandı; ihtiyaç belgelerinde (OZELLIKLER, user-stories) silinmeyip "yapılmadı" diye işaretlendi. Kodda hep boş dönen `session_id` alanı da kaldırıldı | PR #96, ai-log |
 | 18 | ai-log kişi başına ayrıldıktan sonra da (8. satır) aynı kişinin aynı anda açık birden çok PR'ı kendi dosyasının sonuna yazdığı için PR'lar birbiriyle çakıştı: 11 Aralık'ta paralel dört PR'da `main` dala alınırken en az beş kez `docs/ai-log/semih.md`'de çakışma çıktı | Çakışmalar dala `main` alınarak elle çözüldü. Sprint 5'te aynı kişinin paralel PR'larında ai-log kayıtları, kod PR'ları merge edildikten sonra ayrı bir PR'da toplandı | PR #95–#98, #116 |
 | 19 | Sprint 5'teki elle deneme ve ikinci incelemede bulunan hataların bir kısmı, bir önceki hafta yapılan düzeltmelerin kendisinden çıktı: yapıştırmayı sınırlayan kural bağlantı penceresinde çalışmıyordu, "veri varsa sayfayı göster" kuralı silinmiş sayfayı da açıyordu, bir testin süreyi yanlış kurgulaması yüzünden çift tıklama hatası tarayıcıda sürüyordu. Testler yeşildi; hataları tarayıcıda elle deneme ve ikinci inceleme buldu (bağlantı penceresindeki açığı ikinci incelemede kodu okurken Semih buldu) | Her bulgu önce onu yakalayan kırmızı testle düzeltildi ve testin düzeltme geri alınınca kırmızı olduğu denendi. Düzeltmeler küçük PR'lara bölündü, sonra tarayıcıda yeniden denendi | #102, PR #126–#131, ai-log |
+| 20 | Bellek içi depoyla geçen testler, gerçek PostgreSQL'in saklayamadığı karakterleri yakalamıyordu: Başlıkta, içerikte, kayıtta ya da girişte NUL karakteri (`\x00`) veya tek başına bir surrogate (`\ud800`) gönderilince sunucu 422 yerine 500 veriyordu. İlk düzeltmede şifre ve blok türü adı yolları kaçtı; onları ikinci incelemede Semih buldu | Saklanamayan karakterler istek veritabanına gitmeden denetleniyor; istek 422 (`TITLE_INVALID`, `CONTENT_INVALID`) ya da girişte genel 401 alıyor. Her yol için önce gerçek PostgreSQL'li testte kırmızı yanan bir test yazıldı | #103, PR #119, #124, ai-log |
 
 ## 12. Ders Kriterlerinin Karşılanması
 
@@ -342,7 +343,7 @@ Ders rehberindeki her değerlendirme kriteri ve projedeki karşılığı:
 | **Test Edilebilirlik:** birim + entegrasyon | Port/adapter, birim + entegrasyon + kabul testleri, AC ↔ test izlenebilirliği | [test-strategy.md](docs/test-strategy.md) |
 | **Dokümantasyon:** mimari, AI araçları, zorluklar | Bu README + `docs/` | Bu dosya |
 | **Veritabanı** | PostgreSQL + Qdrant | [§ 6](#6-veritabanı) |
-| **Sunum:** ≤ 25 dk, koda hakimiyet | Ders sunumu zorunlu tutmadı, sunum yapılmadı. Koda hakimiyet dönüşümlü review'larda ve kişi başına ai-log'da görülebilir | [PLAN.md](docs/PLAN.md) |
+| **Sunum:** ≤ 25 dk, koda hakimiyet | Ders hocası sunumun zorunlu olmadığını bildirdi; sunum yapılmadı. Koda hakimiyet dönüşümlü review'larda ve kişi başına ai-log'da görülebilir | [PLAN.md](docs/PLAN.md) |
 
 ## 13. Proje Yönetimi ve Ekip
 
@@ -374,6 +375,7 @@ Ders rehberindeki her değerlendirme kriteri ve projedeki karşılığı:
 | [docs/test-strategy.md](docs/test-strategy.md) | Test stratejisi, izlenebilirlik matrisi, RAG değerlendirmesi |
 | [docs/adr/](docs/adr/) | Mimari karar kayıtları (ADR-001 … ADR-010) |
 | [docs/ai-log/](docs/ai-log/README.md) | Yapay zeka kullanım günlüğü (her üyenin ayrı dosyası) |
+| [eval/README.md](eval/README.md) | RAG değerlendirme seti, ölçüm komutları ve demo hesabı |
 
 ---
 
