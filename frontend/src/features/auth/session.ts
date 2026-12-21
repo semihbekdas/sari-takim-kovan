@@ -56,8 +56,14 @@ export function safeReturnPath(value: string | null): string {
   }
   const origin = window.location.origin;
   // "//" gibi çözülemeyen adreslerde `new URL` hata fırlatır; ana sayfaya düşülür (#103, Ö4).
-  const url = URL.parse(value, origin);
-  if (url === null || url.origin !== origin) {
+  // `URL.parse` kullanılmadı: Chrome ve Firefox 126'dan, Safari 18'den eski tarayıcılarda yok (#106).
+  let url: URL;
+  try {
+    url = new URL(value, origin);
+  } catch {
+    return "/";
+  }
+  if (url.origin !== origin) {
     return "/";
   }
   if (url.pathname === LOGIN_PATH || url.pathname === REGISTER_PATH) {
