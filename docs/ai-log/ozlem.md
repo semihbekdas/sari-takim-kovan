@@ -171,3 +171,13 @@
 - **Yapay zekanın hataları / eksikleri:** İlk test çalıştırmasında Docker kapalı olduğu için PostgreSQL'li testler atlanmıştı ve şifre bulgusunun kırmızısı görünmedi; Docker açılıp testler yeniden çalıştırılınca görüldü.
 - **Bizim müdahalemiz:** Bu iş için push öncesi onay adımını kaldırdım, değişiklikleri PR'da inceledim.
 - **Ders çıkarımı:** Bir hata sınıfını (500 veren karakterler) düzeltirken aynı değerin geçtiği bütün yolları (kayıt, giriş, hata mesajı) baştan listelemek gerekiyor; ilk düzeltmede iki yol kaçmıştı.
+
+### 2026-12-21 — Özlem: teslim öncesi son kontrol (#106)
+- **Kim:** Özlem
+- **Araç / model:** Claude Code
+- **Amaç:** Semih'in #106'ya yazdığı son kontrol listesindeki belge ve kod maddelerini yapmak: README § 9 ve § 10'daki 13 Aralık sayılarını `main`'deki son CI çalışmasıyla güncellemek, sunum cümlesine kaynak eklemek, doküman haritasına `eval/README.md`'yi eklemek, § 11'e kendi paketimden bir zorluk satırı yazmak ve `session.ts`'deki `URL.parse`'ı eski tarayıcılarda da çalışır hâle getirmek.
+- **Prompt (özet):** "#106'yı oku, listeyi doğrula. README'deki sayıları `main`'deki son CI logundan al, Docker kapalıyken de testleri çalıştırıp atlanan sayıyı bul. `URL.parse` için önce eski tarayıcıyı taklit eden kırmızı bir test yaz. Göndermeden önce bütün değişiklikleri bana göster."
+- **Sonuç:** § 9: backend 418 test (Docker yokken 72'si atlanıyor, 346'sı geçiyor), frontend 178 test (23 dosya), frontend kapsamı satır %100, dal %96,5. § 10'daki Sonar ve güvenlik satırları 21 Aralık'a göre güncellendi. § 11'e 20. satır (NUL ve tek başına surrogate karakterlerinin 500 vermesi, #119, #124). README § 12 ve KURALLAR § 11'de sunum cümlesi "Ders hocası sunumun zorunlu olmadığını bildirdi" oldu; § 14'e `eval/README.md`, `eval/README.md`'de "sunum" yerine "demo". `safeReturnPath` `new URL` + `try/catch` kullanıyor; `URL.parse`'ı olmayan tarayıcıyı taklit eden 3 test eski kodla kırmızı yandı, yeni kodla geçiyor.
+- **Yapay zekanın hataları / eksikleri:** Eski tarayıcıyı taklit etmek için ilk denemede `URL.parse`'ı `URL`'nin kendisinden sildi; test ortamında (jsdom) bu fonksiyon üst sınıftan geldiği için silme işe yaramadı ve test eski kodla da geçti. Testin önce kırmızı yanması kontrol edilince fark edildi; fonksiyon `undefined` ile örtülerek düzeltildi. Sonar'ın genel kapsam değerini ve GitHub güvenlik uyarılarını erişimi olmadığı için kendisi göremedi.
+- **Bizim müdahalemiz:** Sonar sayfasındaki kapsam değerini ve GitHub'daki güvenlik uyarıları sekmesini kendim kontrol ettim. Değişiklikleri göndermeden önce sohbette okudum.
+- **Ders çıkarımı:** Bir testin işe yaradığını görmenin yolu onu önce eski kodla çalıştırmak; yeşil yanan test her zaman doğru şeyi sınamıyor.

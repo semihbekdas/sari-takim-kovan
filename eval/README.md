@@ -90,7 +90,7 @@ Windows PowerShell'de ortam değişkeni komutun önüne yazılamaz; önce `$env:
 
 ## Demo hesabı
 
-`seed_demo.py` sunum ve elle deneme için bir hesap açar ve bu klasördeki 15 kurgusal sayfayı üç üst sayfanın altına yükler. Sayfalar veritabanına doğrudan değil, uygulamanın API'si üzerinden yazılır; aynı doğrulamadan ve indekslemeden geçerler. Betik tekrar çalıştırılabilir, var olan sayfaları yeniden açmaz.
+`seed_demo.py` demo ve elle deneme için bir hesap açar ve bu klasördeki 15 kurgusal sayfayı üç üst sayfanın altına yükler. Sayfalar veritabanına doğrudan değil, uygulamanın API'si üzerinden yazılır; aynı doğrulamadan ve indekslemeden geçerler. Betik tekrar çalıştırılabilir, var olan sayfaları yeniden açmaz.
 
 ```bash
 # Backend, PostgreSQL ve Qdrant çalışırken (README § 8). Şifreyi terminalde sorar.

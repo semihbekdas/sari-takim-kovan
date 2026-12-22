@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { ApiError } from "../../../src/api/client";
 import { loginPathFor, ME_KEY, safeReturnPath } from "../../../src/features/auth/session";
@@ -31,6 +31,25 @@ describe("safeReturnPath", () => {
     ["/pages/abc?x=1#bolum", "/pages/abc?x=1#bolum"],
     ["/kayit", "/"],
     ["/giris", "/"],
+  ])("turns %s into %s", (value, expected) => {
+    expect(safeReturnPath(value)).toBe(expected);
+  });
+});
+
+describe("safeReturnPath in browsers without URL.parse", () => {
+  // Chrome ve Firefox 126'dan, Safari 18'den eski tarayıcılarda `URL.parse` yok (#106).
+  beforeEach(() => {
+    Object.defineProperty(URL, "parse", { value: undefined, configurable: true });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(URL, "parse");
+  });
+
+  it.each([
+    ["/pages/abc?x=1#bolum", "/pages/abc?x=1#bolum"],
+    ["//kotu.com", "/"],
+    ["//", "/"],
   ])("turns %s into %s", (value, expected) => {
     expect(safeReturnPath(value)).toBe(expected);
   });
