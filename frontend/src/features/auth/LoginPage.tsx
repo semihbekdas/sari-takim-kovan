@@ -55,7 +55,7 @@ export function LoginPage() {
         />
         <label className="auth__remember">
           <input type="checkbox" name="remember_me" />
-          Beni hatırla
+          <span>Beni hatırla</span>
         </label>
         <FormError message={errors?.form ?? null} />
         <button type="submit" className="auth__submit" disabled={mutation.isPending}>
