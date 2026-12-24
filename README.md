@@ -217,7 +217,7 @@ npm install
 npm run dev                          # http://localhost:5173 (/api istekleri backend'e yönlenir)
 ```
 
-Uygulamayı dolu bir hesapla denemek için `eval/seed_demo.py` 15 kurgusal sayfayı yükler; komut ve örnek sorular [eval/README.md](eval/README.md#demo-hesabı) içinde. Bu örnek sorular gerçek model ister: Varsayılan `fake` modda arama anlama değil kelime eşleşmesine bakar ("araba bakımı" araması boş döner, çünkü sayfada "otomobil" yazıyor) ve "Sayfalarına Sor" her soruya aynı sabit cevabı verir. Fake modda sonuç veren aramalar: "eviren yükselteçte kazanç nasıl bulunur" (Op-Amp sayfası) ve "gezi planı" (Kapadokya Gezi Planı).
+Uygulamayı dolu bir hesapla denemek için `eval/seed_demo.py` 15 kurgusal sayfayı yükler; komut ve örnek sorular [eval/README.md](eval/README.md#demo-hesabı) içinde. Bu örnek sorular gerçek model ister: Varsayılan `fake` modda arama anlama değil kelime eşleşmesine bakar ("araba bakımı" araması boş döner, çünkü sayfada "otomobil" yazıyor) ve "Sayfalarına Sor" ilgili bir bölüm bulursa hep aynı sabit cevabı verir, bulamazsa "bulamadım" der. Fake modda sonuç veren aramalar: "eviren yükselteçte kazanç nasıl bulunur" (Op-Amp sayfası) ve "gezi planı" (Kapadokya Gezi Planı).
 
 Gerçek yapay zeka için `.env` içinde `CHAT_PROVIDER`, `EMBEDDING_PROVIDER`, model adları ve API anahtarları doldurulur ([architecture.md § 8](docs/architecture.md#8-yapılandırma)). **`.env` asla commit'lenmez.**
 
