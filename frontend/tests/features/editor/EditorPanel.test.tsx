@@ -301,6 +301,17 @@ describe("EditorPanel", () => {
     expect(closeTab()).toBe(false);
   });
 
+  it("asks before the tab is closed while a save is still running (#133)", async () => {
+    vi.mocked(updatePage).mockReturnValue(new Promise<Page>(() => undefined));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS); // kayıt başladı, bitmedi
+
+    expect(closeTab()).toBe(true);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+  });
+
   it("asks before the tab is closed while a change could not be saved (#133)", async () => {
     vi.mocked(updatePage).mockRejectedValue(new ApiError(503, "SERVICE_UNAVAILABLE", "Kapalı."));
     renderPanel();

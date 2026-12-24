@@ -124,7 +124,8 @@ export function useAutosave(page: Page) {
   }, [save]);
   useEffect(() => () => void saveRef.current(), []);
   // F5'te ya da sekme kapanırken bileşen kaldırılmaz. Kaydedilmemiş değişiklik varsa hemen
-  // gönderilir ve tarayıcı "çıkmak istiyor musun?" diye sorar. 409'da sorulmaz; kullanıcı
+  // gönderilir ve tarayıcı "çıkmak istiyor musun?" diye sorar. Süren bir kayıt varsa yeni
+  // değişiklik onun bitmesini bekler; soru bu süreyi de kazandırır. 409'da sorulmaz; kullanıcı
   // değişikliklerin kaydedilmediğini uyarıdan zaten biliyor.
   useEffect(() => {
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
