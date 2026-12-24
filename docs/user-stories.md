@@ -51,7 +51,7 @@
 | --- | --- |
 | AC-04.1 | **Eğer** yazmayı bırakırsam, **o zaman** ~1 sn içinde otomatik kaydedilir ve "Kaydedildi" göstergesi görünür. |
 | AC-04.2 | **Eğer** sayfayı yenilersem, **o zaman** son kaydedilen içerik (başlıklar, listeler, yapılacaklar, kod bloğu, alıntı) aynen görünür. |
-| AC-04.3 | **Diyelim ki** sayfa başka bir sekmede daha yeni sürüme kaydedildi, **eğer** eski sürümle kaydetmeye çalışırsam, **o zaman** 409 alırım ve arayüz "Bu sayfa başka yerde değişti, yenile" uyarısı gösterir; içerik sessizce ezilmez (R-07). |
+| AC-04.3 | **Diyelim ki** sayfa başka bir sekmede daha yeni sürüme kaydedildi, **eğer** eski sürümle kaydetmeye çalışırsam, **o zaman** 409 alırım ve arayüz "Bu sayfa başka bir yerde değiştirildi" uyarısı ve yenileme düğmesi gösterir; içerik sessizce ezilmez (R-07). |
 | AC-04.4 | **Eğer** API'ye izin verilmeyen bir blok türü (ör. `table`) veya 512 KB'tan büyük içerik gönderilirse, **o zaman** 422 alınır (R-06). |
 | AC-04.5 | **Eğer** içeriği kaydedersem, **o zaman** sayfanın sürümü artar ve indeks durumu "İndeksleniyor" olur (R-10). |
 

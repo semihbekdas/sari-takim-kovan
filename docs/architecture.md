@@ -145,7 +145,7 @@ sequenceDiagram
 
 Sürüm kontrolü `UPDATE`'in kendi koşuludur (iyimser kilitleme): Aynı sayfa iki sekmeden aynı anda kaydedilirse yalnızca biri geçer, diğeri **409** alır; frontend "Bu sayfa başka bir yerde değiştirildi" uyarısı gösterir; uyarı uzun sayfada kaydırınca da ekranda kalır. Kontrol `UPDATE`'ten ayrı yapılsaydı iki kayıt da kontrolü geçip biri diğerini sessizce ezebilirdi. Kayıt sırasında **hiçbir dış API çağrılmaz**, bu yüzden kayıt hızlıdır ve yapay zeka servisi kapalıyken de çalışır.
 
-Yazma durduktan 1 saniye sonra kaydedilir. Kaydedilmemiş değişiklik varken başka sayfaya geçilirse değişiklik beklemeden gönderilir. Sekme kapatılır ya da sayfa yenilenirse de hemen gönderilir ve tarayıcı ayrıca kullanıcıya sorar (`useAutosave.ts`, [ADR-007](adr/ADR-007-frontend-blocknote.md)).
+Yazma durduktan 1 saniye sonra kaydedilir. Kaydedilmemiş değişiklik varken başka sayfaya geçilirse değişiklik beklemeden gönderilir. Sekme kapatılır ya da sayfa yenilenirse de hemen gönderilir ve tarayıcı ayrıca kullanıcıya sorar; süren bir kayıt varsa yeni değişiklik onun bitmesini bekler. Çakışma (409) uyarısı çıktıysa değişiklik gönderilmez ve tarayıcı sormaz; uyarı değişikliklerin kaydedilmediğini zaten söyler (`useAutosave.ts`, [ADR-007](adr/ADR-007-frontend-blocknote.md)).
 
 ### 5.2 İndeksleme döngüsü — [ADR-005](adr/ADR-005-surum-isaretli-indeksleme.md)
 

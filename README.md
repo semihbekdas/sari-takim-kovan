@@ -270,14 +270,14 @@ npm run typecheck                      # tsc --noEmit (strict)
 | "Sayfalarına Sor": notlarda olmayan soruda "bulamadım" | 3 / 3 |
 | Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 |
 
-**Test sayıları** (`main`, teslim öncesi son kontrol, 24 Aralık 2026, CI):
+**Test sayıları** (`main`, teslimden önceki son ölçüm, 24 Aralık 2026, CI):
 
 | | Sonuç | Not |
 | --- | --- | --- |
 | Backend testleri (pytest: birim, entegrasyon, kabul) | **418** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa gerçek PostgreSQL ya da Qdrant gerektiren 72 test (41 entegrasyon, 31 kabul) atlanır, kalan 346 test geçer |
-| Frontend testleri (Vitest) | **194** geçti (23 dosya) | |
+| Frontend testleri (Vitest) | **195** geçti (23 dosya) | |
 | Kapsam (backend + frontend) | **%98,9** (satır %99,6, dal %96,3) | SonarQube Cloud. Frontend de dahil; uygulama kodunun hiçbir dosyası kapsam dışı değil. Migration'lar ve `eval/` betikleri analize girmez, nedenleri `sonar-project.properties`'te (ADR-010, 11 Aralık notu) |
-| Frontend kapsamı | **%100** satır, **%96,5** dal | Vitest; CI'da eşik satır %95, dal %90 |
+| Frontend kapsamı | **%100** satır, **%96,6** dal | Vitest; CI'da eşik satır %95, dal %90 |
 | Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
 
 ## 10. Kod Kalitesi ve Güvenlik

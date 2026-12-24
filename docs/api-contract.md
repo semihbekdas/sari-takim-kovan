@@ -48,7 +48,7 @@
 | Metot | Yol | Gövde | Başarılı | Hatalar | Hikaye |
 | --- | --- | --- | --- | --- | --- |
 | POST | `/auth/register` | `{email, password, display_name}` | **201** `User` | 409, 422 | US-01 |
-| POST | `/auth/login` | `{email, password, remember_me?}` | **204** + `Set-Cookie` | 401 | US-02 |
+| POST | `/auth/login` | `{email, password, remember_me?}` | **204** + `Set-Cookie` | 401, 422 | US-02 |
 | POST | `/auth/logout` | — | **204** (çerez silinir) | — | US-02 |
 | GET | `/auth/me` | — | **200** `User` | 401 | US-02 |
 
