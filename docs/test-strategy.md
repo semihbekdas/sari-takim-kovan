@@ -89,9 +89,9 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 | AC-03.2 | Kabul | `test_create_page_with_title_longer_than_200_returns_422` |
 | AC-03.3 | Kabul | `test_get_own_page_returns_content_version_status_breadcrumbs` |
 | AC-03.4 | Kabul | `test_get_other_users_page_returns_404` |
-| AC-04.1 | Frontend | `EditorPanel.test.tsx › saves one second after typing stops and shows 'Kaydedildi'` |
+| AC-04.1 | Frontend | `EditorPanel.test.tsx › saves one second after typing stops and shows 'Kaydedildi'`<br>`EditorPanel.test.tsx › sends a pending change right away and asks before the tab is reloaded or closed` |
 | AC-04.2 | Kabul | `test_update_increments_version_and_keeps_new_content`<br>`test_every_allowed_block_type_is_saved_and_read_back_unchanged` |
-| AC-04.3 | Kabul + Frontend | `test_update_with_stale_version_returns_409_and_keeps_content`<br>`EditorPanel.test.tsx › warns on 409, stops saving and reloads the page on request` |
+| AC-04.3 | Kabul + Frontend | `test_update_with_stale_version_returns_409_and_keeps_content`<br>`EditorPanel.test.tsx › warns on 409, stops saving and reloads the page on request`<br>`EditorPanel.test.tsx › keeps the conflict warning in view while a long page is scrolled` |
 | AC-04.4 | Birim + Kabul | `test_forbidden_types_are_rejected`<br>`test_link_that_is_not_http_or_https_is_rejected`<br>`test_link_with_non_text_inside_is_rejected`<br>`test_unexpected_shapes_are_rejected`<br>`test_type_or_level_that_is_not_text_or_number_is_rejected`<br>`test_too_deep_nesting_is_rejected`<br>`test_content_larger_than_512_kb_is_rejected`<br>`test_update_with_disallowed_block_type_returns_422` |
 | AC-04.5 | Kabul | `test_update_increments_version_and_keeps_new_content` |
 | AC-05.1 | Entegrasyon + Kabul + Frontend | `test_tree_sorts_titles_in_turkish_alphabetical_order`<br>`test_tree_shows_child_under_parent_and_hides_other_users_pages`<br>`PageTree.test.tsx › shows a child page under its parent` |
@@ -99,7 +99,7 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 | AC-05.3 | Kabul | `test_create_page_under_other_users_parent_returns_404` |
 | AC-06.1 | Entegrasyon + Kabul + Frontend | `test_delete_tree_marks_page_and_all_subpages_and_bumps_their_versions`<br>`test_deleted_page_disappears_from_search_before_reindexing`<br>`test_delete_hides_page_and_subpages_everywhere`<br>`DeletePageButton.test.tsx › deletes after confirmation, removes the page from the menu and opens the parent` |
 | AC-06.2 | Birim + Entegrasyon | `test_delete_page_removes_only_that_page`<br>`test_deleted_page_vectors_are_removed`<br>`test_deleted_page_vectors_removed_by_index_loop` |
-| AC-07.1 | Frontend | `page-mention.test.tsx › adds a link to the chosen page from the @ menu` |
+| AC-07.1 | Frontend | `page-mention.test.tsx › adds a link to the chosen page from the @ menu`<br>`page-mention.test.tsx › finds a title with İ from the @ menu when it is typed in lower case` |
 | AC-07.2 | Frontend | `page-mention.test.tsx › opens the target page when the link is clicked` |
 | AC-07.3 | Frontend | `page-mention.test.tsx › shows deleted page for a target that is not in the tree` |
 | AC-10.1 | RAG değerlendirme | `eval/questions/*.toml` içindeki `synonym` soruları, puanlama: `eval/compare_embeddings.py` (fake modelle kanıtlanamaz, ADR-006) |
