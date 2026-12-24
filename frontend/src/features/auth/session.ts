@@ -63,7 +63,9 @@ export function safeReturnPath(value: string | null): string {
   } catch {
     return "/";
   }
-  if (url.origin !== origin) {
+  // "/.//kotu.com" gibi adreslerde nokta silinince yol "//" ile başlıyor; tarayıcı bunu
+  // başka site sayar, React Router da reddeder ("Beklenmeyen bir hata"). Ana sayfaya düşülür (#106).
+  if (url.origin !== origin || url.pathname.startsWith("//")) {
     return "/";
   }
   if (url.pathname === LOGIN_PATH || url.pathname === REGISTER_PATH) {

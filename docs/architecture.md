@@ -143,7 +143,7 @@ sequenceDiagram
     end
 ```
 
-Sürüm kontrolü `UPDATE`'in kendi koşuludur (iyimser kilitleme): Aynı sayfa iki sekmeden aynı anda kaydedilirse yalnızca biri geçer, diğeri **409** alır; frontend "Bu sayfa başka bir sekmede değişti" uyarısı gösterir. Kontrol `UPDATE`'ten ayrı yapılsaydı iki kayıt da kontrolü geçip biri diğerini sessizce ezebilirdi. Kayıt sırasında **hiçbir dış API çağrılmaz**, bu yüzden kayıt hızlıdır ve yapay zeka servisi kapalıyken de çalışır.
+Sürüm kontrolü `UPDATE`'in kendi koşuludur (iyimser kilitleme): Aynı sayfa iki sekmeden aynı anda kaydedilirse yalnızca biri geçer, diğeri **409** alır; frontend "Bu sayfa başka bir yerde değiştirildi" uyarısı gösterir. Kontrol `UPDATE`'ten ayrı yapılsaydı iki kayıt da kontrolü geçip biri diğerini sessizce ezebilirdi. Kayıt sırasında **hiçbir dış API çağrılmaz**, bu yüzden kayıt hızlıdır ve yapay zeka servisi kapalıyken de çalışır.
 
 ### 5.2 İndeksleme döngüsü — [ADR-005](adr/ADR-005-surum-isaretli-indeksleme.md)
 

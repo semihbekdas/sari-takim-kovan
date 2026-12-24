@@ -28,6 +28,9 @@ describe("safeReturnPath", () => {
     // `new URL("//")` hata fırlatıyordu; giriş başarılı olsa da "Beklenmeyen hata" çıkıyordu (#103, Ö4).
     ["//", "/"],
     ["///", "/"],
+    // `new URL` noktalı parçayı silip yolu "//kotu.com" yapıyordu; giriş ekranında "Beklenmeyen hata" çıkıyordu (#106).
+    ["/.//kotu.com", "/"],
+    ["/..//kotu.com", "/"],
     ["/pages/abc?x=1#bolum", "/pages/abc?x=1#bolum"],
     ["/kayit", "/"],
     ["/giris", "/"],

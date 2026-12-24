@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** ✅ Sprint 5 (kararlılık haftası, 14 – 20 Ara) bitti. **Kod 13 Aralık'ta dondu;** Sprint 5'te yeni özellik eklenmedi, elle uçtan uca deneme ve bağımsız son incelemede bulunan hatalar düzeltildi (PLAN § 7). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Sırada: teslim öncesi son kontrol (#106) ve teslim (21 – 25 Aralık). Bu README her sprint sonunda güncellenir.
+> **Durum:** ✅ Sprint 5 (kararlılık haftası, 14 – 20 Ara) bitti. **Kod 13 Aralık'ta dondu;** Sprint 5'te yeni özellik eklenmedi, elle uçtan uca deneme ve bağımsız son incelemede bulunan hatalar düzeltildi (PLAN § 7). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Teslim öncesi son kontrol (#106) bitti, teslim sürümü [`v1.0`](https://github.com/semihbekdas/sari-takim-kovan/releases/tag/v1.0) (22 Aralık); son incelemenin küçük düzeltmeleri `v1.0.1`'de. Teslim: 25 Aralık. Bu README her sprint sonunda güncellenir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -217,7 +217,7 @@ npm install
 npm run dev                          # http://localhost:5173 (/api istekleri backend'e yönlenir)
 ```
 
-Uygulamayı dolu bir hesapla denemek için `eval/seed_demo.py` 15 kurgusal sayfayı yükler; komut ve örnek sorular [eval/README.md](eval/README.md#demo-hesabı) içinde.
+Uygulamayı dolu bir hesapla denemek için `eval/seed_demo.py` 15 kurgusal sayfayı yükler; komut ve örnek sorular [eval/README.md](eval/README.md#demo-hesabı) içinde. Bu örnek sorular gerçek model ister: Varsayılan `fake` modda arama anlama değil kelime eşleşmesine bakar ("araba bakımı" araması boş döner, çünkü sayfada "otomobil" yazıyor) ve "Sayfalarına Sor" ilgili bir bölüm bulursa hep aynı sabit cevabı verir, bulamazsa "bulamadım" der. Fake modda sonuç veren aramalar: "eviren yükselteçte kazanç nasıl bulunur" (Op-Amp sayfası) ve "gezi planı" (Kapadokya Gezi Planı).
 
 Gerçek yapay zeka için `.env` içinde `CHAT_PROVIDER`, `EMBEDDING_PROVIDER`, model adları ve API anahtarları doldurulur ([architecture.md § 8](docs/architecture.md#8-yapılandırma)). **`.env` asla commit'lenmez.**
 
@@ -229,6 +229,10 @@ Gerçek yapay zeka için `.env` içinde `CHAT_PROVIDER`, `EMBEDDING_PROVIDER`, m
 | "Beklenmeyen bir hata oluştu." | PostgreSQL çalışmıyor ya da tablolar oluşturulmamış | `docker compose up -d --wait`, sonra `backend/` içinde `uv run alembic upgrade head` |
 
 Windows'ta frontend terminalinde `ECONNRESET` görünürse `main`'in güncel olduğundan emin olup `npm run dev`'i yeniden başlatın. Sürerse backend'i `uv run uvicorn kovan.main:create_app --factory --http h11 --timeout-keep-alive 30` ile açın.
+
+`docker compose up` "port is already allocated" ya da "address already in use" hatası verirse 5432 (PostgreSQL) veya 6333 (Qdrant) portunu bilgisayarda başka bir program kullanıyordur (ör. ayrıca kurulmuş bir PostgreSQL). O programı durdurun ya da portu değiştirin: `docker-compose.yml`'de `"127.0.0.1:5432:5432"` satırı ör. `"127.0.0.1:5433:5432"` olur, `.env`'deki `DATABASE_URL`'de de `localhost:5432` yerine `localhost:5433` yazılır; ikisi birlikte değişmelidir.
+
+Veritabanlarını durdurmak için repo kökünde `docker compose down` (veriler kalır). `docker compose down -v` veritabanını ve indeksi de siler.
 
 ## 9. Testler
 
@@ -270,8 +274,8 @@ npm run typecheck                      # tsc --noEmit (strict)
 
 | | Sonuç | Not |
 | --- | --- | --- |
-| Backend testleri (pytest: birim, entegrasyon, kabul) | **418** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa 72 entegrasyon testi atlanır, kalan 346 test geçer |
-| Frontend testleri (Vitest) | **178** geçti (23 dosya) | |
+| Backend testleri (pytest: birim, entegrasyon, kabul) | **418** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa gerçek PostgreSQL ya da Qdrant gerektiren 72 test (41 entegrasyon, 31 kabul) atlanır, kalan 346 test geçer |
+| Frontend testleri (Vitest) | **180** geçti (23 dosya) | |
 | Kapsam (backend + frontend) | **%98,9** (satır %99,6, dal %96,3) | SonarQube Cloud. Frontend de dahil; hiçbir kaynak dosyası kapsam dışı değil (ADR-010, 11 Aralık notu) |
 | Frontend kapsamı | **%100** satır, **%96,5** dal | Vitest; CI'da eşik satır %95, dal %90 |
 | Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
