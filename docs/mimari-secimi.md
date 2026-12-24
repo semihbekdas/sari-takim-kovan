@@ -132,7 +132,7 @@ flowchart TB
 | `api` | FastAPI router'ları ve şemaları | `application`, `domain` |
 | `main.py` | Her şeyin birbirine bağlandığı tek yer (composition root) | Hepsi |
 
-**Sunumda kullanılacak ad:** *"Katmanlı mimari; Clean Architecture'ın bağımlılık kuralı ve port/adapter yaklaşımıyla — modüler monolit."*
+**Kısaca adı:** *"Katmanlı mimari; Clean Architecture'ın bağımlılık kuralı ve port/adapter yaklaşımıyla — modüler monolit."*
 
 ### Bilinçli olarak YAPMADIKLARIMIZ (aşırı mühendislikten kaçınma)
 
@@ -186,7 +186,7 @@ forbidden_modules = ["fastapi", "pydantic", "sqlalchemy", "qdrant_client", "open
 
 2. **Review kontrol listesi:** "Yeni kod doğru katmanda mı? Router'da iş kuralı var mı?"
 3. **Testler:** Servis testleri fake port'larla çalışır. Bu, bağımlılığın gerçekten tersine çevrildiğinin canlı kanıtıdır.
-4. **Sunumda gösterilecekler:** Bu diyagram, `lint-imports` çıktısı ve fake'lerle çalışan bir servis testi.
+4. **Kanıt olarak gösterilebilecekler:** Bu diyagram, `lint-imports` çıktısı ve fake'lerle çalışan bir servis testi.
 
 ## 8. Bu karar ne zaman değişir?
 
