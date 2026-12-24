@@ -416,3 +416,14 @@
 - **Yapay zekanın hataları / eksikleri:** Belirgin bir hata olmadı.
 - **Bizim müdahalemiz:** Testlerin önce kırmızı yandığı görüldü; diğer üyelerin dosyalarındaki iki satırlık değişiklik PR'da belirtildi.
 - **Ders çıkarımı:** İnceleme bulgularını issue'lara dağıtırken küçükleri de bir yere yazmak gerekiyor; yoksa kimsenin listesinde olmadan kalıyorlar.
+
+### 2026-12-23 — Teslim öncesi tam inceleme ve Sonar güvenilirlik düzeltmesi
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.6), üç ayrı alt ajanla inceleme
+- **Amaç:** `v1.0`'ı teslimden önce baştan sona bir kez daha okutmak: backend, frontend ve README'ye göre sıfırdan kurulum.
+- **Prompt (özet):** Ajanlardan bütün kodu okumaları, her şüpheyi çalıştırarak kanıtlamaları ve bilinen sınırları yeniden yazmamaları istendi. Backend ajanı ayrıca kodu yerel bir SonarQube'da, hariç tutma olmadan taradı.
+- **Sonuç:** Yüksek önemde bulgu çıkmadı. SonarQube'un genişletilmiş kural kümesi ("Sonar way extended") güvenilirliği iki düşük bulgu yüzünden B gösterdi: `api/errors.py`'de içinde `await` gerektiren iş olmayan `async` işleyiciler (S7503) ve giriş ekranında onay kutusunun yanında açıkta duran metin (S6772). İşleyiciler düz fonksiyon yapıldı, metin `<span>` içine alındı; yerel taramada not A oldu.
+- **Kararlar:** Bu PR'a yalnızca Sonar düzeltmesi alındı. Editör ve belge bulguları kodun sahiplerine yazıldı.
+- **Yapay zekanın hataları / eksikleri:** Önceki incelemelerde yalnızca SonarCloud sonucuna bakıldı; oradaki varsayılan kural kümesi bu iki bulguyu göstermiyordu.
+- **Bizim müdahalemiz:** Değişiklik önce ayrı bir kopyada denendi ve bütün testler çalıştırıldı. Starlette'in düz fonksiyon işleyicileri de desteklediği kaynak kodundan kontrol edildi.
+- **Ders çıkarımı:** "Sonar A" sonucu kullanılan kural kümesine bağlı; başka bir kümeyle bir kez taramak ucuz bir kontrol.

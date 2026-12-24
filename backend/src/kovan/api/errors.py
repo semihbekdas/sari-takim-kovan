@@ -57,6 +57,7 @@ DEFAULT_VALIDATION_MESSAGE = "Geçersiz değer."
 def register_error_handlers(app: FastAPI) -> None:
     # Starlette işleyicileri `Exception` tipiyle çağırır; bu yüzden her işleyici önce
     # beklediği tipi `isinstance` ile doğrular, beklenmeyen tipte genel 500 işleyicisine düşer.
+    # İçlerinde beklenen (`await`) bir iş olmadığı için düz fonksiyondurlar.
     app.add_exception_handler(DomainError, _handle_known_error)
     app.add_exception_handler(ApplicationError, _handle_known_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
@@ -64,21 +65,21 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(Exception, _handle_unexpected_error)
 
 
-async def _handle_known_error(request: Request, exc: Exception) -> JSONResponse:
+def _handle_known_error(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, DomainError | ApplicationError):
-        return await _handle_unexpected_error(request, exc)
+        return _handle_unexpected_error(request, exc)
     status_code = _status_for(exc)
     if status_code is None:
         # Eşlemesi unutulmuş bir hata tipi: programlama hatası gibi ele alınır, ayrıntı sızdırılmaz.
-        return await _handle_unexpected_error(request, exc)
+        return _handle_unexpected_error(request, exc)
     rule = exc.rule_code if isinstance(exc, DomainError) else None
     _log(status_code, exc.code, exc.message)
     return error_response(request, status_code, exc.code, exc.message, rule=rule)
 
 
-async def _handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
+def _handle_validation_error(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, RequestValidationError):
-        return await _handle_unexpected_error(request, exc)
+        return _handle_unexpected_error(request, exc)
     # Girilen değer (ör. şifre) yanıta konmaz; yalnızca alan adı ve sorun.
     details = [
         {
@@ -91,9 +92,9 @@ async def _handle_validation_error(request: Request, exc: Exception) -> JSONResp
     return error_response(request, 422, "VALIDATION_ERROR", "İstek doğrulanamadı.", details=details)
 
 
-async def _handle_http_error(request: Request, exc: Exception) -> JSONResponse:
+def _handle_http_error(request: Request, exc: Exception) -> JSONResponse:
     if not isinstance(exc, StarletteHTTPException):
-        return await _handle_unexpected_error(request, exc)
+        return _handle_unexpected_error(request, exc)
     if exc.status_code >= 500:
         # Ayrıntı iç bilgi içerebilir: Beklenmeyen hata gibi ele alınır, ayrıntı yalnızca loglanır.
         logger.error("http_server_error", status=exc.status_code, detail=str(exc.detail))
@@ -106,7 +107,7 @@ async def _handle_http_error(request: Request, exc: Exception) -> JSONResponse:
     return response
 
 
-async def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+def _handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
     logger.error("unexpected_error", exc_info=exc)
     return error_response(request, 500, "INTERNAL_ERROR", INTERNAL_ERROR_MESSAGE)
 
