@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getPageTree } from "../../../src/api/pages";
 import { PageEditor } from "../../../src/features/editor/PageEditor";
-import { mentionItems } from "../../../src/features/editor/pageTitles";
+import { filterByTitle, mentionItems } from "../../../src/features/editor/pageTitles";
 import type { EditorBlocks } from "../../../src/features/editor/schema";
 
 vi.mock("../../../src/api/pages");
@@ -69,6 +69,38 @@ describe("@ page mention", () => {
     const saved = JSON.stringify(onChange.mock.lastCall?.[0]);
     expect(saved).toContain('"type":"pageMention"');
     expect(saved).toContain('"pageId":"n"');
+  });
+
+  it("finds a title with İ from the @ menu when it is typed in lower case (AC-07.1, #133)", async () => {
+    vi.mocked(getPageTree).mockResolvedValue([
+      ...TREE,
+      { id: "i", parent_id: null, title: "İngilizce", has_children: false },
+    ]);
+    const user = userEvent.setup();
+    renderEditor([]);
+
+    await user.click(await screen.findByRole("textbox"));
+    await user.keyboard("@ing");
+
+    expect(await screen.findByRole("option", { name: /İngilizce/ })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Normalizasyon/ })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["ing", "İngilizce"],
+    ["İNG", "İngilizce"],
+    ["ışık", "Işık"],
+    ["IŞIK", "Işık"],
+    ["api", "API Tasarımı"],
+    ["TASARIMI", "API Tasarımı"],
+    ["inj", "SQL Injection"],
+    ["çalış", "Çalışma"],
+  ])("matches %s with the title %s (#133)", (query, title) => {
+    const pages = ["İngilizce", "Işık", "API Tasarımı", "SQL Injection", "Çalışma"].map((name) => ({
+      title: name,
+    }));
+
+    expect(filterByTitle(pages, query)).toEqual([{ title }]);
   });
 
   it("opens the target page when the link is clicked (AC-07.2)", async () => {

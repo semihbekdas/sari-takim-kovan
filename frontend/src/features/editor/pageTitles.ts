@@ -16,3 +16,19 @@ export function pageTitles(pages: readonly TreeNode[]): ReadonlyMap<string, stri
 export function mentionItems(pages: readonly TreeNode[], insert: (pageId: string) => void) {
   return pages.map((page) => ({ title: page.title, onItemClick: () => insert(page.id) }));
 }
+
+/**
+ * Başlığında sorgu geçen öğeler. Türkçe İ, I ve ı harfleri `i` sayılır: "ing" yazınca "İngilizce",
+ * "api" yazınca "API Tasarımı" bulunur (#133).
+ */
+export function filterByTitle<T extends { title: string }>(
+  items: readonly T[],
+  query: string,
+): T[] {
+  const wanted = fold(query);
+  return items.filter((item) => fold(item.title).includes(wanted));
+}
+
+function fold(text: string): string {
+  return text.replace(/[İIı]/g, "i").toLowerCase();
+}
