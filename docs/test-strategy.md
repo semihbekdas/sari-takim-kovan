@@ -67,7 +67,7 @@ def test_update_with_stale_version_returns_409_and_keeps_content(ayse: TestClien
 | Backend genel | ≥ %80 |
 | Frontend | Satır ve fonksiyon ≥ %95, dal ≥ %90 (`vite.config.ts`'deki eşik; altına düşerse CI kırmızı) |
 
-Kapsam bir araçtır, amaç değildir. Backend ve frontend kapsamı birlikte ölçülür ve Sonar'a gönderilir; hiçbir kaynak dosyası kapsam dışı değildir, yalnızca frontend testleri ve araç yapılandırmaları hesaba girmez (`sonar-project.properties`). 11 Aralık'a kadar frontend kapsam dışıydı; bu karar ölçüm yapılınca değişti (ADR-010, 11 Aralık notu).
+Kapsam bir araçtır, amaç değildir. Backend ve frontend kapsamı birlikte ölçülür ve Sonar'a gönderilir; uygulama kodunun hiçbir dosyası kapsam dışı değildir. Frontend testleri, araç yapılandırmaları, migration'lar ve `eval/` betikleri hesaba girmez; nedenleri `sonar-project.properties`'te. 11 Aralık'a kadar frontend kapsam dışıydı; bu karar ölçüm yapılınca değişti (ADR-010, 11 Aralık notu).
 
 ## 5. AC izlenebilirlik matrisi
 

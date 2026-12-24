@@ -7,7 +7,7 @@
 [![CI](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml/badge.svg)](https://github.com/semihbekdas/sari-takim-kovan/actions/workflows/ci.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)
 
-> **Durum:** ✅ Sprint 5 (kararlılık haftası, 14 – 20 Ara) bitti. **Kod 13 Aralık'ta dondu;** Sprint 5'te yeni özellik eklenmedi, elle uçtan uca deneme ve bağımsız son incelemede bulunan hatalar düzeltildi (PLAN § 7). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Teslim öncesi son kontrol (#106) bitti, teslim sürümü [`v1.0`](https://github.com/semihbekdas/sari-takim-kovan/releases/tag/v1.0) (22 Aralık); son incelemenin küçük düzeltmeleri `v1.0.1`'de. Teslim: 25 Aralık. Bu README her sprint sonunda güncellenir.
+> **Durum:** ✅ Sprint 5 (kararlılık haftası, 14 – 20 Ara) bitti. **Kod 13 Aralık'ta dondu;** Sprint 5'te yeni özellik eklenmedi, elle uçtan uca deneme ve bağımsız son incelemede bulunan hatalar düzeltildi (PLAN § 7). `main`'de: kayıt/giriş API'si ve ekranları, sayfa API'si (oluşturma, okuma, kaydetme, silme), sol menü ağacı ve breadcrumb, BlockNote editör + otomatik kaydetme + çakışma uyarısı + başlık düzenleme, chunking, Qdrant'a indeksleme döngüsü, parça getirme servisi (silinmiş sayfalar ve eski sürümlerin parçaları elenir), anlamsal arama (API ve ekran), "Sayfalarına Sor" API'si ve ekranı (tıklanabilir kaynaklarla), `@` sayfa bağlantısı ve RAG değerlendirme seti. Must özelliklerin hepsi tamam, Should ve Could özellikler yapılmadı (§ 3). Teslim öncesi son kontrol (#106) bitti. **Teslim sürümü: [en son release](https://github.com/semihbekdas/sari-takim-kovan/releases/latest)**; `v1.0`'dan (22 Aralık) sonraki küçük düzeltmeleri de içerir. Teslim: 25 Aralık. Bu README her sprint sonunda güncellenir.
 
 > **Buradan başlayın:** 1) Bu README'nin 1–4. bölümleri (ne, neden, mimari) → 2) [docs/architecture.md](docs/architecture.md) § 4–5 (katmanlar ve ana akışlar) → 3) Kod: `backend/src/kovan/main.py` → `api/errors.py` → `backend/tests/acceptance/`. Güncel durum ve sprint planı: [docs/PLAN.md](docs/PLAN.md) § 4 ve § 7.
 >
@@ -270,19 +270,19 @@ npm run typecheck                      # tsc --noEmit (strict)
 | "Sayfalarına Sor": notlarda olmayan soruda "bulamadım" | 3 / 3 |
 | Prompt injection: içerikteki talimat uygulanmadı | 3 / 3 |
 
-**Test sayıları** (`main`, teslim öncesi son kontrol, 21 Aralık 2026, CI):
+**Test sayıları** (`main`, teslim öncesi son kontrol, 24 Aralık 2026, CI):
 
 | | Sonuç | Not |
 | --- | --- | --- |
 | Backend testleri (pytest: birim, entegrasyon, kabul) | **418** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa gerçek PostgreSQL ya da Qdrant gerektiren 72 test (41 entegrasyon, 31 kabul) atlanır, kalan 346 test geçer |
 | Frontend testleri (Vitest) | **180** geçti (23 dosya) | |
-| Kapsam (backend + frontend) | **%98,9** (satır %99,6, dal %96,3) | SonarQube Cloud. Frontend de dahil; hiçbir kaynak dosyası kapsam dışı değil (ADR-010, 11 Aralık notu) |
+| Kapsam (backend + frontend) | **%98,9** (satır %99,6, dal %96,3) | SonarQube Cloud. Frontend de dahil; uygulama kodunun hiçbir dosyası kapsam dışı değil. Migration'lar ve `eval/` betikleri analize girmez, nedenleri `sonar-project.properties`'te (ADR-010, 11 Aralık notu) |
 | Frontend kapsamı | **%100** satır, **%96,5** dal | Vitest; CI'da eşik satır %95, dal %90 |
 | Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
 
 ## 10. Kod Kalitesi ve Güvenlik
 
-- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (21 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı, kod kokusu ve güvenlik hotspot'u 0; kapsam %98,9 (backend ve frontend birlikte); tekrar eden satır %0. Güncel değerler rozetlerde:
+- **SonarQube Cloud:** Her PR'da CI'dan analiz edilir ([proje sayfası](https://sonarcloud.io/summary/new_code?id=semihbekdas_sari-takim-kovan)). Hedef güvenilirlik, güvenlik ve bakım kolaylığında **A**. Son durum (24 Aralık 2026, `main`): üçü de **A**; açık hata, güvenlik açığı, kod kokusu ve güvenlik hotspot'u 0; kapsam %98,9 (backend ve frontend birlikte); tekrar eden satır %0. Güncel değerler rozetlerde:
 
   [![Güvenilirlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=reliability_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Güvenlik](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=security_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Bakım kolaylığı](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=sqale_rating)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Kapsam](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=coverage)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan) [![Tekrar](https://sonarcloud.io/api/project_badges/measure?project=semihbekdas_sari-takim-kovan&metric=duplicated_lines_density)](https://sonarcloud.io/summary/overall?id=semihbekdas_sari-takim-kovan)
 - **CI (GitHub Actions):** Her PR'da lint, biçim, tip kontrolü, mimari kurallar, testler, kapsam ve frontend'in üretim build'i ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
@@ -300,8 +300,8 @@ npm run typecheck                      # tsc --noEmit (strict)
 | SQL injection | Bütün sorgular SQLAlchemy Core ile parametreli; elle yazılmış tek SQL sabit `SELECT 1` | ✅ |
 | Girilen değerin (ör. şifre) sızması | 422 yanıtları girilen değeri geri yazmıyor; hata loglarında yalnızca kod ve mesaj var | ✅ |
 | Gizli anahtarlar | `.env` `.gitignore`'da, `.env.example`'da değer yok, CI fake modda. **Bulgu:** Ayarlarda geçersiz bir değer görülünce açılıştaki hata mesajı değerin kendisini yazıyordu; yanlış satıra yazılmış bir API anahtarı terminale ve loglara düşebilirdi | 🔧 Düzeltildi: `hide_input_in_errors=True` + birim testi |
-| SonarQube Cloud (`main`, 21 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %98,9 | ✅ |
-| GitHub güvenlik uyarıları (21 Aralık) | Dependabot: 0 açık, 1 düzeltildi (PR #77); secret scanning: 0; kod taraması (`main`): 0 açık | ✅ |
+| SonarQube Cloud (`main`, 24 Aralık) | Güvenlik, güvenilirlik, bakım kolaylığı: 0 açık bulgu, üçü de **A**; güvenlik hotspot'u 0; kapsam %98,9 | ✅ |
+| GitHub güvenlik uyarıları (24 Aralık) | Dependabot: 0 açık, 1 düzeltildi (PR #77); secret scanning: 0; kod taraması (`main`): 0 açık | ✅ |
 | Kaba kuvvet girişi | Deneme sınırı (rate limit) yok | ⚠️ Bilinen risk: Should'du (F-04, AC-02.5), yapılmadı; tehdit modelinde yazılı |
 
 ## 11. Karşılaşılan Zorluklar ve Çözümler
