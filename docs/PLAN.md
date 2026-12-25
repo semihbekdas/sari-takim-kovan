@@ -6,7 +6,7 @@
 
 ## 1. Hedef
 
-**13 Aralık 2026**'ya kadar tüm **Must** özellikleri, ders kriterlerinin hepsini karşılayacak kalitede bitirmek: Sonar A, testli, dokümante, dengeli ve zamana yayılmış commit geçmişi. Zaman kalırsa **Should** özellikleri eklemek. 14–25 Aralık yalnızca hata düzeltme ve teslim hazırlığı için ayrılmıştır. **Teslim: 25 Aralık 2026 (Cuma).**
+**13 Aralık 2026**'ya kadar tüm **Must** özellikleri, ders kriterlerinin hepsini karşılayacak kalitede bitirmek: Sonar A, testli, dokümante, dengeli ve zamana yayılmış commit geçmişi. Zaman kalırsa **Should** özellikleri eklemek. 14–27 Aralık yalnızca hata düzeltme ve teslim hazırlığı için ayrılmıştır. **Teslim: 27 Aralık 2026 (Pazar).**
 
 ## 2. Varsayımlar ve kısıtlar
 
