@@ -4,7 +4,7 @@ Bu dosya Claude Code, Codex, GitHub Copilot vb. kodlama ajanlarına bu projede n
 
 ## Proje
 
-**Kovan**: Notion benzeri kişisel bilgi tabanı + anlamsal arama + kaynaklı RAG sohbeti. Ders projesi (P0007), teslim 25 Aralık 2026.
+**Kovan**: Notion benzeri kişisel bilgi tabanı + anlamsal arama + kaynaklı RAG sohbeti. Ders projesi (P0007), teslim 27 Aralık 2026.
 Özellikler: [`OZELLIKLER.md`](OZELLIKLER.md) · Mimari: [`docs/architecture.md`](docs/architecture.md) · Mimari gerekçe: [`docs/mimari-secimi.md`](docs/mimari-secimi.md) · Domain ve kurallar: [`docs/domain-design.md`](docs/domain-design.md) · API: [`docs/api-contract.md`](docs/api-contract.md) · Hikayeler: [`docs/user-stories.md`](docs/user-stories.md) · Testler: [`docs/test-strategy.md`](docs/test-strategy.md) · Kararlar: [`docs/adr/`](docs/adr/)
 
 **Bir değişikliğe başlamadan önce ilgili dokümanı oku. Dokümanla çelişen bir şey yapman gerekiyorsa dur ve kullanıcıya sor.** Must olmayan (Should/Could) bir özelliği kullanıcı istemedikçe yazma.
