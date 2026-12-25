@@ -1,6 +1,7 @@
 import { createContext } from "react";
 
 import type { TreeNode } from "../../api/pages";
+import { foldCase } from "../../foldCase";
 
 /**
  * Sayfa kimliğinden güncel başlığa harita; kaynak, zaten yüklü olan `/pages/tree` yanıtıdır
@@ -17,18 +18,11 @@ export function mentionItems(pages: readonly TreeNode[], insert: (pageId: string
   return pages.map((page) => ({ title: page.title, onItemClick: () => insert(page.id) }));
 }
 
-/**
- * Başlığında sorgu geçen öğeler. Türkçe İ, I ve ı harfleri `i` sayılır: "ing" yazınca "İngilizce",
- * "api" yazınca "API Tasarımı" bulunur (#133).
- */
+/** Başlığında sorgu geçen öğeler; büyük/küçük harf ve Türkçe İ/ı ayrımı yapılmaz (`foldCase`). */
 export function filterByTitle<T extends { title: string }>(
   items: readonly T[],
   query: string,
 ): T[] {
-  const wanted = fold(query);
-  return items.filter((item) => fold(item.title).includes(wanted));
-}
-
-function fold(text: string): string {
-  return text.replace(/[İIı]/g, "i").toLowerCase();
+  const wanted = foldCase(query);
+  return items.filter((item) => foldCase(item.title).includes(wanted));
 }

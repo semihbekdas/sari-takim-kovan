@@ -20,6 +20,16 @@ describe("highlight", () => {
     expect(highlight("ISITMA sistemi", "ısıtma")[0]).toEqual({ text: "ISITMA", match: true });
   });
 
+  it("marks upper case I in English words and abbreviations typed in lower case (#133)", () => {
+    expect(highlight("REST API ve WIFI ayarı", "api wifi")).toEqual([
+      { text: "REST ", match: false },
+      { text: "API", match: true },
+      { text: " ve ", match: false },
+      { text: "WIFI", match: true },
+      { text: " ayarı", match: false },
+    ]);
+  });
+
   it("keeps the whole snippet when no query word appears (semantic match)", () => {
     expect(highlight("Otomobil servis notları", "araba bakımı")).toEqual([
       { text: "Otomobil servis notları", match: false },
