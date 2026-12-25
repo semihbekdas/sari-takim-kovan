@@ -52,7 +52,10 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["kovan", "../eval"]  # değerlendirme betikleri de ölçülür (ADR-010)
+source = ["kovan"]
+# Değerlendirme betikleri de ölçülür (ADR-010). `source`tan ayrı durur, çünkü `pytest --cov=src`
+# gibi bir komut `source`u geçersiz kılar, `source_dirs`i kılmaz.
+source_dirs = ["../eval"]
 branch = true
 
 [tool.coverage.report]
