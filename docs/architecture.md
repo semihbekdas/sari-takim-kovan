@@ -235,6 +235,10 @@ Alanlar ve kurallar: [domain-design.md](domain-design.md)
 - **Qdrant:** Tek koleksiyon `page_chunks`, mesafe **Cosine**, boyut `EMBEDDING_DIM`; `owner_id` ve `page_id` için payload indeksi.
 - **Silme ile alt sayfa açma yarışı (bilinen sınır):** Bir sayfa silinirken aynı anda başka bir sekmeden onun altına sayfa açılırsa, yeni alt sayfa silinmemiş kalabilir. İki işlem ayrı veritabanı işlemlerinde çalışır: Sayfa açma üst sayfanın varlığını silme işlenmeden önce kontrol eder, silme ise henüz kaydedilmemiş yeni alt sayfayı göremez (`PageService.create` / `delete`). Sonuçta üst sayfası silinmiş bir sayfa kalır; sol menüde görünmez ama aramada çıkabilir. Tek kullanıcının iki sekmeyle aynı anda yapması gereken bir durum olduğu için düzeltilmedi; gerekirse silmede üst sayfa satırı kilitlenir (`SELECT … FOR UPDATE`) (#100, B8).
 - **Backend kapalıyken yazılanlar (bilinen sınır):** Kayıt ağ ya da sunucu hatası alırsa editör "Kaydedilemedi" gösterir ve değişikliği bekletir; sayfa açık kaldıkça bir sonraki yazmada yeniden gönderir. Kullanıcı bu sırada başka sayfaya geçerse son bir deneme yapılır; backend hâlâ kapalıysa o değişiklik kaybolur. Değişiklikleri tarayıcıda (ör. `localStorage`) saklayıp sonra göndermek, çakışma ve oturum kurallarını karmaşıklaştıracağı için yapılmadı (`useAutosave.ts`, #102 U8).
+- **Editördeki küçük sınırlar (bilinen sınır):** Teslim öncesi son incelemede bulundu; teslimden hemen önce editör koduna dokunmamak için düzeltilmedi (#133).
+  - Yazmayı bıraktıktan sonra 1 saniye dolmadan sayfa yenilenir ya da sekme kapatılırsa son değişiklik kaydedilmez (`useAutosave.ts`).
+  - Çakışma uyarısı sayfanın üstünde durur; uzun bir sayfanın altında yazarken ekranın dışında kalabilir (`EditorPanel.tsx`).
+  - `@` menüsü başlıktaki büyük "İ" ve "I" harflerini küçük harfle yazınca bulamaz ("ing" ile "İngilizce"); büyük harfle yazınca bulur (`PageEditor.tsx`).
 
 ## 7. Hata yönetimi ve loglama (ders Bölüm 3–4)
 
