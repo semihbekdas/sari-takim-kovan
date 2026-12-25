@@ -73,7 +73,7 @@ function AutosavedEditor({ page, indexStatus, onReload }: Readonly<AutosavedEdit
       />
       <div className="editor-status">
         <span>İndeks: {INDEX_LABELS[indexStatus]}</span>
-        <span role="status">{SAVE_LABELS[status]}</span>
+        <output>{SAVE_LABELS[status]}</output>
       </div>
       {status === "conflict" && (
         <div role="alert" className="editor-conflict">

@@ -78,11 +78,7 @@ interface SearchBodyProps {
 
 function SearchBody({ query, isPending, error, items }: Readonly<SearchBodyProps>) {
   if (isPending) {
-    return (
-      <p role="status" className="search__status">
-        Aranıyor…
-      </p>
-    );
+    return <output className="search__status">Aranıyor…</output>;
   }
   if (error !== null) {
     return (
@@ -92,11 +88,7 @@ function SearchBody({ query, isPending, error, items }: Readonly<SearchBodyProps
     );
   }
   if (items === undefined || items.length === 0) {
-    return (
-      <p role="status" className="search__status">
-        Bu aramayla ilgili bir sayfa bulunamadı.
-      </p>
-    );
+    return <output className="search__status">Bu aramayla ilgili bir sayfa bulunamadı.</output>;
   }
   return (
     <ol className="search__results" aria-label="Arama sonuçları">
