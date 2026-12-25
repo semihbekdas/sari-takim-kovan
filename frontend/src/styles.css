@@ -441,6 +441,14 @@ body {
   color: #91918e;
 }
 
+/* <output> satır içi bir etikettir; bu mesajlar paragraf gibi kendi satırında durur. */
+.search__status,
+.chat__status,
+.chat__not-found {
+  display: block;
+  margin: 1em 0;
+}
+
 .search__error {
   padding: 8px 12px;
   border: 1px solid #e0b4a5;

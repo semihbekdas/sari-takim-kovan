@@ -436,5 +436,17 @@
 - **Sonuç:** Kaydedilmemiş değişiklik varken tarayıcı soruyor ve değişiklik hemen gönderiliyor, çakışma uyarısı kaydırınca ekranın üstünde kalıyor, `@` menüsü İ, I ve ı harflerini `i` sayıyor. 15 yeni test eklendi. Chrome'da 21 senaryo denendi ve hepsi geçti. Tarayıcının sorusu en az 300 ms ekranda kalınca yazı 48 yenilemenin 48'inde korundu; betikle hiç beklemeden onaylanınca 42 yenilemenin 3'ünde kayıt yetişmedi. Bir insan bu kadar hızlı onaylayamayacağı için ek kod yazılmadı.
 - **Kararlar:** Değişikliği sessizce göndermek yerine kullanıcıya sormak seçildi; gerekçesi ADR-007'de.
 - **Yapay zekanın hataları / eksikleri:** İnceleme ajanı `@` menüsü için Türkçe küçük harfe çevirmeyi önermişti. Bu kural "API" başlığını "apı" yaptığından `@api` yazınca "API Tasarımı" bulunmaz olacaktı; koda geçmeden önce örnek başlıklarla karşılaştırılınca görüldü. İlk testler, kayıt sürerken sekmenin kapatılmasını sınamıyordu; ikinci inceleme bunu koşulu silerek gösterdi ve test eklendi.
-- **Bizim müdahalemiz:** Üç hata önce bilinen sınır olarak bırakılmıştı. Yazıp hemen yenilemek kullanıcının kolayca yapacağı bir şey olduğu için karar değiştirildi.
+- **Bizim müdahalemiz:** Üç hata önce bilinen sınır olarak bırakılmıştı. Yazıp hemen yenilemek kullanıcının kolayca yapacağı bir şey olduğu için karar değiştirildi. Teslim günü yeterli inceleme süresi kalmadığından PR önce kapatıldı, süre 27 Aralık'a uzayınca yeniden açıldı.
 - **Ders çıkarımı:** Türkçe harf düzeltmesi İngilizce başlıklarla da denenmeli; biri düzelirken diğeri bozulabiliyor.
+
+### 2026-12-25 — Hocanın SonarQube taramasında çıkan bulgular (PR #141)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.6)
+- **Amaç:** Hocanın kendi SonarQube'unda görülen dört bakım sorununu ve yeni koddaki %73,6 kapsamı düzeltmek; aynı bulguların SonarQube Cloud'da neden görünmediğini bulmak.
+- **Prompt (özet):** Tarama ekranları verilip önce nedenlerin araştırılması, düzeltmenin sonucu gerçekten değiştirdiğinin gösterilmesi ve davranışın aynı kalması istendi.
+- **Sonuç:** `eval/seed_demo.py`'deki `to_blocks` ikiye bölündü (karmaşıklık 18'den 8'e). Betiklere 23 test eklendi; demo betiği testte bellek içi depolarla açılan gerçek API'ye HTTP ile bağlanıyor. `eval/` kapsam ölçümüne ve Sonar analizine alındı (kapsamı %59'dan %97'ye). Beş `role="status"` öğesi `<output>` oldu.
+- **Kararlar:** Bulgu dosyayı hariç tutarak değil düzeltilerek kapatıldı. Eski koddaki iki `role="status"` taramada listelenmemişti, tutarlılık için onlar da değiştirildi. `<output>` satır içi bir etiket olduğu için mesajlara eski `<p>` görünümünü koruyan CSS eklendi.
+- **Yapay zekanın hataları / eksikleri:** 23 Aralık'taki yerel taramada yalnızca güvenilirlik notuna bakıldı, `eval/` bulgusu bildirilmedi. Bu işteki ilk taslak da yalnızca test ekliyordu; kapsam raporu `eval/`'i ölçmediği için hocanın taramasında sonuç değişmeyecekti. Hocanın sayıları aynı temel commit'ten yeniden hesaplanınca (298 satır, %72; taramada 301 satır, %73,6) görüldü.
+- **Bizim müdahalemiz:** Diğer üç bulgunun ekranları ayrıca verildi ve düzeltmeye geçmeden önce ayrıntılı inceleme istendi.
+- **Doğrulama:** Eski ve yeni fonksiyon 15 demo sayfasında ve 100 bin rastgele girdide aynı sonucu verdi. Eski ve yeni ekran öğeleri Chrome'da ölçüldü; konum, boyut ve renkler aynı.
+- **Ders çıkarımı:** Analizden çıkarılan her klasör kör noktadır; hariç tutma listesi kısa olmalı ve ara sıra listesiz bir tarama yapılmalı.

@@ -55,11 +55,7 @@ export function ChatPage() {
           Sor
         </button>
       </form>
-      {ask.isPending && (
-        <p role="status" className="chat__status">
-          Cevap hazırlanıyor…
-        </p>
-      )}
+      {ask.isPending && <output className="chat__status">Cevap hazırlanıyor…</output>}
       {ask.isError && (
         <p role="alert" className="chat__error">
           {errorMessage(ask.error)}
@@ -79,11 +75,7 @@ export function ChatPage() {
 function Answer({ answer }: Readonly<{ answer: ChatAnswer }>) {
   if (!answer.found) {
     // Notlarda ilgili bilgi yok (AC-11.2): Backend'in sabit mesajı gösterilir, kaynak yoktur.
-    return (
-      <p role="status" className="chat__not-found">
-        {answer.answer}
-      </p>
-    );
+    return <output className="chat__not-found">{answer.answer}</output>;
   }
   return (
     <article aria-label="Cevap" className="chat__answer">

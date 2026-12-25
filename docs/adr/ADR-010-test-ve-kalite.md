@@ -2,7 +2,7 @@
 
 ## Durum
 
-Kabul Edildi *(Accepted)* — 2026-11-13. **2026-12-11:** Frontend kapsamı da ölçülüyor (Vitest, `@vitest/coverage-v8`) ve Sonar'a gönderiliyor; `frontend/**` kapsam hariç tutması kaldırıldı. CI'da eşikler: satır ve fonksiyon %95, dal %90. Aşağıdaki "Kod kalitesi" maddesinin frontend kapsamıyla ilgili kısmı bununla değişti.
+Kabul Edildi *(Accepted)* — 2026-11-13. **2026-12-11:** Frontend kapsamı da ölçülüyor (Vitest, `@vitest/coverage-v8`) ve Sonar'a gönderiliyor; `frontend/**` kapsam hariç tutması kaldırıldı. CI'da eşikler: satır ve fonksiyon %95, dal %90. Aşağıdaki "Kod kalitesi" maddesinin frontend kapsamıyla ilgili kısmı bununla değişti. **2026-12-25:** `eval/` betikleri de Sonar analizine ve kapsam ölçümüne alındı. Dışarıda kaldıkları için oradaki bir karmaşıklık bulgusu ve testsiz satırlar SonarQube Cloud'da görünmüyordu; başka bir SonarQube taramasında ortaya çıktı.
 
 ## Bağlam
 

@@ -67,7 +67,7 @@ def test_update_with_stale_version_returns_409_and_keeps_content(ayse: TestClien
 | Backend genel | ≥ %80 |
 | Frontend | Satır ve fonksiyon ≥ %95, dal ≥ %90 (`vite.config.ts`'deki eşik; altına düşerse CI kırmızı) |
 
-Kapsam bir araçtır, amaç değildir. Backend ve frontend kapsamı birlikte ölçülür ve Sonar'a gönderilir; uygulama kodunun hiçbir dosyası kapsam dışı değildir. Frontend testleri, araç yapılandırmaları, migration'lar ve `eval/` betikleri hesaba girmez; nedenleri `sonar-project.properties`'te. 11 Aralık'a kadar frontend kapsam dışıydı; bu karar ölçüm yapılınca değişti (ADR-010, 11 Aralık notu).
+Kapsam bir araçtır, amaç değildir. Backend, frontend ve `eval/` betiklerinin kapsamı birlikte ölçülür ve Sonar'a gönderilir; uygulama kodunun hiçbir dosyası kapsam dışı değildir. Frontend testleri, araç yapılandırmaları ve migration'lar hesaba girmez; nedenleri `sonar-project.properties`'te. Frontend 11 Aralık'a, `eval/` 25 Aralık'a kadar kapsam dışıydı; iki karar da ölçüm yapılınca değişti (ADR-010, Durum).
 
 ## 5. AC izlenebilirlik matrisi
 
@@ -127,7 +127,7 @@ Tablo, kod dondurmadan önce `grep -rn 'pytest.mark.ac' backend/tests` çıktıs
 - `eval/questions/<isim>.toml`: Her üyenin 7 sorusu (toplam ~21), her biri için beklenen kaynak sayfa(lar). Türler: `normal`, `synonym` (AC-10.1), `not_found` (AC-11.2), `injection` (AC-11.4).
 - Metrikler: **Hit@5**, **MRR**, "bulamadım" doğruluğu. Seçilen embedding modeli (ADR-006) `eval/compare_embeddings.py` ile ölçülür; hedef tutmazsa aynı betikle ikinci bir model denenir. "Sayfalarına Sor" cevapları (doğru kaynak, "bulamadım", prompt injection) `eval/check_chat.py` ile ölçülür.
 - Hedef: Hit@5 ≥ 0.8. `RAG_TOP_K` ve `SEARCH_MIN_SCORE` bu sete göre ayarlanır; parça boyutu varsayılanında kalır ve sayfaların bölümleri bu sınırı aşmaz (ADR-009). Sonuç tablosu README'ye yazılır.
-- Gerçek API kullandığı için elle ve seyrek çalıştırılır (her sprint sonunda bir kez). Betikler CI'da `ruff` ve `mypy` ile denetlenir ve fake modda çalıştırılır; fake modun sonuçları kaliteyi göstermez. `eval/` Sonar analizinin dışındadır.
+- Gerçek API kullandığı için elle ve seyrek çalıştırılır (her sprint sonunda bir kez). Betikler CI'da `ruff` ve `mypy` ile denetlenir ve fake modda çalıştırılır; fake modun sonuçları kaliteyi göstermez. Betiklerin birim testleri vardır (`backend/tests/unit/test_eval_*.py`) ve `eval/` Sonar'da uygulama koduyla birlikte analiz edilir.
 
 ## 7. CI'da çalışan kontroller
 

@@ -52,7 +52,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["kovan"]
+source = ["kovan", "../eval"]  # değerlendirme betikleri de ölçülür (ADR-010)
 branch = true
 
 [tool.coverage.report]
