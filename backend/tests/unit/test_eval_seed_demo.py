@@ -9,7 +9,7 @@ from dataclasses import replace
 import pytest
 import uvicorn
 from compare_embeddings import EVAL_DIR, split_markdown
-from seed_demo import PARENT_TITLES, main, to_blocks, to_inline
+from seed_demo import PARENT_TITLES, Api, main, sign_in, to_blocks, to_inline
 
 from kovan.application.auth_service import AuthService
 from kovan.application.page_service import PageService
@@ -23,6 +23,7 @@ from tests.fakes import (
     make_test_settings,
 )
 
+EMAIL = "demo@ornek.com"
 PASSWORD = "gizli-sifre"
 
 
@@ -49,7 +50,8 @@ def api_url() -> Iterator[str]:
 
 def run_script(monkeypatch: pytest.MonkeyPatch, base_url: str, *, password: str = PASSWORD) -> None:
     monkeypatch.setenv("DEMO_PASSWORD", password)
-    monkeypatch.setattr(sys, "argv", ["seed_demo.py", "--base-url", base_url])
+    monkeypatch.setenv("no_proxy", "127.0.0.1")  # bilgisayarda proxy tanımlıysa araya girmesin
+    monkeypatch.setattr(sys, "argv", ["seed_demo.py", "--email", EMAIL, "--base-url", base_url])
     main()
 
 
@@ -97,7 +99,7 @@ def test_every_dataset_page_is_valid_page_content() -> None:
         assert PageContent(blocks).blocks == blocks
 
 
-def test_script_loads_every_page_once(
+def test_script_loads_every_page_once_under_its_parent(
     api_url: str, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     page_count = len(PARENT_TITLES) + len(list((EVAL_DIR / "dataset").glob("*/*.md")))
@@ -111,6 +113,15 @@ def test_script_loads_every_page_once(
     assert f"{page_count} sayfa eklendi" in first
     assert "Hesap zaten var" in second
     assert "0 sayfa eklendi" in second
+
+    api = Api(api_url)
+    sign_in(api, email=EMAIL, password=PASSWORD)
+    page_ids = {node["title"]: node["id"] for node in api.call("GET", "/pages/tree")}
+    markdown = (EVAL_DIR / "dataset/semih/mercimek-corbasi.md").read_text(encoding="utf-8")
+    title, sections = split_markdown(markdown)
+    page = api.call("GET", f"/pages/{page_ids[title]}")
+    assert [crumb["title"] for crumb in page["breadcrumbs"]] == [PARENT_TITLES["semih"]]
+    assert page["content"] == to_blocks(title, sections)
 
 
 @pytest.mark.parametrize(
