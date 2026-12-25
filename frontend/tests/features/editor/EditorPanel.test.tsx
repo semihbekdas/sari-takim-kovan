@@ -81,7 +81,9 @@ async function wait(ms: number) {
 /** Tarayıcının F5'te ya da sekme kapanırken gönderdiği olay; `true`: kullanıcıya sorulur. */
 function closeTab(): boolean {
   const event = new Event("beforeunload", { cancelable: true });
-  act(() => void window.dispatchEvent(event));
+  act(() => {
+    window.dispatchEvent(event);
+  });
   return event.defaultPrevented;
 }
 
