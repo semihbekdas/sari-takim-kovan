@@ -4,11 +4,12 @@ Betik gerçek modelle elle çalıştırılır. Burada fake modellerle sonuçlar�
 yanlış sayan bir betik README'deki sonuçları olduğundan iyi gösterebilir.
 """
 
+import sys
 from pathlib import Path
 
 import pytest
-from check_chat import ChatResult, DatasetPages, build_index, evaluate, page_id, report
-from compare_embeddings import Question, Section, load_questions
+from check_chat import ChatResult, DatasetPages, build_index, evaluate, main, page_id, report
+from compare_embeddings import EVAL_DIR, Question, Section, load_questions
 
 from kovan.application.chat_service import CANNOT_ANSWER, ChatAnswer, ChatService
 from kovan.application.prompting import NOT_FOUND_ANSWER
@@ -131,3 +132,27 @@ def test_questions_go_through_the_chat_flow_and_are_scored() -> None:
     text = report("fake", results, show_answers=False)
     assert "| Doğru kaynaklı cevap | 1 / 1 |" in text
     assert '| Notlarda olmayan soruda "bulamadım" | 1 / 1 |' in text
+
+
+def test_script_asks_every_question_with_the_fake_models(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["check_chat.py", "--provider", "fake", "--show-answers"])
+
+    main()
+
+    output = capsys.readouterr().out
+    questions = load_questions(EVAL_DIR / "questions")
+    assert len(questions) == 21
+    assert all(f"**{question.id}:** {question.question}" in output for question in questions)
+
+
+@pytest.mark.parametrize("missing", ["EMBEDDING_API_KEY", "CHAT_API_KEY"])
+def test_script_stops_without_an_api_key(monkeypatch: pytest.MonkeyPatch, missing: str) -> None:
+    monkeypatch.setenv("EMBEDDING_API_KEY", "test")
+    monkeypatch.setenv("CHAT_API_KEY", "test")
+    monkeypatch.delenv(missing)
+    monkeypatch.setattr(sys, "argv", ["check_chat.py"])
+
+    with pytest.raises(SystemExit, match=f"{missing} ortam değişkeni boş"):
+        main()

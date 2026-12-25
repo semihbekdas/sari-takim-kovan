@@ -4,7 +4,7 @@ Bu dosya Claude Code, Codex, GitHub Copilot vb. kodlama ajanlarına bu projede n
 
 ## Proje
 
-**Kovan**: Notion benzeri kişisel bilgi tabanı + anlamsal arama + kaynaklı RAG sohbeti. Ders projesi (P0007), teslim 25 Aralık 2026.
+**Kovan**: Notion benzeri kişisel bilgi tabanı + anlamsal arama + kaynaklı RAG sohbeti. Ders projesi (P0007), teslim 27 Aralık 2026.
 Özellikler: [`OZELLIKLER.md`](OZELLIKLER.md) · Mimari: [`docs/architecture.md`](docs/architecture.md) · Mimari gerekçe: [`docs/mimari-secimi.md`](docs/mimari-secimi.md) · Domain ve kurallar: [`docs/domain-design.md`](docs/domain-design.md) · API: [`docs/api-contract.md`](docs/api-contract.md) · Hikayeler: [`docs/user-stories.md`](docs/user-stories.md) · Testler: [`docs/test-strategy.md`](docs/test-strategy.md) · Kararlar: [`docs/adr/`](docs/adr/)
 
 **Bir değişikliğe başlamadan önce ilgili dokümanı oku. Dokümanla çelişen bir şey yapman gerekiyorsa dur ve kullanıcıya sor.** Must olmayan (Should/Could) bir özelliği kullanıcı istemedikçe yazma.
@@ -50,7 +50,7 @@ backend/src/kovan/
 - Her davranış değişikliği testle gelir. Testler ilgili kabul kriterini işaretler: `@pytest.mark.ac("AC-xx.y")`.
 - Domain/application için birim test; repository, Qdrant, indeksleme döngüsü ve API için Testcontainers ile entegrasyon/kabul testi. Qdrant adaptörünün mantığı ayrıca Docker gerektirmeyen bellek içi Qdrant ile birim test edilir.
 - Testler **gerçek yapay zeka API'si çağırmaz**: `FakeEmbeddingProvider` ve `FakeChatModel` (`infrastructure/ai/fake.py`) kullanılır; hata senaryoları için testte `ExternalServiceError` fırlatan küçük bir fake yazılır. Test ayarları `tests/fakes.py`'deki `make_test_settings()` ile kurulur (geliştiricinin `.env` dosyası okunmaz).
-- Assert'siz test yazma, test silme/atlama, coverage'tan dosya hariç tutma **yasak**. (Kapsam backend ve frontend için birlikte ölçülür; frontend'de satır %95, dal %90 eşiği var, ADR-010.)
+- Assert'siz test yazma, test silme/atlama, coverage'tan dosya hariç tutma **yasak**. (Kapsam backend, frontend ve `eval/` için birlikte ölçülür; frontend'de satır %95, dal %90 eşiği var, ADR-010.)
 
 ## Çalışma biçimi
 

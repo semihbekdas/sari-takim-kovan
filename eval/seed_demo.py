@@ -62,16 +62,24 @@ def to_blocks(title: str, sections: list[tuple[str, str]]) -> list[Block]:
     for heading, body in sections:
         if heading != title:  # sayfa başlığı zaten başlık alanında
             blocks.append({"type": "heading", "props": {"level": 2}, "content": to_inline(heading)})
-        paragraph: list[str] = []
-        for line in [*body.splitlines(), ""]:
-            if line.startswith("- ") or not line.strip():
-                if paragraph:
-                    blocks.append({"type": "paragraph", "content": to_inline(" ".join(paragraph))})
-                    paragraph = []
-                if line.startswith("- "):
-                    blocks.append({"type": "bulletListItem", "content": to_inline(line[2:])})
-            else:
-                paragraph.append(line.strip())
+        blocks.extend(_body_blocks(body))
+    return blocks
+
+
+def _body_blocks(body: str) -> list[Block]:
+    """Bölüm metnini ayırır: "- " satırları madde, art arda gelen öteki satırlar tek paragraf."""
+    blocks: list[Block] = []
+    paragraph: list[str] = []
+    for line in [*body.splitlines(), ""]:  # sondaki boş satır son paragrafı da kapatır
+        is_item = line.startswith("- ")
+        if line.strip() and not is_item:
+            paragraph.append(line.strip())
+            continue
+        if paragraph:
+            blocks.append({"type": "paragraph", "content": to_inline(" ".join(paragraph))})
+            paragraph = []
+        if is_item:
+            blocks.append({"type": "bulletListItem", "content": to_inline(line[2:])})
     return blocks
 
 

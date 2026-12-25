@@ -152,8 +152,7 @@ describe("SearchPage", () => {
     renderApp("/search?q=uzay");
 
     expect(screen.getByRole("status")).toHaveTextContent("Aranıyor…");
-    expect(await screen.findByText("Bu aramayla ilgili bir sayfa bulunamadı.")).toHaveAttribute(
-      "role",
+    expect(await screen.findByText("Bu aramayla ilgili bir sayfa bulunamadı.")).toHaveRole(
       "status",
     );
 
