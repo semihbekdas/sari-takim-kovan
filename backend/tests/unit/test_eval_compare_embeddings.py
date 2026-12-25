@@ -52,8 +52,10 @@ def test_page_name_without_folder_belongs_to_the_question_owner() -> None:
     ],
 )
 def test_wrongly_filled_question_stops_the_script(changes: dict[str, Any], message: str) -> None:
+    item = _item(**changes)
+
     with pytest.raises(ValueError, match=message):
-        _parse_question(_item(**changes), owner="semih")
+        _parse_question(item, owner="semih")
 
 
 def test_unknown_expected_page_stops_the_script() -> None:
