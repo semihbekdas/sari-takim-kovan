@@ -428,6 +428,18 @@
 - **Bizim müdahalemiz:** Değişiklik önce ayrı bir kopyada denendi ve bütün testler çalıştırıldı. Starlette'in düz fonksiyon işleyicileri de desteklediği kaynak kodundan kontrol edildi.
 - **Ders çıkarımı:** "Sonar A" sonucu kullanılan kural kümesine bağlı; başka bir kümeyle bir kez taramak ucuz bir kontrol.
 
+### 2026-12-24 — Son incelemede bulunan üç editör hatası (#133)
+- **Kim:** Semih
+- **Araç / model:** Claude Code (Claude Opus 5.6)
+- **Amaç:** Yazar yazmaz F5'e basınca ya da sekme kapanınca yazının kaybolması, uzun sayfada çakışma uyarısının ekran dışında kalması ve `@ing` yazınca "İngilizce"nin çıkmaması.
+- **Prompt (özet):** Üç hatanın önce kırmızı yanan testlerle düzeltilmesi, ardından uygulamanın gerçek veritabanı ve tarayıcıyla denenmesi ve belgelerin koda uydurulması istendi.
+- **Sonuç:** Kaydedilmemiş değişiklik varken tarayıcı soruyor ve değişiklik hemen gönderiliyor, çakışma uyarısı kaydırınca ekranın üstünde kalıyor, `@` menüsü İ, I ve ı harflerini `i` sayıyor. 15 yeni test eklendi. Chrome'da 21 senaryo denendi ve hepsi geçti. Tarayıcının sorusu en az 300 ms ekranda kalınca yazı 48 yenilemenin 48'inde korundu; betikle hiç beklemeden onaylanınca 42 yenilemenin 3'ünde kayıt yetişmedi. Bir insan bu kadar hızlı onaylayamayacağı için ek kod yazılmadı.
+- **Kararlar:** Değişikliği sessizce göndermek yerine kullanıcıya sormak seçildi; gerekçesi ADR-007'de.
+- **Yapay zekanın hataları / eksikleri:** İnceleme ajanı `@` menüsü için Türkçe küçük harfe çevirmeyi önermişti. Bu kural "API" başlığını "apı" yaptığından `@api` yazınca "API Tasarımı" bulunmaz olacaktı; koda geçmeden önce örnek başlıklarla karşılaştırılınca görüldü. İlk testler, kayıt sürerken sekmenin kapatılmasını sınamıyordu; ikinci inceleme bunu koşulu silerek gösterdi ve test eklendi.
+- **Bizim müdahalemiz:** Üç hata önce bilinen sınır olarak bırakılmıştı. Yazıp hemen yenilemek kullanıcının kolayca yapacağı bir şey olduğu için karar değiştirildi.
+- **25 Aralık eki:** Teslim günü yeterli inceleme süresi kalmadığı için PR kapatılmıştı; teslim 27 Aralık'a uzayınca yeniden açıldı. `@` menüsündeki harf kuralı ortak bir fonksiyona (`foldCase`) alındı ve arama sonucundaki vurgulamada da kullanıldı: "api" araması "API" kelimesini bulup işaretlemiyordu (1 test). Birleşik hâli ayrı bir ajan inceledi; bulduğu eski tarih, eksik test denetimi ve proxy sorunu düzeltildi.
+- **Ders çıkarımı:** Türkçe harf düzeltmesi İngilizce başlıklarla da denenmeli; biri düzelirken diğeri bozulabiliyor.
+
 ### 2026-12-25 — Hocanın SonarQube taramasında çıkan bulgular (PR #141)
 - **Kim:** Semih
 - **Araç / model:** Claude Code (Claude Opus 5.6)

@@ -177,7 +177,11 @@ body {
   color: #91918e;
 }
 
+/* Uzun sayfada aşağıda yazarken de görünsün diye kaydırınca ekranın üstünde kalır (#133). */
 .editor-conflict {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   margin-bottom: 12px;
   padding: 8px 12px;
   border: 1px solid #e0b4a5;

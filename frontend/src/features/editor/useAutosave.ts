@@ -27,7 +27,8 @@ export async function flushPendingSaves(): Promise<void> {
  * ikisi birlikte tek `PUT` ile gönderilir. Aynı anda tek kayıt yapılır: kayıt sürerken gelen
  * değişiklik, kayıt bitince yeni sürümle gönderilir (yoksa kendi eski sürümümüzle 409 alırdık).
  * 409 gelirse kaydetme durur; içerik sessizce ezilmez (AC-04.3), kullanıcı sayfayı yenilemeye
- * karar verir. Sayfadan 1 sn dolmadan çıkılırsa bekleyen değişiklik hemen gönderilir (#61).
+ * karar verir. Sayfadan 1 sn dolmadan çıkılırsa bekleyen değişiklik hemen gönderilir (#61); sekme
+ * kapanıyor ya da yenileniyorsa tarayıcı ayrıca kullanıcıya sorar (#133).
  * Başka bir hatada değişiklik "gönderilmedi" sayılır ve sayfa açık kaldıkça bir sonraki yazmada
  * yeniden denenir. Sayfadan çıkarken yapılan son deneme de başarısız olursa (ör. backend kapalı)
  * değişiklik kaybolur; bu bilinen bir sınırdır (architecture.md § 6, #102 U8).
@@ -122,6 +123,20 @@ export function useAutosave(page: Page) {
     saveRef.current = save;
   }, [save]);
   useEffect(() => () => void saveRef.current(), []);
+  // F5'te ya da sekme kapanırken bileşen kaldırılmaz. Kaydedilmemiş değişiklik varsa hemen
+  // gönderilir ve tarayıcı "çıkmak istiyor musun?" diye sorar. Süren bir kayıt varsa yeni
+  // değişiklik onun bitmesini bekler; soru bu süreyi de kazandırır. 409'da sorulmaz; kullanıcı
+  // değişikliklerin kaydedilmediğini uyarıdan zaten biliyor.
+  useEffect(() => {
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (dirty.current || saving.current) {
+        event.preventDefault();
+        void saveRef.current();
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, []);
   useEffect(() => {
     const flush = async () => {
       await saveRef.current();

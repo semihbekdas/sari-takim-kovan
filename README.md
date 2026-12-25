@@ -275,9 +275,9 @@ npm run typecheck                      # tsc --noEmit (strict)
 | | Sonuç | Not |
 | --- | --- | --- |
 | Backend testleri (pytest: birim, entegrasyon, kabul) | **441** geçti | Entegrasyon testleri gerçek PostgreSQL ile çalışır (Testcontainers). Qdrant adaptörü bir testte gerçek Qdrant sunucusuyla, diğerlerinde bellek içi Qdrant ile sınanır. Sayfa API'sinin kabul testleri ayrıca bellek içi depoyla da çalışır. Docker yoksa gerçek PostgreSQL ya da Qdrant gerektiren 72 test (41 entegrasyon, 31 kabul) atlanır, kalan 369 test geçer |
-| Frontend testleri (Vitest) | **180** geçti (23 dosya) | |
+| Frontend testleri (Vitest) | **196** geçti (23 dosya) | |
 | Kapsam (backend + frontend + `eval/`) | **%98,7** (satır %99,3, dal %96,1) | SonarQube Cloud. Uygulama kodunun hiçbir dosyası kapsam dışı değil; `eval/` betikleri de 25 Aralık'tan beri ölçülüyor. Migration'lar analize girmez, nedeni `sonar-project.properties`'te (ADR-010, Durum) |
-| Frontend kapsamı | **%100** satır, **%96,5** dal | Vitest; CI'da eşik satır %95, dal %90 |
+| Frontend kapsamı | **%100** satır, **%96,6** dal | Vitest; CI'da eşik satır %95, dal %90 |
 | Kabul kriteri ↔ test eşlemesi | [test-strategy.md § 5](docs/test-strategy.md#5-ac-izlenebilirlik-matrisi) | Her Must kabul kriterinin karşısında gerçek test adları |
 
 ## 10. Kod Kalitesi ve Güvenlik

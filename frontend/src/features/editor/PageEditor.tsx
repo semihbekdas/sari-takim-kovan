@@ -1,6 +1,5 @@
 import "@blocknote/mantine/style.css";
 
-import { filterSuggestionItems } from "@blocknote/core/extensions";
 import { tr } from "@blocknote/core/locales";
 import { BlockNoteView } from "@blocknote/mantine";
 import { SuggestionMenuController, useCreateBlockNote } from "@blocknote/react";
@@ -15,7 +14,7 @@ import {
   MAX_HEADING_LEVEL,
   tooDeepHeadingIds,
 } from "./contentRules";
-import { mentionItems, PageTitlesContext, pageTitles } from "./pageTitles";
+import { filterByTitle, mentionItems, PageTitlesContext, pageTitles } from "./pageTitles";
 import { editorSchema, type EditorBlocks } from "./schema";
 
 interface PageEditorProps {
@@ -69,9 +68,7 @@ export function PageEditor({ initialContent, onChange }: Readonly<PageEditorProp
         <SuggestionMenuController
           triggerCharacter="@"
           getItems={(query) =>
-            Promise.resolve(
-              filterSuggestionItems(mentionItems(tree.data ?? [], insertMention), query),
-            )
+            Promise.resolve(filterByTitle(mentionItems(tree.data ?? [], insertMention), query))
           }
         />
       </BlockNoteView>

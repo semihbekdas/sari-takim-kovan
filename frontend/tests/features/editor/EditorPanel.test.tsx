@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -74,6 +76,15 @@ function type() {
 
 async function wait(ms: number) {
   await act(() => vi.advanceTimersByTimeAsync(ms));
+}
+
+/** Tarayıcının F5'te ya da sekme kapanırken gönderdiği olay; `true`: kullanıcıya sorulur. */
+function closeTab(): boolean {
+  const event = new Event("beforeunload", { cancelable: true });
+  act(() => {
+    window.dispatchEvent(event);
+  });
+  return event.defaultPrevented;
 }
 
 beforeEach(() => {
@@ -274,6 +285,80 @@ describe("EditorPanel", () => {
     expect(updatePage).toHaveBeenCalledTimes(1);
     await wait(AUTOSAVE_DELAY_MS);
     expect(updatePage).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends a pending change right away and asks before the tab is reloaded or closed (AC-04.1, #133)", async () => {
+    vi.mocked(updatePage).mockResolvedValue(saved(2));
+    renderPanel();
+
+    type();
+    await wait(300);
+    expect(closeTab()).toBe(true);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+
+    // Kullanıcı sayfada kalırsa kayıt biter; aynı değişiklik ikinci kez gönderilmez.
+    await wait(AUTOSAVE_DELAY_MS);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).toHaveTextContent("Kaydedildi");
+    expect(closeTab()).toBe(false);
+  });
+
+  it("asks before the tab is closed while a save is still running (#133)", async () => {
+    vi.mocked(updatePage).mockReturnValue(new Promise<Page>(() => undefined));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS); // kayıt başladı, bitmedi
+
+    expect(closeTab()).toBe(true);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before the tab is closed while a change could not be saved (#133)", async () => {
+    vi.mocked(updatePage).mockRejectedValue(new ApiError(503, "SERVICE_UNAVAILABLE", "Kapalı."));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+
+    expect(closeTab()).toBe(true);
+  });
+
+  it("does not ask when there is nothing to save or the page is no longer open (#133)", async () => {
+    vi.mocked(updatePage).mockRejectedValue(new ApiError(503, "SERVICE_UNAVAILABLE", "Kapalı."));
+    const { unmount } = renderPanel();
+    expect(closeTab()).toBe(false);
+
+    type();
+    await act(async () => unmount());
+
+    expect(closeTab()).toBe(false);
+  });
+
+  it("does not ask or send again after a 409, the user was already warned (AC-04.3, #133)", async () => {
+    vi.mocked(updatePage).mockRejectedValue(new ApiError(409, "VERSION_CONFLICT", "Değişti."));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+    type();
+
+    expect(closeTab()).toBe(false);
+    expect(updatePage).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the conflict warning in view while a long page is scrolled (AC-04.3, #133)", async () => {
+    const styles = document.createElement("style");
+    styles.textContent = readFileSync("src/styles.css", "utf8");
+    document.head.append(styles);
+    vi.mocked(updatePage).mockRejectedValue(new ApiError(409, "VERSION_CONFLICT", "Değişti."));
+    renderPanel();
+
+    type();
+    await wait(AUTOSAVE_DELAY_MS);
+
+    expect(screen.getByRole("alert")).toHaveStyle({ position: "sticky", top: "0px" });
+    styles.remove();
   });
 
   it("sends nothing when leaving the page without changes", () => {

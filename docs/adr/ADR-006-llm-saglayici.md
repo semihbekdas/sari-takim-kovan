@@ -90,7 +90,7 @@ Bizim ölçeğimizde (birkaç yüz sayfa) **hepsi pratikte bedava**: Tüm proje 
 | --- | --- | --- | --- | --- |
 | **1,00** | **1,00** | **1,00** | 0,595 / 0,267 | 0,386 |
 
-Doğru sayfa 21 sorunun hepsinde ilk sırada; hedef (Hit@5 ≥ 0,8) aşıldı, yedek modele gerek kalmadı.
+Doğru sayfa, cevaplanabilir 18 sorunun hepsinde ilk sırada; hedef (Hit@5 ≥ 0,8) aşıldı, yedek modele gerek kalmadı.
 
 **Benzerlik eşiği (`SEARCH_MIN_SCORE`) = 0,25.** Beklenen sayfaların en düşük skoru (0,267) "notlarda yok" sorularının en yüksek skorundan (0,386) küçük; yani iki aralık çakışıyor ve hiçbir eşik ikisini tam ayırmıyor. En düşük skor, AC-10.1'in örneği olan eşanlamlı sorudan geliyor ("Arabanın yağı en son ne zaman değişti?" → içinde "araba" geçmeyen "Otomobil Servis Notları"). İlk değer 0,35 bu sayfayı eliyordu. Eşik bu yüzden 0,25: Doğru sayfa elenmez; "notlarda yok" soruları modele ulaşır ve "bulamadım" demek modele kalır (sistem talimatı + kaynak göstermeyen cevabın verilmemesi, R-13).
 

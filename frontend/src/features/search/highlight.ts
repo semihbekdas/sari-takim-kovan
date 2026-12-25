@@ -1,3 +1,5 @@
+import { foldCase } from "../../foldCase";
+
 /** Metnin bir parçası; `match` ise ekranda vurgulanır. */
 export interface TextPart {
   text: string;
@@ -18,8 +20,8 @@ export function highlight(text: string, query: string): TextPart[] {
   if (pattern === null) {
     return [{ text, match: false }];
   }
-  // Türkçe küçük harfe çevirme harf sayısını değiştirmez (İ→i, I→ı); konumlar aynı kalır.
-  const lowered = toLower(text);
+  // foldCase harf sayısını değiştirmediği için bulunan konumlar asıl metinde de geçerlidir.
+  const lowered = foldCase(text);
   const parts: TextPart[] = [];
   let last = 0;
   for (const found of lowered.matchAll(pattern)) {
@@ -38,17 +40,13 @@ export function highlight(text: string, query: string): TextPart[] {
 }
 
 function wordPattern(query: string): RegExp | null {
-  const words = toLower(query)
+  const words = foldCase(query)
     .split(/\s+/)
     .filter((word) => word.length >= MIN_WORD_LENGTH)
     // Uzun kelime önce denensin: "veri" ve "veritabanı" birlikte arandığında uzun olan kazansın.
     .sort((a, b) => b.length - a.length)
     .map(escapeRegExp);
   return words.length === 0 ? null : new RegExp(words.join("|"), "gu");
-}
-
-function toLower(text: string): string {
-  return text.toLocaleLowerCase("tr");
 }
 
 function escapeRegExp(word: string): string {
